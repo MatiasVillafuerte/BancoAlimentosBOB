@@ -11,7 +11,7 @@ export default async function NuevaEntrega() {
   if (!puedeGestionar(usuario.rol)) notFound();
   const responsables = await (await consultasInventario()).responsables(usuario);
   const ahora = new Date(new Date().getTime() - 4 * 3600000).toISOString().slice(0, 16);
-  return <AppFrame usuario={usuario} pagina="entregas"><div className="page-heading"><div><span className="eyebrow text-red">PLANIFICACIÓN DE LA DISTRIBUCIÓN</span>
+  return <AppFrame usuario={usuario} pagina="entregas"><div className="page-heading"><div><span className="eyebrow text-red">Planificación de la distribución</span>
     <h1>Programar entrega</h1><p>Elige el destino y reserva los productos que se entregarán.</p></div></div>
     <FormularioProgramacion ahora={ahora} responsables={responsables} usuarioId={usuario.id} /></AppFrame>;
 }

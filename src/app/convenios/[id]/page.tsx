@@ -16,7 +16,7 @@ export default async function Convenio({ params }: { params: Promise<{ id: strin
   const documentos = await (await servicioDocumentos()).detalle(usuario, "convenios", id);
   return <AppFrame usuario={usuario} pagina="catalogos">
     <Link className="back-link" href="/catalogos/convenios">← Volver a convenios</Link>
-    <div className="page-heading"><div><span className="eyebrow text-red">ACUERDO CON EL DONANTE</span><h1>{f.codigo} · versión {f.version}</h1><p>{f.nombre}</p></div></div>
+    <div className="page-heading"><div><span className="eyebrow text-red">Acuerdo con el donante</span><h1>{f.codigo} · versión {f.version}</h1><p>{f.nombre}</p></div></div>
     <section className="panel-card record-card"><h2>Condiciones registradas</h2><dl className="record-data record-data-columns">
       <Dato nombre="Donante">{f.donanteNombre}</Dato><Dato nombre="Vigencia">{f.desde} → {f.hasta || "Sin fecha final registrada"}</Dato>
       <Dato nombre="Periodicidad pactada">{f.periodicidad || "No especificada"}</Dato>

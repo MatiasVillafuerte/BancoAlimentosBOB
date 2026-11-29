@@ -1,29 +1,40 @@
 import { redirect } from "next/navigation";
 import { usuarioActual } from "@/lib/auth/http";
 import { Brand } from "@/components/brand";
+import { Icono } from "@/components/iconos";
 import { LoginForm } from "./login-form";
 export const metadata = { title: "Inicio de sesión" };
+
+const recorrido = [
+  { icono: "donaciones", titulo: "Recepción", texto: "Quién donó, qué llegó y en qué estado." },
+  { icono: "inventario", titulo: "Lotes en bodega", texto: "Cantidades y vencimientos de cada producto." },
+  { icono: "entregas", titulo: "Entrega", texto: "A qué organización llegó cada lote." },
+  { icono: "documento", titulo: "Evidencia", texto: "Fotografías y documentos revisados." }
+] as const;
 
 export default async function LoginPage() {
   if (await usuarioActual()) redirect("/panel");
   return <main className="login-layout">
     <section className="login-story" aria-labelledby="story-title">
       <Brand light />
-      <div className="story-copy"><span className="eyebrow">DONACIONES CON TRAZABILIDAD</span>
+      <div className="story-copy">
         <h1 id="story-title">Cada donación,<br />con su respaldo.</h1>
-        <p>La información que acompaña a los alimentos también importa. Reunimos su recepción, sus lotes y la evidencia de cada entrega.</p>
-        <div className="crates" aria-hidden="true"><i /><i /><i /><i /><i /><i /></div>
+        <p>La información que acompaña a los alimentos también importa. Aquí queda el recorrido completo de cada donación.</p>
+        <ol className="recorrido">
+          {recorrido.map(paso => <li key={paso.titulo}><span className="recorrido-icono"><Icono nombre={paso.icono} /></span>
+            <div><strong>{paso.titulo}</strong><p>{paso.texto}</p></div></li>)}
+        </ol>
       </div>
-      <div className="story-footer"><span>Recepción</span><span>Inventario</span><span>Entregas</span><span>Documentación</span></div>
+      <p className="story-footer">Banco de Alimentos de Bolivia · Cochabamba</p>
     </section>
     <section className="login-access" aria-labelledby="login-title">
-      <div className="login-form-container"><span className="eyebrow text-red">ACCESO DEL EQUIPO</span>
+      <div className="login-form-container"><span className="eyebrow text-red">Acceso del equipo</span>
         <h2 id="login-title">Bienvenido de nuevo</h2>
-        <p className="subtitle">Ingresa con tu cuenta para continuar.</p>
+        <p className="subtitle">Ingresa con tu correo y contraseña.</p>
         <LoginForm />
         <div className="access-note"><span className="status-dot" /><p>Acceso exclusivo para el personal autorizado.</p></div>
       </div>
-      <p className="academic-note">Prototipo académico · Cochabamba, Bolivia</p>
+      <p className="academic-note">Prototipo académico · Universidad Privada del Valle</p>
     </section>
   </main>;
 }
