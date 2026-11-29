@@ -1,4 +1,6 @@
 import Link from "next/link";
 export default function NotFound() {
-  return <main className="fallback-page"><h1>No encontramos esta página</h1><p>Vuelve al inicio para continuar.</p><Link className="button" href="/">Ir al inicio</Link></main>;
+  return <main className="fallback-page"><span className="fallback-codigo" aria-hidden="true">404</span>
+    <h1>No encontramos esta página</h1><p>Puede que el enlace esté incompleto o que el registro ya no exista.</p>
+    <Link className="button" href="/panel">Volver al resumen</Link></main>;
 }

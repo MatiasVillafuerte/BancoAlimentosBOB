@@ -6,6 +6,8 @@ import { ErrorRegistro, puedeGestionar } from "@/lib/registros/modelo";
 import { ZONAS } from "@/lib/operaciones/modelo";
 import { AppFrame } from "@/components/app-frame";
 import { cantidadVisible, fechaVisible } from "@/components/operaciones/presentacion";
+import { textoVence } from "@/lib/formato";
+import { Icono } from "@/components/iconos";
 import type { ParametrosPagina } from "@/components/operaciones/lista";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Inventario" };
@@ -22,7 +24,7 @@ export default async function Inventario({ searchParams }: { searchParams: Param
   const url = (pagina: number) => `/inventario?${new URLSearchParams({ ...Object.fromEntries(params), modo, pagina: String(pagina) })}`;
   return <AppFrame usuario={usuario} pagina="inventario"><div className="page-heading"><div><span className="eyebrow text-red">Control de existencias</span>
     <h1>Inventario y vencimientos</h1><p>Consulta dónde están los productos y cuánto queda disponible para una entrega.</p></div>
-    {puedeGestionar(usuario.rol) && <Link className="button" href="/entregas/nueva">Programar entrega ＋</Link>}</div>
+    {puedeGestionar(usuario.rol) && <Link className="button" href="/entregas/nueva"><Icono nombre="mas" tamano={16} /> Programar entrega</Link>}</div>
     <nav className="catalogo-tabs" aria-label="Consulta de inventario"><Link href="/inventario" aria-current={modo === "todos" ? "page" : undefined}>Todos los lotes</Link>
       <Link href="/inventario?modo=fefo" aria-current={modo === "fefo" ? "page" : undefined}>Sugerencias FEFO</Link></nav>
     <div className="operation-notice blue"><strong>{modo === "fefo" ? "Primero vence, primero sale" : "Físico, reservado y libre"}</strong>
@@ -42,7 +44,7 @@ export default async function Inventario({ searchParams }: { searchParams: Param
           <th scope="col">Lote / producto</th><th scope="col">En bodega</th><th scope="col">Reservado</th><th scope="col">Libre</th><th scope="col">Ubicación</th><th scope="col">Vencimiento</th><th scope="col">Estado</th><th scope="col">Información</th>
         </tr></thead><tbody>{resultado.registros.map(l => <tr key={l.id}><td data-label="Lote"><strong>{l.producto}</strong><small>{l.codigo}</small></td>
           <td data-label="En bodega">{cantidadVisible(l.enBodega, l.unidad)}</td><td data-label="Reservado">{cantidadVisible(l.reservada, l.unidad)}</td><td data-label="Libre">{cantidadVisible(l.libre, l.unidad)}</td>
-          <td data-label="Ubicación">{ZONAS[l.zona]}<small>{l.conservacion}</small></td><td data-label="Vencimiento">{l.vencimiento ? fechaVisible(l.vencimiento) : "Sin fecha registrada"}{l.proximoAVencer && <small className="text-red">Vence en 7 días</small>}</td>
+          <td data-label="Ubicación">{ZONAS[l.zona]}<small>{l.conservacion}</small></td><td data-label="Vencimiento">{l.vencimiento ? fechaVisible(l.vencimiento) : "Sin fecha registrada"}{l.proximoAVencer && l.vencimiento && <small className="text-red">{textoVence(l.vencimiento)}</small>}</td>
           <td data-label="Estado"><span className={`operation-badge ${l.estado === "disponible" ? "green" : l.estado === "vencido" ? "rose" : "amber"}`}>{l.estado}</span></td>
           <td className="celda-accion"><Link className="record-link" href={`/inventario/${l.id}`}>Ver lote →</Link></td></tr>)}</tbody></table></div> : <div className="operation-empty"><h2>No hay lotes con estos filtros</h2><p>Revisa la fecha prevista, la zona o el nombre del producto.</p></div>}
         {resultado.paginas > 0 && <nav className="operation-pagination" aria-label="Páginas del inventario"><span>Página {resultado.pagina} de {resultado.paginas}</span><div>
