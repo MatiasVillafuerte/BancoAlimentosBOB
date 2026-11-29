@@ -29,7 +29,7 @@ function TarjetaArchivo({ archivo: a, documento: d, lotes }: { archivo: ArchivoV
       {/* La ruta exige la cookie de sesión; no se envía la evidencia al optimizador de imágenes. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={url} alt={a.descripcion || a.nombre} loading="lazy" className="documento-foto" /></a> : <div className="documento-icono" aria-hidden="true">{a.tipo === "pdf" ? "PDF" : "▧"}</div>}
-    <div className="documento-info"><strong>{a.nombre}</strong><small>{(a.bytes / 1024 / 1024).toLocaleString("es-BO", { maximumFractionDigits: 2 })} MB · {fechaVisible(a.fecha, true)}</small>
+    <div className="documento-info"><strong>{a.nombre}</strong><small>{tamanoArchivo(a.bytes)} · {fechaVisible(a.fecha, true)}</small>
       <small>Subido por {a.subidoPor}</small>{a.descripcion && <p className="preserve-lines">{a.descripcion}</p>}
       {a.loteId && <small>Lote: {lotes.find(l => l.id === a.loteId)?.codigo || "Lote de esta recepción"}</small>}
       {disponible ? <div className="documento-enlaces"><a className="record-link" href={url} target="_blank" rel="noreferrer">Abrir {a.tipo === "foto" ? "foto" : "PDF"} ↗</a>
@@ -152,4 +152,10 @@ function FormularioAccion({ accion, documento: d, ficha: f, bloquear }: { accion
     <button className="button" type="submit" disabled={pendiente || exito || (!incierto && faltantes)}>{pendiente ? "Guardando…" : incierto ? "Reintentar el mismo envío" :
       accion === "revision" ? decision === "aprobar" ? "Aprobar y completar" : "Enviar observaciones" : accion === "documentacion" ? "Guardar corrección" : etiquetas[accion]}</button>
   </form>;
+}
+
+// Menos de 1 MB se muestra en KB para que un PDF pequeño no aparezca como "0 MB".
+function tamanoArchivo(bytes: number) {
+  if (bytes < 1024 * 1024) return Math.max(1, Math.round(bytes / 1024)) + " KB";
+  return (bytes / 1024 / 1024).toLocaleString("es-BO", { maximumFractionDigits: 1 }) + " MB";
 }
