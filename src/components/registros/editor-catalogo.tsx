@@ -35,7 +35,7 @@ export function EditorCatalogo({ tipo, ficha, nuevaVersion, soloLectura, usuario
     if (res) { guardado(editar ? "Cambios guardados." : tipo === "convenios" ? "Versión de convenio guardada. El PDF queda pendiente." : "Registro creado."); router.refresh(); }
   }
   return <section className="panel-card registro-editor" aria-labelledby="titulo-editor">
-    <div className="registro-encabezado"><div><span className="eyebrow text-red">{soloLectura ? "INFORMACIÓN" : nuevaVersion ? "NUEVA VERSIÓN" : editar ? "ACTUALIZAR" : "NUEVO REGISTRO"}</span>
+    <div className="registro-encabezado"><div><span className="eyebrow text-red">{soloLectura ? "Información" : nuevaVersion ? "Nueva versión" : editar ? "Actualizar" : "Nuevo registro"}</span>
       <h2 id="titulo-editor">{ficha && !nuevaVersion ? ficha.nombre : `${nuevaVersion ? "Renovar" : "Registrar"} ${titulos[tipo]}`}</h2></div>
       <button className="button button-secondary" type="button" onClick={cerrar} disabled={pendiente}>Cerrar</button></div>
     <form onSubmit={enviar} aria-busy={pendiente}>

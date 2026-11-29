@@ -1,0 +1,24 @@
+const trazos = {
+  panel: "M4 4h6v7H4zM14 4h6v4h-6zM14 12h6v8h-6zM4 15h6v5H4z",
+  donaciones: "M12 3v10m0 0-4-4m4 4 4-4M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3",
+  inventario: "M3 9 12 4l9 5v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM8 20v-7h8v7M8 16h8",
+  entregas: "M3 6h11v10H3zM14 10h4l3 3v3h-7M7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z",
+  alertas: "M6 16V11a6 6 0 1 1 12 0v5l2 2H4zM10 21h4",
+  informes: "M4 20V4M4 20h16M8 16v-5M12 16V8M16 16v-3",
+  catalogos: "M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11M9 8h6",
+  usuarios: "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM3 20a6 6 0 0 1 12 0M16 4.5a3.5 3.5 0 0 1 0 6.5M18 14a6 6 0 0 1 3 6",
+  cuenta: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0",
+  revisar: "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4",
+  observada: "M9 14 4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3",
+  documento: "M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6",
+  mas: "M12 5v14M5 12h14",
+  derecha: "M9 6l6 6-6 6",
+  salir: "M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10"
+};
+
+export type NombreIcono = keyof typeof trazos;
+
+export function Icono({ nombre, tamano = 20 }: { nombre: NombreIcono; tamano?: number }) {
+  return <svg className="icono" viewBox="0 0 24 24" width={tamano} height={tamano} fill="none" stroke="currentColor"
+    strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={trazos[nombre]} /></svg>;
+}

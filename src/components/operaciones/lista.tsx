@@ -37,7 +37,7 @@ export async function ListaOperaciones({ tipo, searchParams }: { tipo: TipoConsu
     tipo === "entregas" ? puedeGestionar(usuario.rol) ? "Entregas de todo el equipo" : "Entregas propias, asignadas o realizadas por ti" :
       puedeGestionar(usuario.rol) ? "Tus recepciones y las entregas del equipo" : "Tus recepciones y las entregas en las que participas";
   return <AppFrame usuario={usuario} pagina={tipo}>
-    <div className="page-heading"><div><span className="eyebrow text-red">CONSULTA DE OPERACIONES</span>
+    <div className="page-heading"><div><span className="eyebrow text-red">Consulta de operaciones</span>
       <h1>{titulos[tipo]}</h1><p>{descripciones[tipo]}</p></div>
       {tipo === "donaciones" ? <Link className="button" href="/donaciones/nueva">Registrar recepción <span aria-hidden="true">＋</span></Link> :
         tipo === "entregas" && puedeGestionar(usuario.rol) ? <Link className="button" href="/entregas/nueva">Programar entrega <span aria-hidden="true">＋</span></Link> :

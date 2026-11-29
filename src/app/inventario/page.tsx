@@ -20,7 +20,7 @@ export default async function Inventario({ searchParams }: { searchParams: Param
     filtros = leerFiltrosInventario(params, modo === "fefo"); resultado = await (await consultasInventario()).listar(params, modo === "fefo");
   } catch (e) { if (e instanceof ErrorRegistro) error = e.message; else throw e; }
   const url = (pagina: number) => `/inventario?${new URLSearchParams({ ...Object.fromEntries(params), modo, pagina: String(pagina) })}`;
-  return <AppFrame usuario={usuario} pagina="inventario"><div className="page-heading"><div><span className="eyebrow text-red">CONTROL DE EXISTENCIAS</span>
+  return <AppFrame usuario={usuario} pagina="inventario"><div className="page-heading"><div><span className="eyebrow text-red">Control de existencias</span>
     <h1>Inventario y vencimientos</h1><p>Consulta dónde están los productos y cuánto queda disponible para una entrega.</p></div>
     {puedeGestionar(usuario.rol) && <Link className="button" href="/entregas/nueva">Programar entrega ＋</Link>}</div>
     <nav className="catalogo-tabs" aria-label="Consulta de inventario"><Link href="/inventario" aria-current={modo === "todos" ? "page" : undefined}>Todos los lotes</Link>

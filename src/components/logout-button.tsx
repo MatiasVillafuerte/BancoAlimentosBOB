@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { Icono } from "./iconos";
 
 export function LogoutButton() {
   const router = useRouter();
@@ -15,7 +16,7 @@ export function LogoutButton() {
     } catch { setError("No pudimos cerrar la sesión. Inténtalo nuevamente."); }
     finally { setPendiente(false); }
   }
-  return <div><button className="button-quiet" type="button" disabled={pendiente} onClick={salir}>
-    {pendiente ? "Cerrando…" : "Cerrar sesión"}</button>
+  return <div className="salir"><button className="button-quiet" type="button" disabled={pendiente} onClick={salir} title="Cerrar sesión">
+    <Icono nombre="salir" tamano={18} /><span>{pendiente ? "Cerrando…" : "Cerrar sesión"}</span></button>
     {error && <p className="form-error" role="alert">{error}</p>}</div>;
 }

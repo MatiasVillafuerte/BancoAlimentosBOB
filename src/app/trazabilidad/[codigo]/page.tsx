@@ -10,7 +10,7 @@ export default async function Trazabilidad({ params }: { params: Promise<{ codig
   const u = await exigirUsuario(), r = await (await consultasInformes()).trazabilidad(u, (await params).codigo);
   if (!r) notFound();
   return <AppFrame usuario={u} pagina="entregas"><Link className="back-link" href={`/entregas/${r.id}`}>← Volver al expediente y sus evidencias</Link>
-    <div className="page-heading record-heading"><div><span className="eyebrow text-red">DEL ORIGEN A LA ENTREGA</span><h1>Trazabilidad de {r.codigo}</h1>
+    <div className="page-heading record-heading"><div><span className="eyebrow text-red">Del origen a la entrega</span><h1>Trazabilidad de {r.codigo}</h1>
       <p>{r.organizacion} · {r.fecha ? fechaVisible(r.fecha, true) : "Sin salida física registrada"}</p></div><EstadoOperacion estado={r.estado} /></div>
     <p>Recorre cada lote desde la donación que lo originó. Abre los expedientes para consultar responsables, documentos e historial.</p>
     {r.lineas.map((l, i) => <section className="panel-card record-card documento-seccion" key={l.lote?.id || i}>
