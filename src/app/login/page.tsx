@@ -21,7 +21,7 @@ export default async function LoginPage() {
         <h1 id="story-title">Cada donación,<br />con su respaldo.</h1>
         <p>La información que acompaña a los alimentos también importa. Aquí queda el recorrido completo de cada donación.</p>
         <ol className="recorrido">
-          {recorrido.map(paso => <li key={paso.titulo}><span className="recorrido-icono"><Icono nombre={paso.icono} /></span>
+          {recorrido.map((paso, i) => <li key={paso.titulo} style={{ "--i": i } as React.CSSProperties}><span className="recorrido-icono"><Icono nombre={paso.icono} /></span>
             <div><strong>{paso.titulo}</strong><p>{paso.texto}</p></div></li>)}
         </ol>
       </div>

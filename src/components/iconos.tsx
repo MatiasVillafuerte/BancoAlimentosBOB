@@ -13,7 +13,13 @@ const trazos = {
   documento: "M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6",
   mas: "M12 5v14M5 12h14",
   derecha: "M9 6l6 6-6 6",
-  salir: "M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10"
+  salir: "M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10",
+  ojo: "M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z",
+  ojoCerrado: "M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7a9.700 9.700 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2",
+  correo: "M3 6h18v12H3zM3 7l9 6 9-6",
+  candado: "M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3",
+  check: "M5 12l5 5 9-10",
+  aviso: "M12 4 2 20h20zM12 10v4M12 17v.5"
 };
 
 export type NombreIcono = keyof typeof trazos;
