@@ -3,6 +3,7 @@ import { exigirUsuario } from "@/lib/auth/http";
 import { listarOperaciones } from "@/lib/operaciones/consultas";
 import { ErrorConsulta, leerFiltros, ETIQUETAS, ESTADOS, GRUPOS, type TipoConsulta, type FiltrosConsulta } from "@/lib/operaciones/modelo";
 import { AppFrame } from "@/components/app-frame";
+import { Icono } from "@/components/iconos";
 import { puedeGestionar } from "@/lib/registros/modelo";
 import { EstadoOperacion, fechaVisible } from "./presentacion";
 
@@ -39,8 +40,8 @@ export async function ListaOperaciones({ tipo, searchParams }: { tipo: TipoConsu
   return <AppFrame usuario={usuario} pagina={tipo}>
     <div className="page-heading"><div><span className="eyebrow text-red">Consulta de operaciones</span>
       <h1>{titulos[tipo]}</h1><p>{descripciones[tipo]}</p></div>
-      {tipo === "donaciones" ? <Link className="button" href="/donaciones/nueva">Registrar recepción <span aria-hidden="true">＋</span></Link> :
-        tipo === "entregas" && puedeGestionar(usuario.rol) ? <Link className="button" href="/entregas/nueva">Programar entrega <span aria-hidden="true">＋</span></Link> :
+      {tipo === "donaciones" ? <Link className="button" href="/donaciones/nueva"><Icono nombre="mas" tamano={16} /> Registrar recepción</Link> :
+        tipo === "entregas" && puedeGestionar(usuario.rol) ? <Link className="button" href="/entregas/nueva"><Icono nombre="mas" tamano={16} /> Programar entrega</Link> :
         <span className="live-label"><span className="status-dot" /> Datos de la base actual</span>}
     </div>
     {error && <div className="operation-notice rose" role="alert">{error} <Link href={`/${tipo}`}>Restablecer filtros</Link></div>}
@@ -56,14 +57,14 @@ export async function ListaOperaciones({ tipo, searchParams }: { tipo: TipoConsu
       </form>
       {resultado && <><div className="list-summary"><strong>{resultado.total} {resultado.total === 1 ? "registro" : "registros"}</strong>
         <span>{alcance}</span></div>
-        {resultado.registros.length ? <div className="table-scroll" role="region" aria-label="Resultados de operaciones" tabIndex={0}><table className="operations-table">
+        {resultado.registros.length ? <div className="table-scroll" role="region" aria-label="Resultados de operaciones" tabIndex={0}><table className="operations-table tabla-tarjetas">
           <thead><tr><th scope="col">Operación / fecha</th><th scope="col">{tipo === "donaciones" ? "Donante" : tipo === "entregas" ? "Organización" : "Donante / organización"}</th>
             <th scope="col">Estado</th><th scope="col">Registrada por</th><th scope="col"><span className="sr-only">Información</span></th></tr></thead>
           <tbody>{resultado.registros.map(r => <tr key={`${r.tipo}-${r.id}`}>
-            <td><strong>{r.codigo}</strong><small>{r.tipo === "donaciones" ? "Recepción" : "Entrega"} · {fechaVisible(r.fecha)}</small></td>
-            <td>{r.contraparte}</td><td><EstadoOperacion estado={r.estado} />{r.requiereReasignacion && <small className="text-red">Requiere reasignación</small>}{r.atrasada && <small>Fecha prevista superada</small>}</td>
-            <td>{r.autor?.nombre || (r.autorReferenciado ? "Cuenta no disponible" : "Autor no confirmado")}</td>
-            <td><Link className="record-link" href={`/${r.tipo}/${r.id}`} aria-label={`Ver ${r.codigo}`}>Información <span aria-hidden="true">→</span></Link></td>
+            <td data-label="Operación"><strong>{r.codigo}</strong><small>{r.tipo === "donaciones" ? "Recepción" : "Entrega"} · {fechaVisible(r.fecha)}</small></td>
+            <td data-label={tipo === "donaciones" ? "Donante" : tipo === "entregas" ? "Organización" : "Contraparte"}>{r.contraparte}</td><td data-label="Estado"><EstadoOperacion estado={r.estado} />{r.requiereReasignacion && <small className="text-red">Requiere reasignación</small>}{r.atrasada && <small>Fecha prevista superada</small>}</td>
+            <td data-label="Registrada por">{r.autor?.nombre || (r.autorReferenciado ? "Cuenta no disponible" : "Autor no confirmado")}</td>
+            <td className="celda-accion"><Link className="record-link" href={`/${r.tipo}/${r.id}`} aria-label={`Ver ${r.codigo}`}>Información <span aria-hidden="true">→</span></Link></td>
           </tr>)}</tbody>
         </table></div> : <div className="operation-empty"><h2>{resultado.total ? "Esta página no tiene registros" : "No hay registros con estos filtros"}</h2>
           <p>{resultado.total ? "Vuelve a la primera página para consultar los resultados." : "Prueba con otro código o estado. Solo se muestran operaciones disponibles para tu cuenta."}</p>

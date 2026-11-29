@@ -37,6 +37,7 @@ La entrega incluye [manual de usuario](docs/10-manual-usuario.md), [manual técn
 [demostración reproducible](docs/12-demostracion.md), [diseño Word](docs/modelo/Diseno_BD_BAB.docx),
 [diccionario](docs/modelo/diccionario.md) y [diagrama editable](docs/modelo/relaciones.drawio).
 La [verificación final](docs/13-verificacion-final.md) reúne los resultados de pruebas y los límites de esta entrega.
+La [etapa 7](docs/14-interfaz-indices-y-demostracion.md) describe la interfaz nueva, los índices medidos con explain() y el caso de demostración cargado en Atlas.
 El contrato completo está en [docs/02-contrato-api.md](docs/02-contrato-api.md).
 Las etapas, criterios de cierre y contenido de la entrega final están en [el plan de entrega](docs/05-plan-entrega.md).
 
@@ -82,6 +83,9 @@ La guía de conexión, acceso y commits está en [docs/04-desarrollo-y-git.md](d
 | `src/lib/transacciones.ts` | Transacción y autorización de escritura compartidas |
 | `scripts/inicializar-admin.ts` | Activación idempotente de la cuenta inicial |
 | `scripts/limpiar-archivos.ts` | Inspección y limpieza explícita de temporales propios sin referencias |
+| `scripts/medir-consultas.ts` | Medición de solo lectura con explain("executionStats") |
+| `scripts/crear-indices.ts` | Índices `bab_v3_*` para trazabilidad, vencimientos y fechas |
+| `scripts/restablecer-admin.ts` | Contraseña nueva para la cuenta administradora (15 caracteres o más) |
 | `tests/*.test.ts` | Pruebas de autenticación, orígenes, consultas y validación sin Atlas |
 | `tests/integration` | Transacciones con validadores reales en una base temporal aislada |
 | `db/migraciones` | Migración V2 y sus pruebas |

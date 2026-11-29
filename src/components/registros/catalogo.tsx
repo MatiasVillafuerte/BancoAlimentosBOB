@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
+import { Icono } from "@/components/iconos";
 import type { UsuarioPublico } from "@/lib/auth/types";
 import { puedeGestionar, type Catalogo, type FichaCatalogo } from "@/lib/registros/modelo";
 import { EditorCatalogo } from "./editor-catalogo";
@@ -20,7 +21,7 @@ export function CatalogoInteractivo({ tipo, usuario, resultado, q, activo }: {
   return <>
     <div className="catalogo-herramientas"><p>{tipo === "usuarios" ? "El acceso requiere una cuenta activa y una contraseña establecida." :
       tipo === "convenios" ? "Consulta las condiciones pactadas y conserva cada versión del acuerdo." : "Busca antes de registrar para evitar duplicados."}</p>
-      {crear && <button className="button" type="button" onClick={() => { setEditor({}); setMensaje(""); }}>{titulo} ＋</button>}</div>
+      {crear && <button className="button" type="button" onClick={() => { setEditor({}); setMensaje(""); }}><Icono nombre="mas" tamano={16} /> {titulo}</button>}</div>
     {mensaje && <p className="registro-exito" role="status">{mensaje}</p>}
     {editor && <EditorCatalogo key={`${tipo}-${editor.ficha?.id || "nuevo"}-${editor.nuevaVersion || false}`}
       tipo={tipo} usuario={usuario} ficha={editor.ficha} nuevaVersion={editor.nuevaVersion}
