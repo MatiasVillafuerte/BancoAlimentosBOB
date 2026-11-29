@@ -38,13 +38,13 @@ export default async function Inventario({ searchParams }: { searchParams: Param
       {modo === "fefo" && <div><label htmlFor="fecha-fefo">Entrega prevista (Bolivia)</label><input id="fecha-fefo" type="datetime-local" name="fecha" defaultValue={filtros.fecha} /></div>}
       <button className="button" type="submit">Filtrar</button></form>
       {resultado && <><div className="list-summary"><strong>{resultado.total} lotes</strong><span>Las cantidades conservan su unidad</span></div>
-        {resultado.registros.length ? <div className="table-scroll" role="region" aria-label="Lotes del inventario" tabIndex={0}><table className="operations-table"><thead><tr>
+        {resultado.registros.length ? <div className="table-scroll" role="region" aria-label="Lotes del inventario" tabIndex={0}><table className="operations-table tabla-tarjetas"><thead><tr>
           <th scope="col">Lote / producto</th><th scope="col">En bodega</th><th scope="col">Reservado</th><th scope="col">Libre</th><th scope="col">Ubicación</th><th scope="col">Vencimiento</th><th scope="col">Estado</th><th scope="col">Información</th>
-        </tr></thead><tbody>{resultado.registros.map(l => <tr key={l.id}><td><strong>{l.producto}</strong><small>{l.codigo}</small></td>
-          <td>{cantidadVisible(l.enBodega, l.unidad)}</td><td>{cantidadVisible(l.reservada, l.unidad)}</td><td>{cantidadVisible(l.libre, l.unidad)}</td>
-          <td>{ZONAS[l.zona]}<small>{l.conservacion}</small></td><td>{l.vencimiento ? fechaVisible(l.vencimiento) : "Sin fecha registrada"}{l.proximoAVencer && <small className="text-red">Vence en 7 días</small>}</td>
-          <td><span className={`operation-badge ${l.estado === "disponible" ? "green" : l.estado === "vencido" ? "rose" : "amber"}`}>{l.estado}</span></td>
-          <td><Link className="record-link" href={`/inventario/${l.id}`}>Ver lote →</Link></td></tr>)}</tbody></table></div> : <div className="operation-empty"><h2>No hay lotes con estos filtros</h2><p>Revisa la fecha prevista, la zona o el nombre del producto.</p></div>}
+        </tr></thead><tbody>{resultado.registros.map(l => <tr key={l.id}><td data-label="Lote"><strong>{l.producto}</strong><small>{l.codigo}</small></td>
+          <td data-label="En bodega">{cantidadVisible(l.enBodega, l.unidad)}</td><td data-label="Reservado">{cantidadVisible(l.reservada, l.unidad)}</td><td data-label="Libre">{cantidadVisible(l.libre, l.unidad)}</td>
+          <td data-label="Ubicación">{ZONAS[l.zona]}<small>{l.conservacion}</small></td><td data-label="Vencimiento">{l.vencimiento ? fechaVisible(l.vencimiento) : "Sin fecha registrada"}{l.proximoAVencer && <small className="text-red">Vence en 7 días</small>}</td>
+          <td data-label="Estado"><span className={`operation-badge ${l.estado === "disponible" ? "green" : l.estado === "vencido" ? "rose" : "amber"}`}>{l.estado}</span></td>
+          <td className="celda-accion"><Link className="record-link" href={`/inventario/${l.id}`}>Ver lote →</Link></td></tr>)}</tbody></table></div> : <div className="operation-empty"><h2>No hay lotes con estos filtros</h2><p>Revisa la fecha prevista, la zona o el nombre del producto.</p></div>}
         {resultado.paginas > 0 && <nav className="operation-pagination" aria-label="Páginas del inventario"><span>Página {resultado.pagina} de {resultado.paginas}</span><div>
           {resultado.pagina > 1 && <Link href={url(resultado.pagina - 1)}>← Anterior</Link>}{resultado.pagina < resultado.paginas && <Link href={url(resultado.pagina + 1)}>Siguiente →</Link>}</div></nav>}
       </>}

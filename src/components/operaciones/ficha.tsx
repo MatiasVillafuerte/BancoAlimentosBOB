@@ -9,6 +9,7 @@ import { AccionesEntrega } from "@/components/inventario/acciones-entrega";
 import { servicioDocumentos } from "@/lib/documentos/consultas";
 import { AccionesDocumentales, PanelArchivos } from "@/components/documentos/expediente";
 import { Dato, DatosPersona, EstadoOperacion, cantidadVisible, fechaVisible } from "./presentacion";
+import { ProgresoExpediente } from "./progreso";
 
 const mensajes: Record<string, string> = {
   programada: "La entrega tiene cantidades reservadas. Los productos todavía no se han descontado físicamente de bodega.",
@@ -38,8 +39,10 @@ export async function FichaDeOperacion({ tipo, id }: { tipo: TipoOperacion; id: 
   return <AppFrame usuario={usuario} pagina={tipo}>
     <Link className="back-link" href={`/${tipo}`}>← Volver a {tipo}</Link>
     <div className="page-heading record-heading"><div><span className="eyebrow text-red">{donacion ? "Recepción de donación" : "Expediente de entrega"}</span>
-      <h1>{f.codigo}</h1><p>{f.contraparteNombreRegistrado || "Contraparte sin registro"}</p></div><EstadoOperacion estado={f.estado} /></div>
-    {!donacion && <p><Link className="record-link" href={`/trazabilidad/${encodeURIComponent(f.codigo)}`}>Ver recorrido de los lotes y sus donaciones →</Link></p>}
+      <h1>{f.codigo}</h1><p>{f.contraparteNombreRegistrado || "Contraparte sin registro"}</p></div>
+      <div className="heading-acciones"><EstadoOperacion estado={f.estado} />
+        {!donacion && <Link className="button button-secondary" href={`/trazabilidad/${encodeURIComponent(f.codigo)}`}>Ver trazabilidad</Link>}</div></div>
+    <ProgresoExpediente tipo={tipo} estado={f.estado} />
     <div className={`operation-notice ${f.estado === "observada" ? "rose" : f.estado === "por_documentar" ? "amber" : "blue"}`}>
       <strong>{f.estado === "observada" ? "Requiere corrección" : "Estado de la operación"}</strong><p>{mensajes[f.estado] || "Consulta los datos registrados de esta operación."}</p>
       {f.estado === "observada" && f.revision.observacion && <p className="preserve-lines">{f.revision.observacion}</p>}
