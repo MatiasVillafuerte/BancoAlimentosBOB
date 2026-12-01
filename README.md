@@ -84,6 +84,7 @@ La guía de conexión, acceso y commits está en [docs/04-desarrollo-y-git.md](d
 | `scripts/inicializar-admin.ts` | Activación idempotente de la cuenta inicial |
 | `scripts/limpiar-archivos.ts` | Inspección y limpieza explícita de temporales propios sin referencias |
 | `scripts/medir-consultas.ts` | Medición de solo lectura con explain("executionStats") |
+| `scripts/auditar-bd.ts` | Auditoría de solo lectura: compara los datos de Atlas con las reglas del documento de diseño |
 | `scripts/crear-indices.ts` | Índices `bab_v3_*` para trazabilidad, vencimientos y fechas |
 | `scripts/restablecer-admin.ts` | Contraseña nueva para la cuenta administradora (15 caracteres o más) |
 | `tests/*.test.ts` | Pruebas de autenticación, orígenes, consultas y validación sin Atlas |
