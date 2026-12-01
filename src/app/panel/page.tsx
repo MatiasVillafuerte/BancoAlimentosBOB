@@ -7,6 +7,7 @@ import { AppFrame } from "@/components/app-frame";
 import { Icono } from "@/components/iconos";
 import { AnillosProgreso, AreaActividad, AreaPolar, Dona, LineaTiempo, Medidor } from "@/components/panel/visuales";
 import { Contador } from "@/components/panel/contador";
+import { AlertaVencimientos } from "@/components/alerta-vencimientos";
 export const metadata = { title: "Resumen" };
 export const dynamic = "force-dynamic";
 
@@ -72,6 +73,8 @@ export default async function Panel() {
         <span className="kpi-pie">{r.organizaciones} organizaciones activas</span>
       </Link>
     </div>
+
+    <AlertaVencimientos usuario={usuario} />
 
     <div className="tablero">
       <section className="panel-card tablero-ancho" aria-labelledby="metas-title">

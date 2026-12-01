@@ -513,3 +513,102 @@ h2 { font-family: var(--font-titulos), "Segoe UI", sans-serif; font-weight: 600;
 .similitud-parecida { color: var(--maiz-texto); }
 @media (max-width: 600px) { .zona-foto { flex-direction: column; text-align: center; } .zona-foto-escaneo { left: 50%; margin-left: -66px; } }
 @media (prefers-reduced-motion: reduce) { .zona-foto-escaneo::after { animation: none; } .resultados-foto a { transition: none; } }
+.zona-foto-quitar { margin-left: auto; flex: none; }
+@media (max-width: 600px) { .zona-foto-quitar { margin-left: 0; } }
+
+/* Salida y llegada en la trazabilidad */
+.ruta-llegada { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; position: relative; }
+.ruta-llegada::before { content: ""; position: absolute; top: 17px; left: 18px; right: 18px; border-top: 3px dashed #c9ced6; }
+.ruta-llegada li { position: relative; display: grid; gap: 4px; align-content: start; }
+.ruta-llegada strong { margin-top: 8px; font-family: var(--font-titulos); font-size: 16px; }
+.ruta-llegada p { margin: 0; font-size: 14px; color: #475467; }
+.ruta-punto { position: relative; z-index: 1; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--bab-rojo); color: #fff; font-family: var(--font-titulos); font-weight: 700; box-shadow: 0 0 0 5px #fff; }
+.ruta-llegada li:nth-child(2) .ruta-punto { background: var(--lago); }
+.ruta-llegada li:nth-child(3) .ruta-punto { background: var(--bab-verde); }
+.ruta-firmada { color: var(--bab-verde-texto) !important; font-weight: 600; }
+@media (max-width: 760px) { .ruta-llegada { grid-template-columns: 1fr; } .ruta-llegada::before { top: 18px; bottom: 18px; left: 17px; right: auto; border-top: 0; border-left: 3px dashed #c9ced6; } }
+
+/* Fichas sin huecos: tarjetas anchas con datos en cuatro columnas */
+.record-card > .record-data.record-data-4, .transporte-ficha > .record-data-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 24px; }
+.transporte-ficha { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 320px); gap: 24px; align-items: start; }
+.transporte-ficha:not(:has(.firma-registrada)) { grid-template-columns: minmax(0, 1fr); }
+.transporte-ficha .firma-registrada { margin: 0; }
+.transporte-ficha .record-data-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.transporte-ficha:not(:has(.firma-registrada)) .record-data-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 1100px) { .record-card > .record-data.record-data-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .transporte-ficha { grid-template-columns: 1fr; } }
+@media (max-width: 640px) { .record-card > .record-data.record-data-4, .transporte-ficha .record-data-4 { grid-template-columns: 1fr; } }
+
+/* ── Recorrido GPS ─────────────────────────────────────────────────── */
+.mapa-recorrido { position: relative; overflow: hidden; border-radius: 14px; border: 1px solid #dfe3e8; background: #e9edf1; isolation: isolate; }
+.mapa-recorrido > img { position: absolute; width: 256px; height: 256px; user-select: none; max-width: none; }
+.mapa-capa { position: absolute; inset: 0; z-index: 1; overflow: visible; }
+.mapa-ruta-sombra { fill: none; stroke: #fff; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; opacity: .85; }
+.mapa-ruta { fill: none; stroke: var(--bab-rojo); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: trazar-ruta 2.2s ease forwards; }
+@keyframes trazar-ruta { to { stroke-dashoffset: 0; } }
+.mapa-marca circle { stroke: #fff; stroke-width: 3; }
+.mapa-marca.inicio circle { fill: var(--bab-rojo); }
+.mapa-marca.fin circle { fill: var(--bab-verde); }
+.mapa-marca.vivo circle { fill: var(--lago); animation: latido 1.4s ease-in-out infinite; }
+@keyframes latido { 50% { r: 12; } }
+.mapa-marca text { font: 700 12px var(--font-texto); text-anchor: middle; paint-order: stroke; stroke: #fff; stroke-width: 4px; fill: var(--tinta); }
+.mapa-zoom { position: absolute; z-index: 2; top: 10px; right: 10px; display: grid; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.18); }
+.mapa-zoom button { width: 34px; height: 34px; border: 0; background: #fff; font-size: 18px; font-weight: 700; cursor: pointer; }
+.mapa-zoom button + button { border-top: 1px solid #e4e7ec; }
+.mapa-atribucion { position: absolute; z-index: 2; right: 0; bottom: 0; padding: 2px 6px; background: rgba(255,255,255,.85); font-size: 11px; color: #344054; }
+.mapa-vacio { display: grid; place-items: center; min-height: 160px; background: repeating-linear-gradient(45deg, #f4f6f8 0 12px, #eef1f4 12px 24px); }
+.mapa-vacio p { margin: 0; color: var(--muted, #667085); }
+.viaje-gps { display: grid; gap: 14px; }
+.viaje-estado { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.viaje-estado > span { font-weight: 700; }
+.viaje-estado dl { display: flex; flex-wrap: wrap; gap: 18px; margin: 0; }
+.viaje-estado dt { font-size: 12px; color: var(--muted, #667085); }
+.viaje-estado dd { margin: 0; font-family: var(--font-titulos); font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.viaje-grabando { display: inline-flex; align-items: center; gap: 8px; color: var(--bab-rojo); }
+.viaje-grabando i { width: 10px; height: 10px; border-radius: 50%; background: var(--bab-rojo); animation: latido-punto 1.2s ease-in-out infinite; }
+@keyframes latido-punto { 50% { opacity: .3; transform: scale(1.4); } }
+.viaje-fin { color: var(--bab-verde-texto); }
+.viaje-pausa { color: var(--lago); }
+.viaje-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.viaje-acciones small { flex: 1 1 260px; color: var(--muted, #667085); }
+@media (prefers-reduced-motion: reduce) { .mapa-ruta { animation: none; stroke-dashoffset: 0; } .viaje-grabando i, .mapa-marca.vivo circle { animation: none; } }
+.traza-mapa { margin-top: 22px; display: grid; gap: 8px; }
+.traza-mapa h3 { margin: 0; font-family: var(--font-titulos); font-size: 16px; }
+
+/* ── Aviso de vencimientos ─────────────────────────────────────────── */
+.alerta-vence { margin: 20px 0; padding: 18px 20px; border-radius: 16px; background: linear-gradient(135deg, #fff7e6, #fff); border: 1px solid #f5d89a; border-left: 6px solid var(--maiz); animation: subir .5s ease both; }
+.alerta-vence-cabecera { display: flex; align-items: flex-start; gap: 14px; flex-wrap: wrap; }
+.alerta-vence-cabecera > div { flex: 1 1 320px; }
+.alerta-vence h2 { margin: 0; font-family: var(--font-titulos); font-size: 18px; color: var(--maiz-texto); }
+.alerta-vence p { margin: 4px 0 0; font-size: 14px; color: #6b4a00; }
+.alerta-vence-icono { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--maiz); color: var(--vino); font-weight: 800; font-family: var(--font-titulos); }
+.alerta-vence ul { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+.alerta-vence li a { display: grid; gap: 2px; padding: 12px 14px; border-radius: 12px; background: #fff; border: 1px solid #f1e2bf; color: inherit; text-decoration: none; transition: transform .2s, box-shadow .2s; }
+.alerta-vence li a:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(138,90,0,.12); }
+.alerta-vence li span { font-size: 12.5px; color: #667085; }
+.alerta-vence li .alerta-vence-cantidad { color: var(--bab-verde-texto); font-weight: 600; }
+.alerta-vence li em { font-style: normal; font-weight: 700; font-size: 13px; color: var(--maiz-texto); }
+.alerta-vence li.critico a { border-color: #f4b4b6; background: var(--bab-rojo-suave); }
+.alerta-vence li.critico em { color: var(--bab-rojo); }
+
+/* ── Modo celular para voluntariado ────────────────────────────────── */
+@media (max-width: 640px) {
+  .pasos ol { display: flex; gap: 4px; }
+  .pasos li { flex: 0 0 auto; }
+  .pasos li:not(.actual) button { font-size: 0; gap: 0; justify-content: center; padding: 6px; }
+  .pasos li:not(.actual) .pasos-numero { font-size: 13px; }
+  .pasos li.actual { flex: 1 1 auto; }
+  .registro-acciones { position: sticky; bottom: 0; z-index: 5; margin: 16px -16px 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: rgba(255,255,255,.96); backdrop-filter: blur(6px); box-shadow: 0 -8px 18px rgba(16,24,40,.08); }
+  .registro-acciones .button { flex: 1 1 0; min-height: 50px; justify-content: center; font-size: 16px; }
+  .registro-campo input, .registro-campo select, .registro-campo textarea { font-size: 16px; min-height: 48px; }
+  .transporte-opciones { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .transporte-opcion { padding: 12px 4px; font-size: 12.5px; }
+  .registro-check { font-size: 15px; align-items: flex-start; }
+  .registro-check input { width: 22px; height: 22px; flex: none; }
+  .viaje-acciones .button { width: 100%; min-height: 54px; justify-content: center; font-size: 16px; }
+  .viaje-estado dl { width: 100%; justify-content: space-between; }
+  .acciones-entrega { display: grid; gap: 10px; }
+  .acciones-entrega .button { width: 100%; min-height: 50px; justify-content: center; }
+  .heading-acciones .button { flex: 1 1 auto; justify-content: center; }
+  .alerta-vence ul { grid-template-columns: 1fr; }
+  .zona-foto img { width: 100%; height: 200px; }
+}

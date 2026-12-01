@@ -51,6 +51,12 @@ export class ConsultasInformes {
       await this.vigencia(u, session);
       const e = await this.bd.collection("entregas").findOne({ codigo, ...alcanceOperaciones(u, "entregas") }, { session, projection: proyeccion });
       if (!e) return null;
+      const extra = await this.bd.collection("entregas").findOne({ _id: e._id }, { session, projection: {
+        transporte: 1, recibidoPor: 1, lugar: 1, "firmaRecepcion.firmante": 1, "firmaRecepcion.registradaEn": 1 } });
+      const t = extra?.transporte, f = extra?.firmaRecepcion;
+      const llegada = { lugar: typeof extra?.lugar === "string" ? extra.lugar : null, recibidoPor: typeof extra?.recibidoPor === "string" && extra.recibidoPor ? extra.recibidoPor : null,
+        transporte: t && typeof t === "object" ? { tipo: String(t.tipo || ""), placa: t.placa ? String(t.placa) : null, conductor: t.conductor ? String(t.conductor) : null } : null,
+        firma: f?.firmante ? { firmante: String(f.firmante), fecha: f.registradaEn instanceof Date ? f.registradaEn.toISOString() : null } : null };
       const lotes = await this.bd.collection("lotes").find({ _id: { $in: (e.items || []).map((i: Document) => i.loteId) } },
         { session, projection: { codigo: 1, producto: 1, unidad: 1, donacionId: 1, zona: 1 } }).toArray();
       const donaciones = await this.bd.collection("donaciones").find({ _id: { $in: lotes.map(l => l.donacionId) }, ...alcanceOperaciones(u, "donaciones") },
@@ -59,7 +65,7 @@ export class ConsultasInformes {
         { session, projection: { codigo: 1, version: 1, donanteId: 1 } }).toArray();
       const movimientos = await this.bd.collection("movimientos").find({ entregaId: e._id, tipo: "entrega" }, { session, projection: camposMovimiento }).toArray();
       const relacionados = await this.relacionados(movimientos, session);
-      return { id: String(e._id), codigo: e.codigo as string, estado: e.estado as string, organizacion: e.organizacion?.nombre as string,
+      return { id: String(e._id), codigo: e.codigo as string, estado: e.estado as string, organizacion: e.organizacion?.nombre as string, llegada,
         fecha: e.fechaEntrega instanceof Date ? e.fechaEntrega.toISOString() : null,
         lineas: ((e.items || []) as Document[]).map(i => {
           const l = lotes.find(l => String(l._id) === String(i.loteId));

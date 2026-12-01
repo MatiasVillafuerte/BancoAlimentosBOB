@@ -14,6 +14,10 @@ export function BuscadorImagen() {
   const [datos, setDatos] = useState<Respuesta | null>(null), [error, setError] = useState(""), [arrastre, setArrastre] = useState(false);
   const entrada = useRef<HTMLInputElement>(null);
   useEffect(() => () => { if (vista) URL.revokeObjectURL(vista); }, [vista]);
+  function quitar() {
+    setVista(""); setDatos(null); setError(""); setEstado("inicio");
+    if (entrada.current) entrada.current.value = "";
+  }
   async function buscar(archivo: File | undefined) {
     if (!archivo) return;
     setError(""); setDatos(null);
@@ -32,12 +36,14 @@ export function BuscadorImagen() {
       onDragOver={e => { e.preventDefault(); setArrastre(true); }} onDragLeave={() => setArrastre(false)}
       onDrop={e => { e.preventDefault(); setArrastre(false); void buscar(e.dataTransfer.files[0]); }}>
       <input ref={entrada} type="file" accept="image/jpeg,image/png,image/webp" capture="environment" className="sr-only"
-        onChange={e => void buscar(e.currentTarget.files?.[0])} />
+        onChange={e => { void buscar(e.currentTarget.files?.[0]); e.currentTarget.value = ""; }} />
       {/* eslint-disable-next-line @next/next/no-img-element */}
       {vista ? <img src={vista} alt="Fotografía que estás buscando" /> : <svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z" /></svg>}
       <span className="zona-foto-texto"><strong>{vista ? "Buscar con otra foto" : "Arrastra una foto aquí o elígela"}</strong>
         <small>En el celular puedes tomarla con la cámara. JPEG, PNG o WebP, hasta 10 MB.</small></span>
       {estado === "buscando" && <span className="zona-foto-escaneo" aria-hidden="true" />}
+      {vista && estado !== "buscando" && <button type="button" className="button button-secondary zona-foto-quitar"
+        onClick={e => { e.preventDefault(); e.stopPropagation(); quitar(); }}>Quitar foto</button>}
     </label>
     <div aria-live="polite">
       {estado === "buscando" && <p className="record-note">Comparando con las fotografías de los expedientes…</p>}

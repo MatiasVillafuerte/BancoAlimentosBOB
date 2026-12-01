@@ -6,6 +6,7 @@ import { AppFrame } from "@/components/app-frame";
 import { Icono } from "@/components/iconos";
 import { puedeGestionar } from "@/lib/registros/modelo";
 import { EstadoOperacion, fechaVisible } from "./presentacion";
+import { AlertaVencimientos } from "../alerta-vencimientos";
 
 export type ParametrosPagina = Promise<Record<string, string | string[] | undefined>>;
 const titulos = { donaciones: "Donaciones", entregas: "Entregas", alertas: "Pendientes documentales" };
@@ -40,10 +41,14 @@ export async function ListaOperaciones({ tipo, searchParams }: { tipo: TipoConsu
   return <AppFrame usuario={usuario} pagina={tipo}>
     <div className="page-heading"><div><span className="eyebrow text-red">Consulta de operaciones</span>
       <h1>{titulos[tipo]}</h1><p>{descripciones[tipo]}</p></div>
+      <div className="heading-acciones">
+      {tipo !== "alertas" && <a className="button button-secondary" href={`/api/exportar?tipo=${tipo}${filtros.estado ? `&estado=${encodeURIComponent(filtros.estado)}` : ""}`} download>
+        <Icono nombre="documento" tamano={16} /> Exportar a Excel</a>}
       {tipo === "donaciones" ? <Link className="button" href="/donaciones/nueva"><Icono nombre="mas" tamano={16} /> Registrar recepción</Link> :
         tipo === "entregas" && puedeGestionar(usuario.rol) ? <Link className="button" href="/entregas/nueva"><Icono nombre="mas" tamano={16} /> Programar entrega</Link> :
-        <span className="live-label"><span className="status-dot" /> Datos de la base actual</span>}
+        <span className="live-label"><span className="status-dot" /> Datos de la base actual</span>}</div>
     </div>
+    {tipo === "alertas" && <AlertaVencimientos usuario={usuario} />}
     {error && <div className="operation-notice rose" role="alert">{error} <Link href={`/${tipo}`}>Restablecer filtros</Link></div>}
     <section className="panel-card operation-list" aria-label={titulos[tipo]}>
       <form action={`/${tipo}`} method="get" className="operation-filters">

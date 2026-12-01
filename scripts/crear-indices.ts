@@ -11,7 +11,7 @@ const local = resolve(import.meta.dirname, "..", ".env.local");
 const variables = existsSync(local) ? parseEnv(readFileSync(local, "utf8")) : {};
 const uri = variables.MONGODB_URI;
 
-const indices: { coleccion: string; clave: IndexSpecification; nombre: string; motivo: string }[] = [
+const indices: { coleccion: string; clave: IndexSpecification; nombre: string; motivo: string; unico?: boolean }[] = [
   { coleccion: "movimientos", clave: { origenId: 1 }, nombre: "bab_v3_movimientos_origen",
     motivo: "Trazabilidad paso 5: correcciones y devoluciones de una salida." },
   { coleccion: "lotes", clave: { fechaVencimiento: 1, codigo: 1 }, nombre: "bab_v3_lotes_vencimiento",
@@ -19,7 +19,9 @@ const indices: { coleccion: string; clave: IndexSpecification; nombre: string; m
   { coleccion: "donaciones", clave: { fechaRecepcion: 1 }, nombre: "bab_v3_donaciones_fecha",
     motivo: "Panel e informes: recepciones por período." },
   { coleccion: "entregas", clave: { fechaEntrega: 1 }, nombre: "bab_v3_entregas_fecha",
-    motivo: "Panel e informes: entregas realizadas por período." }
+    motivo: "Panel e informes: entregas realizadas por período." },
+  { coleccion: "recorridos", clave: { entregaId: 1 }, nombre: "bab_v3_recorridos_entrega", unico: true,
+    motivo: "Recorrido GPS: un único viaje por entrega." }
 ];
 
 async function main() {
@@ -29,7 +31,7 @@ async function main() {
     await cliente.connect();
     const bd = cliente.db("bab_donaciones");
     for (const i of indices) {
-      const nombre = await bd.collection(i.coleccion).createIndex(i.clave, { name: i.nombre });
+      const nombre = await bd.collection(i.coleccion).createIndex(i.clave, { name: i.nombre, ...(i.unico ? { unique: true } : {}) });
       console.log(`✓ ${i.coleccion}.${nombre}  ${JSON.stringify(i.clave)}  — ${i.motivo}`);
     }
     console.log("\nÍndices creados. Vuelve a medir con: npx tsx scripts/medir-consultas.ts");

@@ -11,6 +11,9 @@ import { AccionesDocumentales, PanelArchivos } from "@/components/documentos/exp
 import { Dato, DatosPersona, EstadoOperacion, cantidadVisible, fechaVisible } from "./presentacion";
 import { ProgresoExpediente } from "./progreso";
 import { ETIQUETAS_TRANSPORTE } from "@/lib/inventario/modelo";
+import { ServicioRecorridos } from "@/lib/recorridos/servicio";
+import { obtenerBase } from "@/lib/db";
+import { ViajeGps } from "@/components/recorridos/viaje";
 
 const mensajes: Record<string, string> = {
   programada: "La entrega tiene cantidades reservadas. Los productos todavía no se han descontado físicamente de bodega.",
@@ -36,13 +39,16 @@ export async function FichaDeOperacion({ tipo, id }: { tipo: TipoOperacion; id: 
     <h1>El expediente se actualizó</h1><p>Otra persona modificó esta operación mientras se cargaba. Vuelve a abrirla para revisar la información actual.</p>
     <Link className="button" href={`/${tipo}/${id}`} prefetch={false}>Recargar expediente</Link></AppFrame>;
   const donacion = tipo === "donaciones";
+  const recorrido = donacion ? null : await new ServicioRecorridos(await obtenerBase()).leer(usuario, id);
+  const viajeActivo = !donacion && ["programada", "por_documentar"].includes(f.estado);
   const ahora = new Date(new Date().getTime() - 4 * 3600000).toISOString().slice(0, 16);
   return <AppFrame usuario={usuario} pagina={tipo}>
     <Link className="back-link" href={`/${tipo}`}>← Volver a {tipo}</Link>
     <div className="page-heading record-heading"><div><span className="eyebrow text-red">{donacion ? "Recepción de donación" : "Expediente de entrega"}</span>
       <h1>{f.codigo}</h1><p>{f.contraparteNombreRegistrado || "Contraparte sin registro"}</p></div>
       <div className="heading-acciones"><EstadoOperacion estado={f.estado} />
-        {!donacion && <Link className="button button-secondary" href={`/trazabilidad/${encodeURIComponent(f.codigo)}`}>Ver trazabilidad</Link>}</div></div>
+        {!donacion && <Link className="button button-secondary" href={`/trazabilidad/${encodeURIComponent(f.codigo)}`}>Ver trazabilidad</Link>}
+        {!donacion && f.fechaEntrega && <a className="button" href={`/api/entregas/${f.id}/comprobante`} target="_blank" rel="noopener">Acta de entrega (PDF)</a>}</div></div>
     <ProgresoExpediente tipo={tipo} estado={f.estado} />
     <div className={`operation-notice ${f.estado === "observada" ? "rose" : f.estado === "por_documentar" ? "amber" : "blue"}`}>
       <strong>{f.estado === "observada" ? "Requiere corrección" : "Estado de la operación"}</strong><p>{mensajes[f.estado] || "Consulta los datos registrados de esta operación."}</p>
@@ -72,8 +78,8 @@ export async function FichaDeOperacion({ tipo, id }: { tipo: TipoOperacion; id: 
           {f.contraparte.contacto.medio && <Dato nombre="Medio de contacto">{f.contraparte.contacto.medio}</Dato>}
         </dl> : <p className="muted-copy">El registro relacionado no está disponible. Se conserva el nombre que figura en la operación.</p>}
       </Card>
-      {!donacion && (f.transporte || f.firma) && <Card titulo="Transporte y conformidad">
-        <dl className="record-data">
+      {!donacion && (f.transporte || f.firma) && <Card titulo="Transporte y conformidad" wide><div className="transporte-ficha">
+        <dl className="record-data record-data-4">
           <Dato nombre="Medio de transporte">{f.transporte ? ETIQUETAS_TRANSPORTE[f.transporte.tipo || ""] || f.transporte.tipo : null}</Dato>
           <Dato nombre="Placa">{f.transporte?.placa ? <span className="placa-bolivia">{f.transporte.placa}</span> : null}</Dato>
           <Dato nombre="Conductor">{f.transporte?.conductor}</Dato>
@@ -84,6 +90,9 @@ export async function FichaDeOperacion({ tipo, id }: { tipo: TipoOperacion; id: 
           <img src={`/api/entregas/${f.id}/firma`} alt={`Firma de ${f.firma.firmante || "quien recibió"}`} />
           <figcaption>Firmado el {fechaVisible(f.firma.fecha, true)} · huella {f.firma.sha256?.slice(0, 12)}</figcaption>
         </figure>}
+      </div></Card>}
+      {recorrido && (viajeActivo || recorrido.estado !== "sin_iniciar") && <Card titulo="Recorrido del viaje" wide>
+        <ViajeGps entregaId={f.id || id} inicial={recorrido} puedeIniciar={viajeActivo} />
       </Card>}
       {donacion && <Card titulo="Convenio asociado" wide>
         {f.convenio ? <><dl className="record-data record-data-columns">
@@ -125,7 +134,7 @@ export async function FichaDeOperacion({ tipo, id }: { tipo: TipoOperacion; id: 
         <DatosPersona persona={f.estado === "programada" || f.estado === "cancelada" ? f.responsablePrevisto : f.responsableEntrega} />
         {f.responsablePrevisto && f.responsableEntrega && f.responsablePrevisto.id !== f.responsableEntrega.id && <p className="record-note">Responsable previsto: {f.responsablePrevisto.nombre}.</p>}
       </Card>}
-      <Card titulo="Revisión administrativa"><dl className="record-data">
+      <Card titulo="Revisión administrativa" wide={!donacion}><dl className={`record-data${donacion ? "" : " record-data-4"}`}>
         <Dato nombre="Revisado por">{f.revision.persona?.nombre}</Dato><Dato nombre="Fecha de revisión">{fechaVisible(f.revision.fecha, true)}</Dato>
         <Dato nombre="Rol al revisar">{f.revision.rolAlRevisar === "administrador" ? "Administración" : f.revision.rolAlRevisar}</Dato>
         <Dato nombre="Versión revisada">{cantidadVisible(f.revision.version)}</Dato>

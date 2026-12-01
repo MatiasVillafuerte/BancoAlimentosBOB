@@ -3,12 +3,17 @@ import { notFound } from "next/navigation";
 import { exigirUsuario } from "@/lib/auth/http";
 import { consultasInformes } from "@/lib/informes/http";
 import { AppFrame } from "@/components/app-frame";
+import { ETIQUETAS_TRANSPORTE } from "@/lib/inventario/modelo";
+import { ServicioRecorridos } from "@/lib/recorridos/servicio";
+import { obtenerBase } from "@/lib/db";
+import { MapaRecorrido } from "@/components/recorridos/mapa";
 import { cantidadVisible as n, fechaVisible, EstadoOperacion } from "@/components/operaciones/presentacion";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Trazabilidad" };
 export default async function Trazabilidad({ params }: { params: Promise<{ codigo: string }> }) {
   const u = await exigirUsuario(), r = await (await consultasInformes()).trazabilidad(u, (await params).codigo);
   if (!r) notFound();
+  const recorrido = await new ServicioRecorridos(await obtenerBase()).leer(u, r.id).catch(() => null);
   return <AppFrame usuario={u} pagina="entregas"><Link className="back-link" href={`/entregas/${r.id}`}>← Volver al expediente y sus evidencias</Link>
     <div className="page-heading record-heading"><div><span className="eyebrow text-red">Del origen a la entrega</span><h1>Trazabilidad de {r.codigo}</h1>
       <p>{r.organizacion} · {r.fecha ? fechaVisible(r.fecha, true) : "Sin salida física registrada"}</p></div><EstadoOperacion estado={r.estado} /></div>
@@ -26,6 +31,30 @@ export default async function Trazabilidad({ params }: { params: Promise<{ codig
           <p>Salida original: {n(l.salidaRegistrada, l.unidad)}</p>{l.cantidades ? <><p>Corregida: {n(l.cantidades.corregida, l.unidad)}</p>
           <p>Devuelta: {n(l.cantidades.devuelta, l.unidad)}</p><p>Neta: {n(l.cantidades.neta, l.unidad)}</p></> : <p>{r.fecha && l.salidaRegistrada !== 0 ? "Movimiento original no disponible." : "Sin movimiento de salida para este lote."}</p>}</li>
       </ol></section>)}
+    <section className="panel-card record-card documento-seccion">
+      <h2>Salida y llegada</h2>
+      <p className="record-note">Desde la bodega hasta las manos de quien recibió, con el vehículo usado y la firma de conformidad.</p>
+      <ol className="ruta-llegada">
+        <li><span className="ruta-punto" aria-hidden="true">1</span><strong>Bodega BAB</strong>
+          <p>{r.lineas.map(l => l.lote?.codigo).filter(Boolean).join(", ") || "Sin lotes"}</p>
+          <p>Salida: {r.fecha ? fechaVisible(r.fecha, true) : "pendiente"}</p></li>
+        <li><span className="ruta-punto" aria-hidden="true">2</span><strong>Transporte</strong>
+          {r.llegada.transporte ? <><p>{ETIQUETAS_TRANSPORTE[r.llegada.transporte.tipo] || r.llegada.transporte.tipo}</p>
+            {r.llegada.transporte.placa && <p><span className="placa-bolivia">{r.llegada.transporte.placa}</span></p>}
+            {r.llegada.transporte.conductor && <p>Conductor: {r.llegada.transporte.conductor}</p>}</>
+            : <p>{r.fecha ? "No se registró (entrega anterior a este control)." : "Se registrará al confirmar la entrega."}</p>}</li>
+        <li><span className="ruta-punto" aria-hidden="true">3</span><strong>{r.organizacion}</strong>
+          <p>{r.llegada.lugar || "Lugar sin registro"}</p>
+          <p>Recibió: {r.llegada.recibidoPor || "pendiente"}</p>
+          {r.llegada.firma ? <p className="ruta-firmada">Firmó {r.llegada.firma.firmante}{r.llegada.firma.fecha ? ` · ${fechaVisible(r.llegada.firma.fecha, true)}` : ""}</p>
+            : r.fecha ? <p>Sin firma registrada.</p> : null}</li>
+      </ol>
+      {recorrido && recorrido.puntos.length > 0 && <div className="traza-mapa"><h3>Calles por donde pasó</h3>
+        <p className="record-note">{(recorrido.metros / 1000).toFixed(1).replace(".", ",")} km · {recorrido.puntos.length} puntos GPS{recorrido.responsable ? ` · grabado por ${recorrido.responsable}` : ""}{recorrido.estado === "en_curso" ? " · viaje en curso" : ""}</p>
+        <MapaRecorrido puntos={recorrido.puntos} etiquetaInicio="Bodega" etiquetaFin={r.organizacion} /></div>}
+      {r.llegada.firma && /* eslint-disable-next-line @next/next/no-img-element */
+        <figure className="firma-registrada"><img src={`/api/entregas/${r.id}/firma`} alt={`Firma de ${r.llegada.firma.firmante}`} /></figure>}
+    </section>
     <p className="record-note">La trazabilidad respeta los permisos de cada expediente. Las cantidades netas incluyen correcciones y devoluciones registradas hasta esta consulta.</p>
   </AppFrame>;
 }
