@@ -17,9 +17,29 @@ const basePlan = { organizacionId: idSchema, fechaProgramada: instanteLocal, lug
 export const programarSchema = z.object({ claveOperacion: clave, ...basePlan }).strict();
 export const modificarPlanSchema = z.object({ claveOperacion: clave, versionDatos: version, motivo: texto(1000), ...basePlan }).strict();
 export const cancelarSchema = z.object({ claveOperacion: clave, versionDatos: version, motivo: texto(1000) }).strict();
+export const TIPOS_TRANSPORTE = ["camioneta", "auto", "moto", "camion", "a_pie", "otro"] as const;
+export const ETIQUETAS_TRANSPORTE: Record<string, string> = { camioneta: "Camioneta", auto: "Automóvil", moto: "Motocicleta",
+  camion: "Camión", a_pie: "A pie / carrito", otro: "Otro medio" };
+/** Placas bolivianas vigentes: 3 o 4 dígitos seguidos de 3 letras (p. ej. 2345ABC). */
+export const PLACA_BOLIVIA = /^\d{3,4}[A-Z]{3}$/;
+export const transporteSchema = z.object({
+  tipo: z.enum(TIPOS_TRANSPORTE),
+  placa: z.string().max(20).transform(p => p.toUpperCase().replace(/[\s-]/g, "")).optional(),
+  conductor: z.string().trim().max(160).optional()
+}).strict().superRefine((t, ctx) => {
+  const motorizado = ["camioneta", "auto", "moto", "camion"].includes(t.tipo);
+  if (motorizado && !(t.placa && PLACA_BOLIVIA.test(t.placa))) ctx.addIssue({ code: "custom", path: ["placa"], message: "Registra la placa del vehículo con el formato boliviano (por ejemplo 2345ABC)." });
+  if (t.placa && !PLACA_BOLIVIA.test(t.placa) && t.tipo !== "otro") ctx.addIssue({ code: "custom", path: ["placa"], message: "La placa no tiene un formato válido (por ejemplo 2345ABC)." });
+  if (motorizado && !t.conductor) ctx.addIssue({ code: "custom", path: ["conductor"], message: "Indica quién condujo el vehículo." });
+});
+/** Firma manuscrita de quien recibe, dibujada en pantalla y enviada como PNG. */
+export const firmaSchema = z.object({
+  imagen: z.string().max(240_000).regex(/^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/, "La firma no es una imagen válida."),
+  firmante: texto(160)
+}).strict();
 export const confirmarSchema = z.object({ claveOperacion: clave, versionDatos: version, fechaEntrega: instanteLocal,
   recibidoPor: texto(160), lugar: texto(300), beneficiariosAtendidos: z.number().int().min(0).max(1_000_000),
-  observaciones: z.string().trim().max(3000).optional(),
+  observaciones: z.string().trim().max(3000).optional(), transporte: transporteSchema, firma: firmaSchema,
   items: z.array(z.object({ loteId: idSchema, cantidad: noNegativa, pesoKg: positiva.optional() }).strict()).min(1).max(30)
 }).strict().refine(d => d.items.some(i => i.cantidad > 0), "Debe existir al menos una cantidad realmente entregada; si no hubo salida, cancela la programación.");
 export const movimientoSchema = z.object({ claveOperacion: clave, loteId: idSchema, cantidad: positiva,

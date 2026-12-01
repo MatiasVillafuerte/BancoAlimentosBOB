@@ -2,8 +2,9 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { test } from "node:test";
 import { ObjectId } from "mongodb";
-import { cancelarSchema, confirmarSchema, estadoLote, leerFiltrosInventario, modificarPlanSchema, movimientoSchema, programarSchema, redondear, unificarItems } from "../src/lib/inventario/modelo";
+import { cancelarSchema, confirmarSchema, estadoLote, firmaSchema, transporteSchema, leerFiltrosInventario, modificarPlanSchema, movimientoSchema, programarSchema, redondear, unificarItems } from "../src/lib/inventario/modelo";
 import { fichaPublica } from "../src/lib/operaciones/modelo";
+import { FIRMA } from "./firma-prueba";
 const loteId = "000000000000000000000001";
 const plan = () => ({ claveOperacion: randomUUID(), organizacionId: loteId, responsablePrevistoId: loteId, fechaProgramada: "2026-11-27T12:00",
   lugar: "Comedor de prueba", beneficiariosPrevistos: 10, items: [{ loteId, cantidad: 100 }] });
@@ -26,10 +27,23 @@ test("se unifican líneas del mismo lote y se conserva precisión de tres decima
   assert.throws(() => unificarItems([{ loteId, cantidad: 999999 }, { loteId, cantidad: 2 }]));
 });
 test("una entrega parcial admite ceros por lote pero exige alguna salida real", () => {
-  const base = { claveOperacion: randomUUID(), versionDatos: 1, fechaEntrega: "2026-11-27T12:00", recibidoPor: "Contacto", lugar: "Comedor", beneficiariosAtendidos: 2 };
+  const base = { claveOperacion: randomUUID(), versionDatos: 1, fechaEntrega: "2026-11-27T12:00", recibidoPor: "Contacto", lugar: "Comedor", beneficiariosAtendidos: 2,
+    transporte: { tipo: "camioneta", placa: "2345ABC", conductor: "Luis" }, firma: { imagen: FIRMA, firmante: "Contacto" } };
   assert.equal(confirmarSchema.safeParse({ ...base, items: [{ loteId, cantidad: 0 }] }).success, false);
   assert.equal(confirmarSchema.safeParse({ ...base, items: [{ loteId, cantidad: 80 }, { loteId: "000000000000000000000002", cantidad: 0 }] }).success, true);
   assert.equal(confirmarSchema.safeParse({ ...base, items: [{ loteId, cantidad: -1 }] }).success, false);
+});
+test("la salida registra el vehículo con placa boliviana y la firma de quien recibe", () => {
+  const ok = (t: object) => transporteSchema.safeParse(t).success;
+  assert.equal(ok({ tipo: "moto", placa: "123 abc", conductor: "Rosa" }), true);
+  assert.equal(transporteSchema.parse({ tipo: "auto", placa: "4567-xyz", conductor: "Rosa" }).placa, "4567XYZ");
+  assert.equal(ok({ tipo: "camion", conductor: "Rosa" }), false);
+  assert.equal(ok({ tipo: "camioneta", placa: "ABC123", conductor: "Rosa" }), false);
+  assert.equal(ok({ tipo: "auto", placa: "4567XYZ" }), false);
+  assert.equal(ok({ tipo: "a_pie" }), true);
+  assert.equal(firmaSchema.safeParse({ imagen: FIRMA, firmante: "Ana" }).success, true);
+  assert.equal(firmaSchema.safeParse({ imagen: "data:image/svg+xml;base64,PHN2Zz4=", firmante: "Ana" }).success, false);
+  assert.equal(firmaSchema.safeParse({ imagen: FIRMA, firmante: "" }).success, false);
 });
 test("devoluciones y correcciones exigen origen; el retorno recibido declara aptitud", () => {
   const m = { claveOperacion: randomUUID(), loteId, cantidad: 2, motivo: "Diferencia registrada" };

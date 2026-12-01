@@ -61,7 +61,8 @@ export const PROYECCION_OPERACION = {
   "organizacion.organizacionId": 1, "organizacion.nombre": 1, registradaPor: 1, registradaEn: 1,
   fechaRecepcion: 1, fechaProgramada: 1, fechaEntrega: 1, convenioId: 1, archivos: 1,
   observaciones: 1, versionDatos: 1, revision: 1, historial: 1, "migracionV2.fecha": 1,
-  responsablePrevistoId: 1, entregadaPor: 1, recibidoPor: 1, lugar: 1,
+  responsablePrevistoId: 1, entregadaPor: 1, recibidoPor: 1, lugar: 1, transporte: 1,
+  "firmaRecepcion.firmante": 1, "firmaRecepcion.sha256": 1, "firmaRecepcion.registradaEn": 1, "firmaRecepcion.bytes": 1,
   beneficiariosPrevistos: 1, beneficiariosAtendidos: 1, pesoTotalKg: 1, items: 1, requiereReasignacion: 1
 };
 export const PROYECCION_PERSONA = { _id: 1, nombre: 1, email: 1, telefono: 1, rol: 1, activo: 1 };
@@ -154,6 +155,10 @@ export function fichaPublica(registro: Document, tipo: TipoOperacion, refs: Refe
     fechaProgramada: fecha(registro.fechaProgramada), fechaEntrega: fecha(registro.fechaEntrega),
     versionDatos: numero(registro.versionDatos), migradaEn: fecha(registro.migracionV2?.fecha),
     observaciones: texto(registro.observaciones), lugar: texto(registro.lugar), recibidoPor: texto(registro.recibidoPor),
+    transporte: registro.transporte && typeof registro.transporte === "object" ? { tipo: texto(registro.transporte.tipo),
+      placa: texto(registro.transporte.placa), conductor: texto(registro.transporte.conductor) } : null,
+    firma: registro.firmaRecepcion?.sha256 ? { firmante: texto(registro.firmaRecepcion.firmante), sha256: texto(registro.firmaRecepcion.sha256),
+      fecha: fecha(registro.firmaRecepcion.registradaEn) } : null,
     requiereReasignacion: registro.requiereReasignacion === true,
     atrasada: registro.estado === "programada" && registro.fechaProgramada instanceof Date && registro.fechaProgramada < new Date(),
     // El modelo anterior conservaba cifras previstas en campos con nombre de ejecución.

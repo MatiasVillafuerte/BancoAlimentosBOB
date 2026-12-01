@@ -10,6 +10,7 @@ import { ServicioRegistros } from "../../src/lib/registros/servicio";
 import { ServicioInventario } from "../../src/lib/inventario/servicio";
 import { ServicioDocumentos } from "../../src/lib/documentos/servicio";
 import { VALIDACION_ARCHIVO, type EntidadDocumental } from "../../src/lib/documentos/modelo";
+import { FIRMA } from "../firma-prueba";
 
 const require = createRequire(import.meta.url);
 const { validadores, indices } = require("../../db/migraciones/modelo-v2.cjs") as {
@@ -207,6 +208,7 @@ test("documentación y GridFS reales con revisión, permisos y concurrencia en u
       await assert.rejects(documentos.enviar(autor, "entregas", e.id, await envio("entregas", e.id)), { status: 409 });
       assert.equal((await bd.collection("lotes").findOne({ _id: r.lote._id }))?.cantidadEnBodega, 200);
       await inventario.confirmar(autor, e.id, { ...await envio("entregas", e.id), fechaEntrega: "2026-11-27T12:00", lugar: "Comedor", recibidoPor: "Ana",
+        transporte: { tipo: "moto", placa: "1234ABC", conductor: "Luis" }, firma: { imagen: FIRMA, firmante: "Ana" },
         beneficiariosAtendidos: 10, items: [{ loteId: String(r.lote._id), cantidad: 80 }] });
       const antes = await stock();
       await subir("entregas", e.id);

@@ -10,6 +10,7 @@ import { servicioDocumentos } from "@/lib/documentos/consultas";
 import { AccionesDocumentales, PanelArchivos } from "@/components/documentos/expediente";
 import { Dato, DatosPersona, EstadoOperacion, cantidadVisible, fechaVisible } from "./presentacion";
 import { ProgresoExpediente } from "./progreso";
+import { ETIQUETAS_TRANSPORTE } from "@/lib/inventario/modelo";
 
 const mensajes: Record<string, string> = {
   programada: "La entrega tiene cantidades reservadas. Los productos todavía no se han descontado físicamente de bodega.",
@@ -71,6 +72,19 @@ export async function FichaDeOperacion({ tipo, id }: { tipo: TipoOperacion; id: 
           {f.contraparte.contacto.medio && <Dato nombre="Medio de contacto">{f.contraparte.contacto.medio}</Dato>}
         </dl> : <p className="muted-copy">El registro relacionado no está disponible. Se conserva el nombre que figura en la operación.</p>}
       </Card>
+      {!donacion && (f.transporte || f.firma) && <Card titulo="Transporte y conformidad">
+        <dl className="record-data">
+          <Dato nombre="Medio de transporte">{f.transporte ? ETIQUETAS_TRANSPORTE[f.transporte.tipo || ""] || f.transporte.tipo : null}</Dato>
+          <Dato nombre="Placa">{f.transporte?.placa ? <span className="placa-bolivia">{f.transporte.placa}</span> : null}</Dato>
+          <Dato nombre="Conductor">{f.transporte?.conductor}</Dato>
+          <Dato nombre="Firmó como">{f.firma?.firmante}</Dato>
+        </dl>
+        {f.firma && <figure className="firma-registrada">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={`/api/entregas/${f.id}/firma`} alt={`Firma de ${f.firma.firmante || "quien recibió"}`} />
+          <figcaption>Firmado el {fechaVisible(f.firma.fecha, true)} · huella {f.firma.sha256?.slice(0, 12)}</figcaption>
+        </figure>}
+      </Card>}
       {donacion && <Card titulo="Convenio asociado" wide>
         {f.convenio ? <><dl className="record-data record-data-columns">
           <Dato nombre="Convenio">{f.convenio.codigo} · versión {f.convenio.version}</Dato><Dato nombre="Nombre">{f.convenio.nombre}</Dato>

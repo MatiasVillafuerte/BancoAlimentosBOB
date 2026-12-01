@@ -6,6 +6,7 @@ import { ErrorRegistro, idSchema, puedeGestionar, validar } from "../registros/m
 import { autorizarEscritura, ejecutarTransaccion, type PermisoEscritura } from "../transacciones";
 import { AlmacenArchivos } from "./almacen";
 import { validarContenido } from "./validacion";
+import { huellaVisual } from "./huella-visual";
 import { cargaSchema, corregirDonacionSchema, corregirEntregaSchema, envioSchema, MAX_ARCHIVOS, reaperturaSchema,
   retiroSchema, revisionSchema, VALIDACION_ARCHIVO, type ArchivoVista, type DocumentacionVista, type EntidadDocumental } from "./modelo";
 
@@ -129,7 +130,8 @@ export class ServicioDocumentos {
     this.editable(u, datos.entidad, inicial, datos.versionDatos);
     if (datos.entidad === "convenios" && inicial.pdfId) throw new ErrorRegistro("Esta versión ya conserva su PDF. Crea una nueva versión para incorporar otro contrato.", 409);
     const id = new ObjectId();
-    await this.almacen.cargar(id, contenido.nombre, bytes, { entidad: datos.entidad, entidadId: oid(datos.entidadId), tipo: contenido.tipo,
+    const hv = contenido.tipo === "foto" ? await huellaVisual(bytes).catch(() => null) : null;
+    await this.almacen.cargar(id, contenido.nombre, bytes, { ...(hv ? { huellaVisual: hv } : {}), entidad: datos.entidad, entidadId: oid(datos.entidadId), tipo: contenido.tipo,
       subidoPor: oid(u.id), descripcion: datos.descripcion, ...(datos.loteId ? { loteId: oid(datos.loteId) } : {}),
       mimeType: contenido.mime, sha256: contenido.sha256, ...(contenido.ancho ? { ancho: contenido.ancho, alto: contenido.alto } : {}),
       ...(contenido.paginas ? { paginas: contenido.paginas } : {}), validacion: VALIDACION_ARCHIVO, verificadaEn: this.reloj(),

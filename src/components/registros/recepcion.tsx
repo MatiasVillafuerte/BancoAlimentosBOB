@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Area, Campo, SelectorDonante, dato, opcional, useGuardar } from "./campos";
+import { Pasos, pasoValido } from "../pasos";
 import { CATEGORIAS, ZONAS_RECEPCION, type FichaCatalogo } from "@/lib/registros/modelo";
 
 function SelectorConvenio({ donanteId, valor, onChange, fecha }: { donanteId: string; valor: string; onChange: (v: string) => void; fecha: string }) {
@@ -47,9 +48,24 @@ export function FormularioRecepcion({ ahora, autor }: { ahora: string; autor: st
   const siguiente = useRef(2);
   const { guardar, pendiente, error, incierto } = useGuardar();
   const [guardada, setGuardada] = useState(false);
+  const [paso, setPaso] = useState(0), [aviso, setAviso] = useState("");
+  const [resumen, setResumen] = useState<{ producto: string; cantidad: string; unidad: string; vence: string }[]>([]);
+  const secciones = useRef<(HTMLElement | null)[]>([]);
+  const PASOS = ["Origen", "Productos", "Confirmar"], ultimo = paso === PASOS.length - 1;
+  function leerResumen(form: HTMLFormElement) {
+    const f = new FormData(form);
+    setResumen(lotes.map(id => ({ producto: String(f.get(`producto-${id}`) || ""), cantidad: String(f.get(`cantidad-${id}`) || ""),
+      unidad: String(f.get(`unidad-${id}`) || ""), vence: String(f.get(`fechaVencimiento-${id}`) || "") })));
+  }
+  function avanzar() {
+    if (paso === 0 && !donanteId) { setAviso("Elige el donante antes de continuar."); return; }
+    if (!pasoValido(secciones.current[paso])) return;
+    setAviso(""); setPaso(p => Math.min(p + 1, PASOS.length - 1)); window.scrollTo({ top: 0, behavior: "smooth" });
+  }
   async function enviar(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (guardada) return;
+    if (!ultimo) { avanzar(); return; }
     const f = new FormData(e.currentTarget);
     const datos = { donanteId, convenioId: convenioId || undefined, fechaRecepcion: fecha, observaciones: opcional(f, "observaciones"),
       lotes: lotes.map(id => ({ producto: dato(f, `producto-${id}`), categoria: dato(f, `categoria-${id}`),
@@ -60,9 +76,11 @@ export function FormularioRecepcion({ ahora, autor }: { ahora: string; autor: st
     const res = await guardar("/api/donaciones", datos);
     if (res) { setGuardada(true); router.push(`/donaciones/${res.id}`); router.refresh(); }
   }
-  return <form onSubmit={enviar} aria-busy={pendiente || guardada}>
-    <fieldset className="registro-fieldset" disabled={pendiente || incierto || guardada}>
-      <section className="panel-card recepcion-seccion"><div className="registro-paso"><span>1</span><div><h2>Origen de la donación</h2><p>Identifica quién dona y cuándo llegaron los productos.</p></div></div>
+  const conVence = resumen.filter(r => r.vence).length;
+  return <form onSubmit={enviar} onInput={e => leerResumen(e.currentTarget)} aria-busy={pendiente || guardada} noValidate={!ultimo} className="form-pasos">
+    <Pasos pasos={PASOS} actual={paso} irA={i => setPaso(i)} />
+    <div className="form-pasos-cuerpo"><fieldset className="registro-fieldset" disabled={pendiente || incierto || guardada}>
+      <section className="panel-card recepcion-seccion paso-cuerpo" hidden={paso !== 0} ref={el => { secciones.current[0] = el; }}><div className="registro-paso"><span>1</span><div><h2>Origen de la donación</h2><p>Identifica quién dona y cuándo llegaron los productos.</p></div></div>
         <div className="registro-grid"><SelectorDonante valor={donanteId} onChange={id => { setDonante(id); setConvenio(""); }} />
           <p className="registro-ancho registro-enlace">¿No está registrado? <Link href="/catalogos/donantes" target="_blank" rel="noopener">Registrar donante en otra pestaña ↗</Link></p>
           <Campo label="Fecha y hora de recepción (Bolivia)" type="datetime-local" value={fecha} onChange={e => setFecha(e.target.value)} required />
@@ -70,7 +88,7 @@ export function FormularioRecepcion({ ahora, autor }: { ahora: string; autor: st
           <SelectorConvenio key={donanteId} donanteId={donanteId} valor={convenioId} onChange={setConvenio} fecha={fecha} />
         </div>
       </section>
-      <section className="panel-card recepcion-seccion"><div className="registro-paso"><span>2</span><div><h2>Productos recibidos</h2><p>Separa los productos por lote, vencimiento y condiciones de conservación.</p></div></div>
+      <section className="panel-card recepcion-seccion paso-cuerpo" hidden={paso !== 1} ref={el => { secciones.current[1] = el; }}><div className="registro-paso"><span>2</span><div><h2>Productos recibidos</h2><p>Separa los productos por lote, vencimiento y condiciones de conservación.</p></div></div>
         {lotes.map((id, i) => <fieldset className="lote-editor" key={id}><legend>Lote {i + 1}</legend>
           <div className="registro-grid">
             <Campo label="Producto" name={`producto-${id}`} required maxLength={160} placeholder="Ej.: arroz de 1 kg" />
@@ -89,15 +107,27 @@ export function FormularioRecepcion({ ahora, autor }: { ahora: string; autor: st
         <button className="button button-secondary" type="button" disabled={lotes.length >= 30} onClick={() => { const id = siguiente.current++; setLotes(ls => [...ls, id]); }}>＋ Añadir otro lote</button>
         <p className="registro-ayuda">Hasta 30 lotes por recepción. Las cantidades se registran por unidad; el peso total solo se calcula si todos los lotes tienen peso medido.</p>
       </section>
-      <section className="panel-card recepcion-seccion"><div className="registro-paso"><span>3</span><div><h2>Confirmar recepción</h2><p>Revisa los datos antes de incorporar estos alimentos al inventario.</p></div></div>
+      <section className="panel-card recepcion-seccion paso-cuerpo" hidden={paso !== 2} ref={el => { secciones.current[2] = el; }}><div className="registro-paso"><span>3</span><div><h2>Confirmar recepción</h2><p>Revisa los datos antes de incorporar estos alimentos al inventario.</p></div></div>
         <Area label="Observaciones (opcional)" name="observaciones" />
         <div className="operation-notice"><strong>Estado inicial: por documentar</strong><p>Los lotes ingresan al inventario al guardar. Administración verá el expediente pendiente; las fotografías y su revisión se habilitarán en la etapa de evidencias.</p></div>
-        <label className="registro-check"><input type="checkbox" required />Confirmo que estos productos ya fueron recibidos y que revisé cantidades, unidades y ubicación.</label>
+        <label className="registro-check"><input type="checkbox" required={ultimo} />Confirmo que estos productos ya fueron recibidos y que revisé cantidades, unidades y ubicación.</label>
       </section>
     </fieldset>
-    {error && <p className="form-error" role="alert">{error}</p>}
+    <aside className="resumen-lateral" aria-label="Resumen de la recepción">
+      <h3>Resumen</h3>
+      <dl><div><dt>Donante</dt><dd>{donanteId ? "Seleccionado" : "Pendiente"}</dd></div>
+        <div><dt>Fecha</dt><dd>{fecha ? fecha.replace("T", " · ") : "Pendiente"}</dd></div>
+        <div><dt>Convenio</dt><dd>{convenioId ? "Asociado" : "Donación ocasional"}</dd></div>
+        <div><dt>Lotes</dt><dd>{lotes.length}</dd></div></dl>
+      {resumen.some(r => r.producto) && <ul className="resumen-lotes">{resumen.filter(r => r.producto).map((r, i) =>
+        <li key={i}><strong>{r.producto}</strong><span>{r.cantidad || "—"} {r.unidad}</span></li>)}</ul>}
+      {conVence > 0 && <p className="resumen-nota">{conVence} {conVence === 1 ? "lote tiene" : "lotes tienen"} fecha de vencimiento: se ordenarán por FEFO.</p>}
+    </aside></div>
+    {(aviso || error) && <p className="form-error" role="alert">{aviso || error}</p>}
     {incierto && <p role="status">Se conserva el envío original. El reintento comprobará la misma recepción sin duplicar sus lotes.</p>}
-    <div className="registro-acciones recepcion-acciones"><Link href="/donaciones" className="clear-filters">Volver a donaciones</Link>
-      <button className="button" type="submit" disabled={pendiente || guardada}>{guardada ? "Recepción guardada…" : pendiente ? "Registrando…" : incierto ? "Reintentar recepción" : "Confirmar y registrar recepción"}</button></div>
+    <div className="registro-acciones recepcion-acciones">{paso > 0 ? <button type="button" className="button button-secondary" onClick={() => setPaso(p => p - 1)} disabled={pendiente}>Atrás</button>
+      : <Link href="/donaciones" className="clear-filters">Volver a donaciones</Link>}
+      <button className="button" type="submit" disabled={pendiente || guardada}>{guardada ? "Recepción guardada…" : pendiente ? "Registrando…" : incierto ? "Reintentar recepción" :
+        ultimo ? "Confirmar y registrar recepción" : `Siguiente: ${PASOS[paso + 1]}`}</button></div>
   </form>;
 }
