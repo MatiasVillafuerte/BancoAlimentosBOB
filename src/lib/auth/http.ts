@@ -53,8 +53,9 @@ export function respuestaError(error: unknown) {
   if (error instanceof ErrorAcceso) {
     if (error.codigo === "credenciales") return respuesta({ error: "No pudimos iniciar sesión. Revisa tus datos; si hiciste varios intentos, espera 15 minutos." }, 401);
     if (error.codigo === "sesion") return respuesta({ error: "Tu sesión terminó. Vuelve a ingresar." }, 401);
+    if (error.codigo === "codigo") return respuesta({ error: "El código no es válido o ya venció. Escribe el código actual de tu app autenticadora; tras cinco intentos vuelve a ingresar tu contraseña." }, 401);
     if (error.codigo === "password") return respuesta({ error: "No pudimos verificar la contraseña actual. Si hiciste varios intentos, espera 15 minutos." }, 400);
-    return respuesta({ error: "Revisa los datos. La nueva contraseña debe tener entre 15 y 128 caracteres y coincidir con su confirmación." }, 400);
+    return respuesta({ error: "Revisa los datos. La nueva contraseña debe tener entre 8 y 128 caracteres, con una letra, un número y un símbolo, y coincidir con su confirmación." }, 400);
   }
   const codigo = error && typeof error === "object" && "code" in error && (typeof error.code === "number" || (typeof error.code === "string" && /^[A-Z0-9_]{1,60}$/.test(error.code))) ? error.code : undefined;
   console.error("[BAB] Fallo de acceso", { tipo: error instanceof Error ? error.name : "Error", codigo });

@@ -4,7 +4,7 @@ import { ServicioAutenticacion, DURACION_SESION_MS, VENTANA_INTENTOS_MS, MAX_INT
 import { crearHash, comprobarPassword } from "../src/lib/auth/password";
 import type { AlmacenAutenticacion, SesionGuardada, UsuarioAutenticacion } from "../src/lib/auth/types";
 
-const password = "Una contraseña de prueba larga";
+const password = "Una contraseña de prueba larga 2026!";
 let passwordHash: string;
 before(async () => { passwordHash = await crearHash(password); });
 
@@ -107,7 +107,7 @@ test("cambiar contraseña exige la actual y revoca todas las sesiones anteriores
   const { servicio, almacen } = contexto();
   const a = await servicio.ingresar(credenciales);
   const b = await servicio.ingresar(credenciales);
-  const nueva = "Mi nueva contraseña de pruebas";
+  const nueva = "Mi nueva contraseña de pruebas 2026!";
   await assert.rejects(servicio.cambiarPassword(a.cookie, { passwordActual: "mal", passwordNueva: nueva, confirmacion: nueva }), { codigo: "password" });
   const cambio = await servicio.cambiarPassword(a.cookie, { passwordActual: password, passwordNueva: nueva, confirmacion: nueva });
   assert.equal(await servicio.usuarioActual(a.cookie), null);

@@ -2,9 +2,9 @@ import { MongoClient } from "mongodb";
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { parseEnv } from "node:util";
-import { crearHash, MAX_PASSWORD, MIN_PASSWORD } from "../src/lib/auth/password";
+import { crearHash, MENSAJE_POLITICA, passwordValida } from "../src/lib/auth/password";
 
-// Uso: npx tsx scripts/restablecer-admin.ts "NUEVA CONTRASEÑA DE 15 O MÁS CARACTERES"
+// Uso: npx tsx scripts/restablecer-admin.ts "NUEVA CONTRASEÑA (8+ caracteres, letra, número y símbolo)"
 // Pone una contraseña nueva a la cuenta administradora y cierra sus sesiones.
 
 const email = "admin.demo@example.com";
@@ -16,9 +16,7 @@ const base = variables.MONGODB_DB;
 
 async function main() {
   if (!nueva) throw new Error("Escribe la contraseña nueva después del comando.");
-  if (nueva.length < MIN_PASSWORD || nueva.length > MAX_PASSWORD) {
-    throw new Error(`La contraseña debe tener entre ${MIN_PASSWORD} y ${MAX_PASSWORD} caracteres, igual que en la aplicación.`);
-  }
+  if (!passwordValida(nueva)) throw new Error(MENSAJE_POLITICA);
   if (!uri || base !== "bab_donaciones") throw new Error("Revisa MONGODB_URI y MONGODB_DB en .env.local.");
   const cliente = new MongoClient(uri, { serverSelectionTimeoutMS: 10000 });
   try {

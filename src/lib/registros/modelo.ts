@@ -1,3 +1,4 @@
+import { MENSAJE_POLITICA, passwordValida } from "@/lib/auth/politica";
 import { z } from "zod";
 import type { Rol } from "../auth/types";
 
@@ -59,9 +60,9 @@ export const recepcionSchema = z.object({ claveOperacion: clave, donanteId: idSc
 }).strict();
 const usuarioCampos = { nombre: texto(), email: correo, telefono: texto(40), rol: z.enum(ROLES_REGISTRO), activo: z.boolean() };
 export const usuarioSchema = z.object({ ...usuarioCampos, claveOperacion: clave,
-  passwordInicial: z.string().min(15, "La contraseña inicial debe tener al menos 15 caracteres.").max(128) }).strict();
+  passwordInicial: z.string().refine(passwordValida, MENSAJE_POLITICA) }).strict();
 export const editarUsuarioSchema = z.object({ ...usuarioCampos, versionDatos: z.number().int().min(0),
-  passwordInicial: z.string().min(15).max(128).optional() }).strict();
+  passwordInicial: z.string().refine(passwordValida, MENSAJE_POLITICA).optional() }).strict();
 
 export function validar<T>(schema: z.ZodType<T>, entrada: unknown): T {
   const res = schema.safeParse(entrada);

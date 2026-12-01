@@ -1,8 +1,7 @@
 import argon2 from "argon2";
 import { randomBytes } from "node:crypto";
 
-export const MIN_PASSWORD = 15;
-export const MAX_PASSWORD = 128;
+export { MIN_PASSWORD, MAX_PASSWORD, passwordValida, MENSAJE_POLITICA } from "./politica";
 export const OPCIONES_ARGON2 = { type: argon2.argon2id, memoryCost: 19456, timeCost: 2, parallelism: 1 } as const;
 
 export function crearHash(password: string): Promise<string> {

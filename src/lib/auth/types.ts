@@ -27,4 +27,5 @@ export interface AlmacenAutenticacion {
   eliminarSesion(id: string, tokenHash: string): Promise<void>;
   cambiarPassword(usuario: UsuarioAutenticacion, tokenAnteriorHash: string,
     nuevoHash: string, sesion: SesionGuardada): Promise<boolean>;
+  usaDosPasos?(id: string): Promise<boolean>;
 }
