@@ -35,7 +35,7 @@ export async function escribirInventario(request: Request, accion: "programar" |
     if (!comprobarOrigen(request)) throw new ErrorRegistro("Origen de solicitud no permitido.", 403);
     const usuario = await usuarioActual();
     if (!usuario) throw new ErrorAcceso("sesion");
-    const datos = await leerJson(request, 65536);
+    const datos = await leerJson(request, accion === "confirmar" ? 262144 : 65536);
     const servicio = new ServicioInventario(await obtenerCliente(), await obtenerBase());
     const resultado = accion === "programar" ? await servicio.programar(usuario, datos) :
       accion === "modificar" ? await servicio.modificar(usuario, id, datos) :

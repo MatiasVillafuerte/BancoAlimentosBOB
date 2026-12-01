@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { siguienteCodigo } from "../codigos";
-import { ObjectId, type ClientSession, type Db, type Document, type MongoClient } from "mongodb";
+import { Binary, ObjectId, type ClientSession, type Db, type Document, type MongoClient } from "mongodb";
 import type { UsuarioPublico } from "../auth/types";
 import { autorizarEscritura, ejecutarTransaccion, type PermisoEscritura } from "../transacciones";
 import { alcanceOperaciones } from "../operaciones/modelo";
@@ -190,11 +190,16 @@ export class ServicioInventario {
         items.push({ loteId: i.loteId, unidad: i.unidad, ...(i.cantidadProgramada !== undefined ? { cantidadProgramada: i.cantidadProgramada } : {}),
           cantidadReservada: 0, cantidadEntregada: real.cantidad, ...(real.cantidad > 0 && real.pesoKg ? { pesoKg: real.pesoKg } : {}) });
       }
+      const firma = imagenFirma(d.firma.imagen);
       const conSalida = d.items.filter(i => i.cantidad > 0);
       const peso = conSalida.every(i => i.pesoKg !== undefined) ? redondear(conSalida.reduce((n, i) => n + i.pesoKg!, 0)) : undefined;
       await this.actualizarEntrega(entrega, usuario, "entrega_confirmada", d.claveOperacion, d, {
         estado: "por_documentar", fechaEntrega: fecha, entregadaPor: oid(usuario.id), recibidoPor: d.recibidoPor, lugar: d.lugar,
         beneficiariosAtendidos: d.beneficiariosAtendidos, observaciones: d.observaciones ?? entrega.observaciones ?? "",
+        transporte: { tipo: d.transporte.tipo, ...(d.transporte.placa ? { placa: d.transporte.placa } : {}),
+          ...(d.transporte.conductor ? { conductor: d.transporte.conductor } : {}) },
+        firmaRecepcion: { imagen: new Binary(firma), tipo: "image/png", bytes: firma.length,
+          sha256: createHash("sha256").update(firma).digest("hex"), firmante: d.firma.firmante, registradaEn: ahora, registradaPor: oid(usuario.id) },
         items, requiereReasignacion: false, revision: {}, ...(peso !== undefined ? { pesoTotalKg: peso } : {})
       }, "Salida real confirmada. Se libera toda reserva remanente.", s);
       // Un peso legado previsto no acredita el peso real si no se midieron todos los lotes.
@@ -285,4 +290,13 @@ export class ServicioInventario {
       return { id: String(id), repetida: false };
     });
   }
+}
+
+/** Decodifica la firma y comprueba que sea realmente un PNG pequeño con trazos. */
+function imagenFirma(dataUrl: string) {
+  const bytes = Buffer.from(dataUrl.slice(dataUrl.indexOf(",") + 1), "base64");
+  const png = bytes.length > 8 && bytes.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
+  if (!png || bytes.length > 160_000) throw new ErrorRegistro("La firma debe ser una imagen PNG de hasta 160 KB.");
+  if (bytes.length < 67) throw new ErrorRegistro("Falta la firma de quien recibe.");
+  return bytes;
 }
