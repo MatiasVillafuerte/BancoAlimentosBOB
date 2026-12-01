@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { siguienteCodigo } from "../codigos";
 import { ObjectId, type ClientSession, type Db, type Document, type MongoClient } from "mongodb";
 import type { UsuarioPublico } from "../auth/types";
 import { autorizarEscritura, ejecutarTransaccion, type PermisoEscritura } from "../transacciones";
@@ -95,7 +96,7 @@ export class ServicioInventario {
       const organizacion = await this.referenciasPlan(d, s);
       const items = await this.reservar(d.items, [], fecha, s);
       const ahora = this.reloj();
-      await this.bd.collection("entregas").insertOne({ _id: id, modeloVersion: 2, codigo: `ENT-${d.fechaProgramada.slice(0, 4)}-${String(id).toUpperCase()}`,
+      await this.bd.collection("entregas").insertOne({ _id: id, modeloVersion: 2, codigo: await siguienteCodigo(this.bd, "entregas", `ENT-${d.fechaProgramada.slice(0, 4)}-`, s),
         organizacion, fechaProgramada: fecha, responsablePrevistoId: oid(d.responsablePrevistoId), lugar: d.lugar,
         beneficiariosPrevistos: d.beneficiariosPrevistos, observaciones: d.observaciones || "", items,
         estado: "programada", requiereReasignacion: false, archivos: [], revision: {}, versionDatos: 1,

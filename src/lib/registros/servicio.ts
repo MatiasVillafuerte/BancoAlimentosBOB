@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { siguienteCodigo } from "../codigos";
 import { ObjectId, type ClientSession, type Db, type Document, type MongoClient } from "mongodb";
 import { crearHash } from "../auth/password";
 import type { UsuarioPublico } from "../auth/types";
@@ -148,11 +149,11 @@ export class ServicioRegistros {
           { session }).sort({ version: -1 }).limit(1).next();
         if (!vigente?._id.equals(convenio._id)) throw new ErrorRegistro("Existe una versión posterior aplicable a esta recepción. Selecciónala antes de guardar.");
       }
-      const codigo = `DON-${diaBolivia(fecha).slice(0, 4)}-${id.toHexString().toUpperCase()}`;
+      const codigo = await siguienteCodigo(this.bd, "donaciones", `DON-${diaBolivia(fecha).slice(0, 4)}-`, session);
       for (const [i, lote] of d.lotes.entries()) {
         const loteId = idOperacion("lote", id.toHexString(), String(i));
         const vencimiento = lote.fechaVencimiento ? finDia(lote.fechaVencimiento) : undefined;
-        await this.bd.collection("lotes").insertOne({ _id: loteId, modeloVersion: 2, codigo: `L-${loteId.toHexString().toUpperCase()}`,
+        await this.bd.collection("lotes").insertOne({ _id: loteId, modeloVersion: 2, codigo: await siguienteCodigo(this.bd, "lotes", "L-", session),
           donacionId: id, producto: lote.producto, categoria: lote.categoria, cantidad: lote.cantidad, unidad: lote.unidad,
           cantidadEnBodega: lote.cantidad, cantidadDisponible: lote.cantidad, cantidadReservada: 0,
           estado: vencimiento && vencimiento < ahora ? "vencido" : "disponible", zona: lote.zona, conservacion: lote.conservacion,
