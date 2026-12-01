@@ -85,6 +85,8 @@ La guía de conexión, acceso y commits está en [docs/04-desarrollo-y-git.md](d
 | `scripts/limpiar-archivos.ts` | Inspección y limpieza explícita de temporales propios sin referencias |
 | `scripts/medir-consultas.ts` | Medición de solo lectura con explain("executionStats") |
 | `scripts/auditar-bd.ts` | Auditoría de solo lectura: compara los datos de Atlas con las reglas del documento de diseño |
+| `scripts/preparar-evaluacion.ts` | Objetivo 4: genera la carpeta compartida de referencia y la clave de los casos simulados |
+| `scripts/cuentas-reales.ts` | Crea las cuentas del equipo; las contraseñas se escriben en la terminal |
 | `scripts/crear-indices.ts` | Índices `bab_v3_*` para trazabilidad, vencimientos y fechas |
 | `scripts/restablecer-admin.ts` | Contraseña nueva para la cuenta administradora (15 caracteres o más) |
 | `tests/*.test.ts` | Pruebas de autenticación, orígenes, consultas y validación sin Atlas |

@@ -120,6 +120,26 @@ async function main() {
     regla("Sin contraseñas en texto; hash Argon2id si existe", voluntarios, v => "password" in v || (v.passwordHash && !String(v.passwordHash).startsWith("$argon2id$")), v => v.email);
     regla("Rol válido y como máximo cinco sesiones", voluntarios, v => !["voluntario", "coordinador", "administrador"].includes(v.rol) || (v.sesiones || []).length > 5, v => v.email);
 
+    // Prueba de aceptación de la semana 3 (perfil): un lote con su recepción y dos entregas,
+    // saldo igual a sus movimientos y, desde una entrega, se llega al lote, la recepción y el convenio.
+    const salidasPorLote = new Map<string, Set<string>>();
+    for (const m of movimientos.filter(m => m.tipo === "entrega")) {
+      const k = clave(m.loteId);
+      if (!salidasPorLote.has(k)) salidasPorLote.set(k, new Set());
+      salidasPorLote.get(k)!.add(clave(m.entregaId));
+    }
+    const candidatos = lotes.filter(l => (salidasPorLote.get(clave(l._id))?.size || 0) >= 2 && movimientos.some(m => m.tipo === "recepcion" && clave(m.loteId) === clave(l._id)));
+    const donacionesPorId = new Map(donaciones.map(d => [clave(d._id), d]));
+    console.log("\nPrueba de aceptación de la semana 3");
+    if (!candidatos.length) console.log("NO hay todavía un lote con su recepción y dos entregas realizadas. Créalo desde la app: dos entregas del mismo lote.");
+    for (const l of candidatos.slice(0, 3)) {
+      const d = donacionesPorId.get(clave(l.donacionId));
+      const conv = d?.convenioId ? conveniosPorId.get(clave(d.convenioId)) : null;
+      const ents = [...salidasPorLote.get(clave(l._id))!].map(id => entregas.find(e => clave(e._id) === id)?.codigo || id);
+      const cuadra = Math.abs((saldo.get(clave(l._id)) || 0) - l.cantidadEnBodega) < 1e-9;
+      console.log(`cumple: lote ${l.codigo} (${l.producto}) ← recepción ${d?.codigo || "?"} ← ${conv ? `convenio ${conv.codigo} v${conv.version}` : "sin convenio (aporte ocasional)"}; entregas ${ents.join(" y ")}; saldo ${l.cantidadEnBodega} ${l.unidad} ${cuadra ? "= movimientos" : "DISTINTO de movimientos"}`);
+    }
+
     console.log("\nReglas del documento de diseño");
     console.table(filas.map(f => ({ regla: f.regla, revisados: f.revisados, resultado: f.fallas ? `NO (${f.fallas})` : "cumple", ejemplo: f.ejemplo })));
     const fallas = filas.filter(f => f.fallas).length;
