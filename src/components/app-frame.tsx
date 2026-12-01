@@ -21,6 +21,7 @@ export function AppFrame({ usuario, pagina, children }: { usuario: UsuarioPublic
   return <div className="app-layout">
     <a className="skip-link" href="#contenido">Ir al contenido</a>
     <aside className="sidebar">
+      <span className="aguayo sidebar-aguayo" aria-hidden="true" />
       <Link href="/panel" className="sidebar-brand" aria-label="Ir al resumen"><Brand light /></Link>
       <nav aria-label="Navegación principal">
         {grupos.map(grupo => <div className="nav-grupo" key={grupo.titulo}>

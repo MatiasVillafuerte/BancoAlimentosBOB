@@ -54,7 +54,7 @@ test("la población de una organización no duplica niños y adultos mayores en 
   assert.throws(() => validar(organizacionSchema, { ...o, poblacion: { ...o.poblacion, total: 25 } }), ErrorRegistro);
 });
 test("las cuentas normalizan correo y requieren contraseña inicial robusta", () => {
-  const u = { claveOperacion: randomUUID(), nombre: "Prueba", email: " PERSONA@EXAMPLE.COM ", telefono: "123456", rol: "voluntario", activo: true, passwordInicial: "Contraseña ficticia 2026" };
+  const u = { claveOperacion: randomUUID(), nombre: "Prueba", email: " PERSONA@EXAMPLE.COM ", telefono: "123456", rol: "voluntario", activo: true, passwordInicial: "Contraseña ficticia 2026!" };
   assert.equal(validar(usuarioSchema, u).email, "persona@example.com");
   assert.throws(() => validar(usuarioSchema, { ...u, passwordInicial: "corta" }), ErrorRegistro);
   assert.throws(() => validar(editarUsuarioSchema, { nombre: "Prueba", email: "persona@example.com", telefono: "1234", rol: "root", activo: true, versionDatos: 0 }), ErrorRegistro);

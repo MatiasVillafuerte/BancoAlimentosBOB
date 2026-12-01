@@ -1,6 +1,8 @@
 "use client";
 import { useState, type FormEvent } from "react";
 import { PasswordField } from "@/components/password-field";
+import { RequisitosPassword } from "@/components/requisitos-password";
+import { passwordValida } from "@/lib/auth/politica";
 
 export function PasswordForm() {
   const [actual, setActual] = useState("");
@@ -13,6 +15,7 @@ export function PasswordForm() {
     event.preventDefault();
     if (pendiente) return;
     setError(""); setMensaje("");
+    if (!passwordValida(nueva)) { setError("La nueva contraseña todavía no cumple todos los requisitos."); return; }
     if (nueva !== confirmacion) { setError("La nueva contraseña y su confirmación deben coincidir."); return; }
     setPendiente(true);
     try {
@@ -27,9 +30,9 @@ export function PasswordForm() {
   }
   return <form className="account-form" onSubmit={cambiar} aria-busy={pendiente}>
     <PasswordField id="passwordActual" label="Contraseña actual" value={actual} onChange={setActual} autoComplete="current-password" disabled={pendiente} />
-    <PasswordField id="passwordNueva" label="Nueva contraseña" value={nueva} onChange={setNueva} minLength={15} autoComplete="new-password" disabled={pendiente} />
-    <p className="field-hint">Usa entre 15 y 128 caracteres. Puedes utilizar una frase que recuerdes.</p>
-    <PasswordField id="confirmacion" label="Confirma la nueva contraseña" value={confirmacion} onChange={setConfirmacion} minLength={15} autoComplete="new-password" disabled={pendiente} />
+    <PasswordField id="passwordNueva" label="Nueva contraseña" value={nueva} onChange={setNueva} minLength={8} autoComplete="new-password" disabled={pendiente} />
+    <RequisitosPassword valor={nueva} />
+    <PasswordField id="confirmacion" label="Confirma la nueva contraseña" value={confirmacion} onChange={setConfirmacion} minLength={8} autoComplete="new-password" disabled={pendiente} />
     {error && <p className="form-error" role="alert">{error}</p>}
     {mensaje && <p className="form-success" role="status">{mensaje}</p>}
     <button className="button" disabled={pendiente} type="submit">{pendiente ? "Guardando…" : "Guardar contraseña"}</button>

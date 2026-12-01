@@ -77,8 +77,8 @@ export function EditorCatalogo({ tipo, ficha, nuevaVersion, soloLectura, usuario
             <Campo label="Teléfono" name="telefono" defaultValue={ficha?.telefono} type="tel" required maxLength={40} />
             <label className="registro-campo"><span>Rol *</span><select name="rol" defaultValue={ficha?.rol || "voluntario"} disabled={propia}>
               {ROLES_REGISTRO.map(rol => <option key={rol} value={rol}>{rolVisible[rol]}</option>)}</select></label>
-            {!ficha?.tieneAcceso && <Campo label="Contraseña inicial" name="passwordInicial" type="password" autoComplete="new-password" minLength={15} maxLength={128} required={!editar}
-              hint={editar ? "15–128 caracteres. Completa este campo para habilitar el acceso; vacío conserva la cuenta sin contraseña." : "15–128 caracteres. El titular puede cambiarla después desde Mi cuenta."} />}
+            {!ficha?.tieneAcceso && <Campo label="Contraseña inicial" name="passwordInicial" type="password" autoComplete="new-password" minLength={8} maxLength={128} required={!editar}
+              hint={editar ? "8–128 caracteres, con una letra, un número y un símbolo. Vacío conserva la cuenta sin contraseña." : "8–128 caracteres, con una letra, un número y un símbolo. El titular puede cambiarla después desde Mi cuenta."} />}
             {ficha?.tieneAcceso && <p className="registro-ancho muted">Esta cuenta ya tiene contraseña. Su titular puede cambiarla desde Mi cuenta.</p>}
           </>}
           {tipo !== "convenios" && <label className="registro-check registro-ancho"><input name="activo" type="checkbox" defaultChecked={ficha?.activo ?? true} disabled={propia || usuario.rol === "voluntario"} />

@@ -5,7 +5,8 @@ import { puedeGestionar } from "@/lib/registros/modelo";
 import { fechaVisible } from "@/lib/formato";
 import { AppFrame } from "@/components/app-frame";
 import { Icono } from "@/components/iconos";
-import { BarraEstados, BarrasZonas, GraficoActividad } from "@/components/panel/graficos";
+import { AnillosProgreso, AreaActividad, AreaPolar, Dona, LineaTiempo, Medidor } from "@/components/panel/visuales";
+import { Contador } from "@/components/panel/contador";
 export const metadata = { title: "Resumen" };
 export const dynamic = "force-dynamic";
 
@@ -14,24 +15,34 @@ function saludo() {
   return hora < 12 ? "Buenos días" : hora < 19 ? "Buenas tardes" : "Buenas noches";
 }
 const numero = (n: number) => new Intl.NumberFormat("es-BO").format(n);
+const COLORES_ZONA = ["#f2b33d", "#c02126", "#1e5fa8", "#6b5ca5"];
+const COLORES_CATEGORIA = ["#1e5fa8", "#c02126", "#f2b33d", "#1f8a5b", "#6b5ca5", "#8a5a00"];
+const CATEGORIAS: Record<string, string> = { "lácteo": "Lácteos", fresco: "Frescos", "no perecedero": "No perecederos", limpieza: "Limpieza", otro: "Otros" };
 
 export default async function Panel() {
   const usuario = await exigirUsuario();
   const r = await consultarPanel(usuario);
   const nombre = usuario.nombre.split(" ")[0];
   const pendientes = r.porDocumentar + r.porRevisar + r.observadas;
+  const totalOps = pendientes + r.completadas;
   const [anterior, actual] = r.actividad.slice(-2);
-  const cambio = actual.donaciones - anterior.donaciones;
 
   return <AppFrame usuario={usuario} pagina="panel">
-    <div className="page-heading"><div><span className="eyebrow text-red">{usuario.rol === "administrador" ? "Vista administrativa" : "Mis registros"}</span>
-      <h1>{saludo()}, {nombre}</h1>
-      <p>{pendientes === 0 ? "No hay operaciones esperando documentación ni revisión." : `${pendientes} ${pendientes === 1 ? "operación necesita" : "operaciones necesitan"} documentación o revisión.`}</p></div>
-      <div className="heading-acciones">
-        {puedeGestionar(usuario.rol) && <Link className="button button-secondary" href="/entregas/nueva"><Icono nombre="entregas" tamano={18} /> Programar entrega</Link>}
-        <Link className="button button-secondary" href="/inventario"><Icono nombre="inventario" tamano={18} /> Ver inventario</Link>
-      </div>
-    </div>
+    <section className="panel-hero" aria-labelledby="saludo">
+      <div className="hero-texto"><span className="hero-etiqueta">{usuario.rol === "administrador" ? "Vista administrativa" : "Mis registros"}</span>
+        <h1 id="saludo">{saludo()}, {nombre}</h1>
+        <p>{pendientes === 0 ? "No hay operaciones esperando documentación ni revisión." : `${pendientes} ${pendientes === 1 ? "operación necesita" : "operaciones necesitan"} documentación o revisión.`}</p>
+        <div className="hero-acciones">
+          {puedeGestionar(usuario.rol) && <Link className="button hero-boton" href="/entregas/nueva"><Icono nombre="entregas" tamano={18} /> Programar entrega</Link>}
+          <Link className="button hero-boton-claro" href="/alertas"><Icono nombre="alertas" tamano={18} /> Ver pendientes</Link>
+        </div></div>
+      <dl className="hero-mes">
+        <div><dt>Pendientes</dt><dd><Contador valor={pendientes} /></dd></div>
+        <div><dt>Vencen en 30 días</dt><dd><Contador valor={r.porVencerTotal} /></dd></div>
+        <div><dt>Organizaciones</dt><dd><Contador valor={r.organizaciones} /></dd></div>
+      </dl>
+      <span className="aguayo hero-aguayo" aria-hidden="true" />
+    </section>
 
     {r.vencidosConSaldo > 0 && <Link href="/inventario?estado=vencido" className="aviso-panel">
       <span className="state-icon rose"><Icono nombre="alertas" /></span>
@@ -40,50 +51,72 @@ export default async function Panel() {
       <Icono nombre="derecha" tamano={16} /></Link>}
 
     <div className="kpis">
-      <Link href="/donaciones" className="kpi">
+      <Link href="/donaciones" className="kpi kpi-rojo">
         <span className="kpi-cabecera"><span className="metric-icono rojo"><Icono nombre="donaciones" /></span>Donaciones registradas</span>
-        <strong>{numero(r.donaciones)}</strong>
-        <span className="kpi-pie">{actual.donaciones} en {actual.etiqueta}
-          {cambio !== 0 && <em className={cambio > 0 ? "sube" : "baja"}>{cambio > 0 ? "▲" : "▼"} {Math.abs(cambio)} vs {anterior.etiqueta}</em>}</span>
+        <strong><Contador valor={r.donaciones} /></strong>
+        <span className="kpi-pie">{actual.donaciones} este mes · {anterior.donaciones} en {anterior.etiqueta}</span>
       </Link>
-      <Link href="/entregas" className="kpi">
+      <Link href="/entregas" className="kpi kpi-verde">
         <span className="kpi-cabecera"><span className="metric-icono verde"><Icono nombre="entregas" /></span>Entregas registradas</span>
-        <strong>{numero(r.entregas)}</strong>
+        <strong><Contador valor={r.entregas} /></strong>
         <span className="kpi-pie">{r.programadas} {r.programadas === 1 ? "programada" : "programadas"} con reserva</span>
       </Link>
-      <Link href="/inventario" className="kpi">
+      <Link href="/inventario" className="kpi kpi-maiz">
         <span className="kpi-cabecera"><span className="metric-icono naranja"><Icono nombre="inventario" /></span>Lotes con saldo</span>
-        <strong>{numero(r.lotesConSaldo)}</strong>
+        <strong><Contador valor={r.lotesConSaldo} /></strong>
         <span className="kpi-pie">{r.porVencerTotal > 0 ? <em className="alerta">{r.porVencerTotal} vencen en 30 días</em> : "Ninguno vence en 30 días"}</span>
       </Link>
-      <Link href="/informes" className="kpi">
+      <Link href="/informes" className="kpi kpi-azul">
         <span className="kpi-cabecera"><span className="metric-icono azul"><Icono nombre="usuarios" /></span>Atenciones registradas</span>
-        <strong>{numero(r.atenciones)}</strong>
+        <strong><Contador valor={r.atenciones} /></strong>
         <span className="kpi-pie">{r.organizaciones} organizaciones activas</span>
       </Link>
     </div>
 
     <div className="tablero">
-      <section className="panel-card tablero-ancho" aria-labelledby="actividad-title">
-        <div className="section-title"><div><h2 id="actividad-title">Actividad de los últimos seis meses</h2>
-          <p className="section-sub">Recepciones por fecha de llegada y entregas por fecha de salida.</p></div>
-          <Link className="enlace-suave" href="/informes">Ver informes</Link></div>
-        <GraficoActividad datos={r.actividad} />
+      <section className="panel-card tablero-ancho" aria-labelledby="metas-title">
+        <div className="section-title"><div><h2 id="metas-title">Cómo vamos</h2>
+          <p className="section-sub">Tres metas del banco en un vistazo: cuánto se completó de cada una.</p></div></div>
+        <AnillosProgreso metas={[
+          { titulo: "Expedientes completos", valor: r.completadas, total: totalOps, color: "#1f8a5b", detalle: "Aprobados con su evidencia" },
+          { titulo: "Lotes con saldo", valor: r.lotesConSaldo, total: r.lotesTotal, color: "#e8952a", detalle: "Todavía se pueden entregar" },
+          { titulo: "Entregas realizadas", valor: r.entregasRealizadas, total: r.entregas, color: "#c02126", detalle: `${r.programadas} siguen programadas` },
+        ]} />
       </section>
 
-      <section className="panel-card" aria-labelledby="estado-title">
-        <div className="section-title"><div><h2 id="estado-title">Estado documental</h2>
-          <p className="section-sub">Donaciones y entregas según su revisión.</p></div></div>
-        <BarraEstados segmentos={[
-          { nombre: "Por documentar", valor: r.porDocumentar, clase: "seg-documentar" },
-          { nombre: "Por revisar", valor: r.porRevisar, clase: "seg-revisar" },
-          { nombre: "Con observaciones", valor: r.observadas, clase: "seg-observada" },
-          { nombre: "Completadas", valor: r.completadas, clase: "seg-completada" }
-        ]} />
+      <section className="panel-card" aria-labelledby="medidor-title">
+        <div className="section-title"><div><h2 id="medidor-title">Avance documental</h2>
+          <p className="section-sub">Operaciones aprobadas por administración.</p></div></div>
+        <Medidor valor={r.completadas} total={totalOps} etiqueta="expedientes aprobados" />
         <Link className="button button-secondary button-full" href="/alertas">Atender pendientes <Icono nombre="derecha" tamano={16} /></Link>
       </section>
 
-      <section className="panel-card tablero-ancho" aria-labelledby="vencer-title">
+      <section className="panel-card tablero-ancho" aria-labelledby="actividad-title">
+        <div className="section-title"><div><h2 id="actividad-title">Llegadas y salidas</h2>
+          <p className="section-sub">Donaciones recibidas y entregas realizadas en los últimos seis meses.</p></div>
+          <Link className="enlace-suave" href="/informes">Ver informes</Link></div>
+        <AreaActividad datos={r.actividad} />
+      </section>
+
+      <section className="panel-card" aria-labelledby="zonas-title">
+        <div className="section-title"><div><h2 id="zonas-title">Lotes por zona</h2>
+          <p className="section-sub">Lotes aptos con saldo en cada zona de bodega.</p></div></div>
+        <Dona unidad="lotes" porciones={r.zonas.map((z, i) => ({ nombre: `${z.id} ${z.nombre}`, valor: z.lotes, color: COLORES_ZONA[i] }))} />
+      </section>
+
+      <section className="panel-card tablero-ancho" aria-labelledby="linea-title">
+        <div className="section-title"><div><h2 id="linea-title">Línea de tiempo</h2>
+          <p className="section-sub">Cada punto es una operación de los últimos 90 días. Tócalo para abrir su expediente.</p></div></div>
+        <LineaTiempo {...r.linea} />
+      </section>
+
+      <section className="panel-card" aria-labelledby="categorias-title">
+        <div className="section-title"><div><h2 id="categorias-title">Lotes por categoría</h2>
+          <p className="section-sub">Cada porción crece según cuántos lotes hay.</p></div></div>
+        <AreaPolar porciones={r.categorias.map((c, i) => ({ nombre: CATEGORIAS[c.nombre] || c.nombre, valor: c.lotes, color: COLORES_CATEGORIA[i % COLORES_CATEGORIA.length] }))} />
+      </section>
+
+      <section className="panel-card tablero-completo" aria-labelledby="vencer-title">
         <div className="section-title"><div><h2 id="vencer-title">Próximos vencimientos</h2>
           <p className="section-sub">Lotes con saldo que vencen en los próximos 30 días. Salen primero (FEFO).</p></div>
           <Link className="enlace-suave" href="/inventario?modo=fefo">Sugerencias FEFO</Link></div>
@@ -97,11 +130,6 @@ export default async function Panel() {
             </tr>)}</tbody></table></div>}
       </section>
 
-      <section className="panel-card" aria-labelledby="zonas-title">
-        <div className="section-title"><div><h2 id="zonas-title">Lotes por zona</h2>
-          <p className="section-sub">Lotes aptos con saldo en cada zona de bodega.</p></div></div>
-        <BarrasZonas zonas={r.zonas} />
-      </section>
     </div>
   </AppFrame>;
 }

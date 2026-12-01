@@ -16,6 +16,8 @@ export default async function LoginPage() {
   if (await usuarioActual()) redirect("/panel");
   return <main className="login-layout">
     <section className="login-story" aria-labelledby="story-title">
+      <span className="aguayo story-aguayo" aria-hidden="true" />
+      <span className="story-rombos" aria-hidden="true" />
       <Brand light />
       <div className="story-copy">
         <h1 id="story-title">Cada donación,<br />con su respaldo.</h1>

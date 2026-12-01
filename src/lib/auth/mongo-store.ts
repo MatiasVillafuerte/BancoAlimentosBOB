@@ -61,6 +61,10 @@ export class AlmacenMongo implements AlmacenAutenticacion {
     }, { projection: proyeccion }));
   }
 
+  async usaDosPasos(id: string) {
+    return (await (await usuarios()).countDocuments({ _id: new ObjectId(id), "dosPasos.activo": true }, { limit: 1 })) === 1;
+  }
+
   async eliminarSesion(id: string, tokenHash: string) {
     await (await usuarios()).updateOne({ _id: new ObjectId(id) }, { $pull: { sesiones: { tokenHash } } });
   }
