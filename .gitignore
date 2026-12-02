@@ -12,3 +12,6 @@ playwright-report/
 *.log
 .DS_Store
 db/respaldos/
+
+# Evaluación del objetivo 4 (datos y respuestas generados)
+evaluacion/
