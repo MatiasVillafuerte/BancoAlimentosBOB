@@ -6,6 +6,7 @@ import { ErrorRegistro, type Catalogo } from "@/lib/registros/modelo";
 import { AppFrame } from "../app-frame";
 import type { ParametrosPagina } from "../operaciones/lista";
 import { CatalogoInteractivo } from "./catalogo";
+import { PermisosRoles } from "./permisos-roles";
 
 export async function PaginaCatalogo({ tipo, searchParams }: { tipo: Catalogo; searchParams: ParametrosPagina }) {
   const usuario = await exigirUsuario();
@@ -23,6 +24,7 @@ export async function PaginaCatalogo({ tipo, searchParams }: { tipo: Catalogo; s
       <Link aria-current={tipo === "organizaciones" ? "page" : undefined} href="/catalogos/organizaciones">Organizaciones</Link>
       <Link aria-current={tipo === "convenios" ? "page" : undefined} href="/catalogos/convenios">Convenios</Link></nav>}
     {error && <p className="form-error" role="alert">{error} <Link href={tipo === "usuarios" ? "/usuarios" : `/catalogos/${tipo}`}>Restablecer filtros</Link></p>}
+    {tipo === "usuarios" && <PermisosRoles />}
     {resultado && <CatalogoInteractivo tipo={tipo} usuario={usuario} resultado={resultado} q={params.get("q") || ""} activo={params.get("activo") || ""} />}
   </AppFrame>;
 }

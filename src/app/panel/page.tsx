@@ -8,6 +8,7 @@ import { AnillosProgreso, AreaActividad, AreaPolar, Dona, LineaTiempo, Medidor }
 import { Contador } from "@/components/panel/contador";
 import { AlertaVencimientos } from "@/components/alerta-vencimientos";
 import { MiDia } from "@/components/mi-dia";
+import { ActividadReciente, EtapasBab } from "@/components/panel/etapas";
 const ETIQUETA_ROL = { administrador: "Administración · control y revisión", coordinador: "Coordinación · planificación de entregas", voluntario: "Voluntariado · tu trabajo de hoy" };
 export const metadata = { title: "Resumen" };
 export const dynamic = "force-dynamic";
@@ -52,6 +53,14 @@ export default async function Panel() {
       </dl>
       <span className="aguayo hero-aguayo" aria-hidden="true" />
     </section>
+
+    <EtapasBab etapas={[
+      { titulo: "Recolectar", detalle: "Donaciones del mes", valor: actual.donaciones, unidad: actual.donaciones === 1 ? "donación" : "donaciones", enlace: "/donaciones" },
+      { titulo: "Seleccionar", detalle: "Lotes en bodega", valor: r.lotesConSaldo, unidad: r.lotesConSaldo === 1 ? "lote" : "lotes", enlace: "/inventario" },
+      { titulo: "Distribuir", detalle: "Entregas del mes", valor: actual.entregas, unidad: actual.entregas === 1 ? "entrega" : "entregas", enlace: "/entregas" },
+      { titulo: "Acompañar", detalle: "Atenciones registradas", valor: r.atenciones, unidad: "atenciones", enlace: "/catalogos/organizaciones" },
+      { titulo: "Informar", detalle: "Expedientes completos", valor: r.completadas, unidad: "completos", enlace: "/informes" }
+    ]} />
 
     <MiDia usuario={usuario} />
 
@@ -135,14 +144,17 @@ export default async function Panel() {
           <Link className="enlace-suave" href="/inventario?modo=fefo">Sugerencias FEFO</Link></div>
         {r.porVencer.length === 0 ? <div className="vacio-panel"><Icono nombre="inventario" /><p>No hay lotes por vencer en los próximos 30 días.</p></div> :
           <div className="table-scroll"><table className="operations-table">
-            <thead><tr><th>Lote / producto</th><th>Zona</th><th>En bodega</th><th>Vence</th><th>Plazo</th></tr></thead>
+            <thead><tr><th>Lote / producto</th><th>Zona</th><th>En bodega</th><th>Vence</th><th>Días restantes</th></tr></thead>
             <tbody>{r.porVencer.map(l => <tr key={l.id}>
               <td><Link className="record-link" href={`/inventario/${l.id}`}>{l.codigo}</Link><small>{l.producto}</small></td>
               <td>{l.zona}</td><td>{numero(l.enBodega)} {l.unidad}</td><td>{fechaVisible(l.vence)}</td>
-              <td><span className={`operation-badge ${l.dias <= 7 ? "rose" : "amber"}`}>{l.dias <= 1 ? "Mañana" : `${l.dias} días`}</span></td>
+              <td><span className="barra-dias"><span className={l.dias <= 7 ? "rojo" : l.dias <= 14 ? "naranja" : "verde"} style={{ width: `${Math.max(6, Math.min(100, l.dias / 30 * 100))}%` }} /></span>
+                <strong className="barra-dias-texto">{l.dias <= 1 ? "Mañana" : `${l.dias} días`}</strong></td>
             </tr>)}</tbody></table></div>}
       </section>
 
     </div>}
+
+    <ActividadReciente usuario={usuario} />
   </AppFrame>;
 }

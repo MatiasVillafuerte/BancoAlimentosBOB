@@ -8,6 +8,8 @@ import { AppFrame } from "@/components/app-frame";
 import { cantidadVisible, fechaVisible } from "@/components/operaciones/presentacion";
 import { textoVence } from "@/lib/formato";
 import { Icono } from "@/components/iconos";
+import { mapaBodega } from "@/lib/inventario/mapa";
+import { MapaBodega } from "@/components/inventario/mapa-bodega";
 import type { ParametrosPagina } from "@/components/operaciones/lista";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Inventario" };
@@ -31,6 +33,7 @@ export default async function Inventario({ searchParams }: { searchParams: Param
     <div className="operation-notice blue"><strong>{modo === "fefo" ? "Primero vence, primero sale" : "Físico, reservado y libre"}</strong>
       <p>{modo === "fefo" ? "Se muestran lotes aptos con saldo libre, ordenados por vencimiento. Los que no tienen fecha registrada aparecen al final. Las sugerencias no reservan productos; debes programar una entrega." :
         "La cantidad libre es el saldo físico menos las reservas. Los vencidos y descartados permanecen visibles, pero no se ofrecen para nuevas entregas."}</p></div>
+    {modo === "todos" && <MapaBodega zonas={await mapaBodega()} />}
     {error && <p className="form-error" role="alert">{error} <Link href="/inventario">Restablecer filtros</Link></p>}
     <section className="panel-card operation-list"><form action="/inventario" className="operation-filters inventario-filtros">
       <input type="hidden" name="modo" value={modo} />

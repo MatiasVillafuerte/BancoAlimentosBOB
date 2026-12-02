@@ -5,10 +5,10 @@ import { Icono } from "./iconos";
 import type { UsuarioPublico } from "@/lib/auth/types";
 
 export const rolVisible = { administrador: "Administración", coordinador: "Coordinación", voluntario: "Voluntariado" };
-const paginas = { panel: "Resumen", donaciones: "Donaciones", inventario: "Inventario", entregas: "Entregas", alertas: "Pendientes", busqueda: "Buscar por foto", informes: "Informes", catalogos: "Catálogos", usuarios: "Equipo", cuenta: "Mi cuenta" };
+const paginas = { panel: "Resumen", donaciones: "Donaciones", inventario: "Inventario", movimientos: "Movimientos", entregas: "Entregas", alertas: "Pendientes", trazabilidad: "Trazabilidad", archivos: "Archivos", busqueda: "Buscar por foto", informes: "Informes", catalogos: "Catálogos", usuarios: "Equipo", cuenta: "Mi cuenta" };
 type Pagina = keyof typeof paginas;
 const grupos: { titulo: string; paginas: Pagina[] }[] = [
-  { titulo: "Operación", paginas: ["panel", "donaciones", "inventario", "entregas", "alertas", "busqueda"] },
+  { titulo: "Operación", paginas: ["panel", "donaciones", "inventario", "movimientos", "entregas", "alertas", "trazabilidad", "archivos", "busqueda"] },
   { titulo: "Gestión", paginas: ["informes", "catalogos", "usuarios"] }
 ];
 
