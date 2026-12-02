@@ -612,3 +612,49 @@ h2 { font-family: var(--font-titulos), "Segoe UI", sans-serif; font-weight: 600;
   .alerta-vence ul { grid-template-columns: 1fr; }
   .zona-foto img { width: 100%; height: 200px; }
 }
+
+/* ── Identidad por rol ─────────────────────────────────────────────── */
+.app-layout { --rol: var(--bab-rojo); --rol-suave: var(--bab-rojo-suave); }
+.app-layout[data-rol="coordinador"] { --rol: var(--lago); --rol-suave: var(--info-suave); }
+.app-layout[data-rol="voluntario"] { --rol: var(--bab-verde); --rol-suave: var(--bab-verde-suave); }
+.app-layout[data-rol="coordinador"] .panel-hero {
+  background: var(--rombos), radial-gradient(60% 90% at 100% 0%, rgba(242, 179, 61, .3), transparent 60%),
+    linear-gradient(120deg, #0f2f57 0%, var(--lago) 62%, #2f7fc9 100%);
+  box-shadow: 0 24px 48px -28px rgba(15, 47, 87, .8);
+}
+.app-layout[data-rol="voluntario"] .panel-hero {
+  background: var(--rombos), radial-gradient(60% 90% at 100% 0%, rgba(242, 179, 61, .4), transparent 60%),
+    linear-gradient(120deg, #0d4a30 0%, var(--bab-verde) 62%, #3aa774 100%);
+  box-shadow: 0 24px 48px -28px rgba(13, 74, 48, .8);
+}
+.app-layout[data-rol="coordinador"] .sidebar nav a[aria-current="page"] { color: var(--lago); }
+.app-layout[data-rol="voluntario"] .sidebar nav a[aria-current="page"] { color: var(--bab-verde-texto); }
+.rol-chip { display: inline-block; margin-top: 2px; padding: 1px 8px; border-radius: 99px; font-size: 11.5px; font-weight: 700; letter-spacing: .01em; }
+.rol-chip.rol-administrador { background: var(--maiz); color: var(--vino); }
+.rol-chip.rol-coordinador { background: #cfe0f5; color: #0f2f57; }
+.rol-chip.rol-voluntario { background: #c9ecd9; color: #0d4a30; }
+
+/* Mi trabajo de hoy */
+.mi-dia { margin-bottom: 20px; padding: 22px 24px; border-radius: 20px; background: #fff; border: 1px solid #e6e8ec; border-top: 5px solid var(--rol); box-shadow: 0 1px 2px rgba(16,24,40,.04); animation: subir .55s .1s var(--curva, ease) both; }
+.mi-dia-cabecera h2 { margin: 0; font-family: var(--font-titulos); font-size: 22px; }
+.mi-dia-cabecera p { margin: 4px 0 0; color: var(--muted, #667085); font-size: 14px; }
+.mi-dia-cifras { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 18px 0; }
+.mi-dia-cifra { display: grid; gap: 2px; padding: 14px 16px; border-radius: 14px; color: inherit; text-decoration: none; transition: transform .2s; }
+.mi-dia-cifra:hover { transform: translateY(-2px); }
+.mi-dia-cifra strong { font-family: var(--font-titulos); font-size: 30px; line-height: 1; font-variant-numeric: tabular-nums; }
+.mi-dia-cifra span { font-size: 13px; font-weight: 600; }
+.tono-rojo { background: var(--bab-rojo-suave); color: var(--bab-rojo-oscuro); }
+.tono-azul { background: var(--info-suave); color: #0f3f74; }
+.tono-verde { background: var(--bab-verde-suave); color: var(--bab-verde-texto); }
+.tono-maiz { background: var(--maiz-suave); color: var(--maiz-texto); }
+.mi-dia-tareas { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.mi-dia-tareas a { display: grid; grid-template-columns: 128px minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 12px 14px; border-radius: 12px; border: 1px solid #eceef2; color: inherit; text-decoration: none; transition: border-color .2s, background .2s; }
+.mi-dia-tareas a:hover { border-color: var(--rol); background: var(--rol-suave); }
+.mi-dia-tareas li.urgente a { border-left: 4px solid var(--bab-rojo); }
+.mi-dia-codigo { font-family: var(--font-titulos); font-weight: 700; font-size: 14px; font-variant-numeric: tabular-nums; }
+.mi-dia-texto { display: grid; min-width: 0; }
+.mi-dia-texto strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mi-dia-texto small { color: var(--muted, #667085); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mi-dia-accion { padding: 6px 12px; border-radius: 99px; background: var(--rol); color: #fff; font-size: 13px; font-weight: 700; white-space: nowrap; }
+.mi-dia-vacio { margin: 0; padding: 16px; border-radius: 12px; background: #f8f9fb; color: var(--muted, #667085); }
+@media (max-width: 760px) { .mi-dia-cifras { grid-template-columns: repeat(2, minmax(0, 1fr)); } .mi-dia-tareas a { grid-template-columns: minmax(0, 1fr) auto; } .mi-dia-codigo { grid-column: 1 / -1; } }

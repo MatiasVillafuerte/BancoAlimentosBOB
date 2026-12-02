@@ -18,14 +18,14 @@ function fechaHoy() {
 
 export function AppFrame({ usuario, pagina, children }: { usuario: UsuarioPublico; pagina: Pagina; children: React.ReactNode }) {
   const visible = (key: Pagina) => key !== "usuarios" || usuario.rol === "administrador";
-  return <div className="app-layout">
+  return <div className="app-layout" data-rol={usuario.rol}>
     <a className="skip-link" href="#contenido">Ir al contenido</a>
     <aside className="sidebar">
       <span className="aguayo sidebar-aguayo" aria-hidden="true" />
       <Link href="/panel" className="sidebar-brand" aria-label="Ir al resumen"><Brand light /></Link>
       <nav aria-label="Navegación principal">
         {grupos.map(grupo => <div className="nav-grupo" key={grupo.titulo}>
-          <span className="nav-titulo">{grupo.titulo}</span>
+          <span className="nav-titulo">{grupo.titulo === "Operación" && usuario.rol === "voluntario" ? "Mi trabajo" : grupo.titulo}</span>
           {grupo.paginas.filter(visible).map(key =>
             <Link key={key} href={`/${key}`} aria-current={pagina === key ? "page" : undefined}><Icono nombre={key} /> {paginas[key]}</Link>)}
         </div>)}
@@ -33,7 +33,7 @@ export function AppFrame({ usuario, pagina, children }: { usuario: UsuarioPublic
       <div className="sidebar-usuario">
         <Link href="/cuenta" className="usuario-enlace" aria-current={pagina === "cuenta" ? "page" : undefined}>
           <span className="avatar" aria-hidden="true">{usuario.nombre.slice(0, 1).toUpperCase()}</span>
-          <span className="usuario-datos"><strong>{usuario.nombre}</strong><small>{rolVisible[usuario.rol]}</small></span>
+          <span className="usuario-datos"><strong>{usuario.nombre}</strong><small className={`rol-chip rol-${usuario.rol}`}>{rolVisible[usuario.rol]}</small></span>
         </Link>
         <LogoutButton />
       </div>
