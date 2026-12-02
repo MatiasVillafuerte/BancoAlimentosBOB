@@ -24,6 +24,13 @@ export async function listarOperaciones(usuario: UsuarioPublico, tipo: TipoConsu
   return { registros: registros.map(r => filaPublica(r, personas)), total, pagina: filtros.pagina,
     paginas: Math.ceil(total / TAMANO_PAGINA), tamanoPagina: TAMANO_PAGINA };
 }
+/** Cuántas operaciones hay en cada estado, para las pestañas de la lista. */
+export async function contarPorEstado(usuario: UsuarioPublico, tipo: TipoOperacion) {
+  const bd = await obtenerBase();
+  const filas = await bd.collection(tipo).aggregate<{ _id: string; n: number }>([
+    { $match: alcanceOperaciones(usuario, tipo) }, { $group: { _id: "$estado", n: { $sum: 1 } } }]).toArray();
+  return new Map(filas.map(f => [f._id, f.n]));
+}
 export type ListadoOperaciones = Awaited<ReturnType<typeof listarOperaciones>>;
 
 export async function obtenerFicha(usuario: UsuarioPublico, tipo: TipoOperacion, id: string) {

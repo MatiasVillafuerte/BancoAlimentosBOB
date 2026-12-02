@@ -14,6 +14,10 @@ export default async function Trazabilidad({ params }: { params: Promise<{ codig
   const u = await exigirUsuario(), consultas = await consultasInformes(), codigo = decodeURIComponent((await params).codigo).toUpperCase();
   const inicio = performance.now(), r = await consultas.trazabilidad(u, codigo), milisegundos = performance.now() - inicio;
   if (!r) notFound();
+  // Se repite con la versión anterior (varias consultas) solo para comparar los tiempos.
+  const inicioPasos = performance.now();
+  await consultas.trazabilidadPorPasos(u, codigo);
+  const msPasos = performance.now() - inicioPasos;
   const recorrido = await new ServicioRecorridos(await obtenerBase()).leer(u, r.id).catch(() => null);
   return <AppFrame usuario={u} pagina="trazabilidad"><Link className="back-link" href={`/entregas/${r.id}`}>← Volver al expediente y sus evidencias</Link>
     <div className="page-heading record-heading"><div><span className="eyebrow text-red">Del origen a la entrega</span><h1>Trazabilidad de {r.codigo}</h1>
@@ -59,6 +63,8 @@ export default async function Trazabilidad({ params }: { params: Promise<{ codig
     <section className="panel-card traza-tiempo" aria-label="Tiempo de la consulta">
       <div><span className="traza-ms">{milisegundos < 10 ? milisegundos.toFixed(1).replace(".", ",") : Math.round(milisegundos)} ms</span>
         <p><strong>Tiempo de la consulta.</strong> Reconstruir este recorrido (entrega → {r.lineas.length} {r.lineas.length === 1 ? "lote" : "lotes"} → donaciones → convenios → movimientos y correcciones) tardó esto en el servidor, en una transacción de lectura contra MongoDB Atlas.</p></div>
+      <p className="traza-comparacion">Comparación: consulta única <strong>{Math.round(milisegundos)} ms</strong> · consultas paso a paso <strong>{Math.round(msPasos)} ms</strong>
+        {msPasos > milisegundos ? ` (${(msPasos / milisegundos).toFixed(1).replace(".", ",")} veces más rápida)` : ""}</p>
       <Link className="record-link" href="/trazabilidad">Buscar otra entrega</Link>
     </section>
     <p className="record-note">La trazabilidad respeta los permisos de cada expediente. Las cantidades netas incluyen correcciones y devoluciones registradas hasta esta consulta.</p>

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { exigirUsuario } from "@/lib/auth/http";
-import { listarOperaciones } from "@/lib/operaciones/consultas";
+import { contarPorEstado, listarOperaciones } from "@/lib/operaciones/consultas";
 import { ErrorConsulta, leerFiltros, ETIQUETAS, ESTADOS, GRUPOS, type TipoConsulta, type FiltrosConsulta } from "@/lib/operaciones/modelo";
 import { AppFrame } from "@/components/app-frame";
 import { Icono } from "@/components/iconos";
@@ -34,6 +34,8 @@ export async function ListaOperaciones({ tipo, searchParams }: { tipo: TipoConsu
   try { filtros = leerFiltros(params, tipo); }
   catch (e) { if (e instanceof ErrorConsulta) error = e.message; else throw e; }
   const resultado = error ? null : await listarOperaciones(usuario, tipo, filtros);
+  const conteos = tipo === "alertas" ? null : await contarPorEstado(usuario, tipo);
+  const totalGeneral = conteos ? [...conteos.values()].reduce((a, b) => a + b, 0) : 0;
   const estados = tipo === "alertas" ? GRUPOS : ESTADOS[tipo];
   const alcance = usuario.rol === "administrador" ? "Todos los responsables" : tipo === "donaciones" ? "Registrados por tu cuenta" :
     tipo === "entregas" ? puedeGestionar(usuario.rol) ? "Entregas de todo el equipo" : "Entregas propias, asignadas o realizadas por ti" :
@@ -50,6 +52,11 @@ export async function ListaOperaciones({ tipo, searchParams }: { tipo: TipoConsu
     </div>
     {tipo === "alertas" && <AlertaVencimientos usuario={usuario} />}
     {error && <div className="operation-notice rose" role="alert">{error} <Link href={`/${tipo}`}>Restablecer filtros</Link></div>}
+    {tipo !== "alertas" && conteos && <nav className="estado-pestanas" aria-label="Filtrar por estado">
+      <Link href={`/${tipo}`} aria-current={!filtros.estado ? "page" : undefined}>Todas <b>{totalGeneral}</b></Link>
+      {ESTADOS[tipo].map(e => <Link key={e} href={`/${tipo}?estado=${e}`} aria-current={filtros.estado === e ? "page" : undefined}
+        className={`pestana-${e}`}>{ETIQUETAS[e]} <b>{conteos.get(e) || 0}</b></Link>)}
+    </nav>}
     <section className="panel-card operation-list" aria-label={titulos[tipo]}>
       <form action={`/${tipo}`} method="get" className="operation-filters">
         <div><label htmlFor="buscar-operacion">Buscar por código o {tipo === "donaciones" ? "donante" : tipo === "entregas" ? "organización" : "donante u organización"}</label>

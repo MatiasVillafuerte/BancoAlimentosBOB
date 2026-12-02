@@ -28,11 +28,12 @@ function TarjetaArchivo({ archivo: a, documento: d, lotes }: { archivo: ArchivoV
     {disponible && a.tipo === "foto" ? <a href={url} target="_blank" rel="noreferrer" aria-label={`Abrir fotografía: ${a.nombre}`}>
       {/* La ruta exige la cookie de sesión; no se envía la evidencia al optimizador de imágenes. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={url} alt={a.descripcion || a.nombre} loading="lazy" className="documento-foto" /></a> : <div className="documento-icono" aria-hidden="true">{a.tipo === "pdf" ? "PDF" : "▧"}</div>}
+      <img src={url} alt={a.descripcion || a.nombre} loading="lazy" className="documento-foto" /></a>
+      : disponible && a.tipo === "video" ? <video className="documento-video" src={url} controls preload="metadata" aria-label={`Video: ${a.nombre}`} /> : <div className="documento-icono" aria-hidden="true">{a.tipo === "pdf" ? "PDF" : "▧"}</div>}
     <div className="documento-info"><strong>{a.nombre}</strong><small>{tamanoArchivo(a.bytes)} · {fechaVisible(a.fecha, true)}</small>
       <small>Subido por {a.subidoPor}</small>{a.descripcion && <p className="preserve-lines">{a.descripcion}</p>}
       {a.loteId && <small>Lote: {lotes.find(l => l.id === a.loteId)?.codigo || "Lote de esta recepción"}</small>}
-      {disponible ? <div className="documento-enlaces"><a className="record-link" href={url} target="_blank" rel="noreferrer">Abrir {a.tipo === "foto" ? "foto" : "PDF"} ↗</a>
+      {disponible ? <div className="documento-enlaces"><a className="record-link" href={url} target="_blank" rel="noreferrer">Abrir {a.tipo === "foto" ? "foto" : a.tipo === "video" ? "video" : "PDF"} ↗</a>
         <a className="record-link" href={`${url}?descargar=1`}>Descargar</a></div> : <p className="form-error">Archivo anterior sin validación de contenido. Incorpora una copia válida para presentarlo a revisión.</p>}
       {d.puedeRetirar && ["vinculado", "legado"].includes(a.estado) && <RetirarArchivo archivo={a} documento={d} />}
     </div>
@@ -48,7 +49,7 @@ function CargarArchivo({ documento: d, lotes }: { documento: DocumentacionVista;
     const f = new FormData(e.currentTarget);
     if (!envio.current) {
       const archivo = f.get("archivo");
-      if (!(archivo instanceof File) || !archivo.size || archivo.size > 10 * 1024 * 1024) { setError("Selecciona un archivo de hasta 10 MB."); return; }
+      if (!(archivo instanceof File) || !archivo.size || archivo.size > 25 * 1024 * 1024 || (archivo.size > 10 * 1024 * 1024 && !archivo.type.startsWith("video/"))) { setError("Selecciona un archivo de hasta 10 MB, o un video de hasta 25 MB."); return; }
       const carga = new FormData();
       carga.set("archivo", archivo);
       carga.set("datos", JSON.stringify({ entidad: d.entidad, entidadId: d.id, versionDatos: d.versionDatos, claveOperacion: crypto.randomUUID(),
@@ -72,8 +73,8 @@ function CargarArchivo({ documento: d, lotes }: { documento: DocumentacionVista;
   return <form onSubmit={subir} className="documento-carga" aria-busy={pendiente}>
     <h3>{d.entidad === "convenios" ? "Incorporar PDF del convenio" : "Añadir una evidencia"}</h3>
     <fieldset className="registro-fieldset" disabled={pendiente || incierto || exito}><div className="registro-grid">
-      <Campo label="Archivo" type="file" name="archivo" required accept={d.entidad === "convenios" ? "application/pdf,.pdf" : "image/jpeg,image/png,image/webp,application/pdf,.jpg,.jpeg,.png,.webp,.pdf"}
-        hint={d.entidad === "convenios" ? "PDF de hasta 10 MB, sin contraseña. Comprueba que corresponda a esta versión." : "JPEG, PNG, WebP o PDF. Hasta 10 MB por archivo y 20 archivos activos por operación."} />
+      <Campo label="Archivo" type="file" name="archivo" required accept={d.entidad === "convenios" ? "application/pdf,.pdf" : "image/jpeg,image/png,image/webp,application/pdf,video/mp4,video/webm,video/quicktime,.jpg,.jpeg,.png,.webp,.pdf,.mp4,.webm,.mov"}
+        hint={d.entidad === "convenios" ? "PDF de hasta 10 MB, sin contraseña. Comprueba que corresponda a esta versión." : "JPEG, PNG, WebP o PDF (hasta 10 MB) y videos MP4, MOV o WebM (hasta 25 MB, unos 15 a 30 segundos). Máximo 20 archivos activos por operación."} />
       <Campo label="Descripción (opcional)" name="descripcion" maxLength={500} placeholder="Qué documenta esta evidencia" />
       {d.entidad === "donaciones" && lotes.length > 0 && <label className="registro-campo"><span>Lote fotografiado (opcional)</span><select name="loteId" defaultValue="">
         <option value="">Evidencia general de la recepción</option>{lotes.map(l => <option key={l.id} value={l.id}>{l.codigo} · {l.producto}</option>)}</select><small>Selecciona un lote solo si subes una fotografía suya.</small></label>}

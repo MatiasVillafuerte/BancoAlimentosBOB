@@ -4,6 +4,7 @@ import { idSchema } from "../registros/modelo";
 export const ENTIDADES_DOCUMENTALES = ["donaciones", "entregas", "convenios"] as const;
 export type EntidadDocumental = typeof ENTIDADES_DOCUMENTALES[number];
 export const MAX_ARCHIVO = 10 * 1024 * 1024;
+export const MAX_VIDEO = 25 * 1024 * 1024; // un video corto de prueba de entrega
 export const MAX_ARCHIVOS = 20;
 export const VALIDACION_ARCHIVO = "bab-contenido-v1";
 const version = z.number().int().min(0);
@@ -25,7 +26,7 @@ export const corregirEntregaSchema = z.object({ ...base, motivo, observaciones: 
 }).strict();
 
 export interface ArchivoVista {
-  id: string; nombre: string; tipo: "foto" | "pdf"; mime: string; bytes: number; fecha: string;
+  id: string; nombre: string; tipo: "foto" | "pdf" | "video"; mime: string; bytes: number; fecha: string;
   descripcion: string; loteId: string | null; subidoPor: string; estado: string; verificado: boolean;
 }
 export interface DocumentacionVista {

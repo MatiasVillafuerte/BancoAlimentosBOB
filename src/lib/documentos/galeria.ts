@@ -6,11 +6,11 @@ import { alcanceOperaciones } from "../operaciones/modelo";
 import { ErrorRegistro } from "../registros/modelo";
 
 const TAMANO = 24;
-export interface FiltrosGaleria { tipo: "" | "foto" | "pdf"; entidad: "" | "donaciones" | "entregas" | "convenios"; pagina: number }
+export interface FiltrosGaleria { tipo: "" | "foto" | "pdf" | "video"; entidad: "" | "donaciones" | "entregas" | "convenios"; pagina: number }
 export function leerFiltrosGaleria(p: URLSearchParams): FiltrosGaleria {
   for (const k of p.keys()) if (!["tipo", "entidad", "pagina"].includes(k) || p.getAll(k).length !== 1) throw new ErrorRegistro("Filtros no válidos.");
   const tipo = p.get("tipo") || "", entidad = p.get("entidad") || "", pagina = Number(p.get("pagina") || "1");
-  if (!["", "foto", "pdf"].includes(tipo) || !["", "donaciones", "entregas", "convenios"].includes(entidad)) throw new ErrorRegistro("Filtros no válidos.");
+  if (!["", "foto", "pdf", "video"].includes(tipo) || !["", "donaciones", "entregas", "convenios"].includes(entidad)) throw new ErrorRegistro("Filtros no válidos.");
   if (!Number.isInteger(pagina) || pagina < 1 || pagina > 500) throw new ErrorRegistro("Página no válida.");
   return { tipo: tipo as FiltrosGaleria["tipo"], entidad: entidad as FiltrosGaleria["entidad"], pagina };
 }
@@ -41,6 +41,6 @@ export async function galeria(u: UsuarioPublico, f: FiltrosGaleria) {
   ]);
   return { total, pagina: f.pagina, paginas: Math.ceil(total / TAMANO), conteo: Object.fromEntries(porTipo.map(t => [t._id, t.n])) as Record<string, number>,
     registros: archivos.map(a => ({ id: String(a._id), nombre: String(a.filename || "archivo"), bytes: Number(a.length || 0),
-      fecha: a.uploadDate instanceof Date ? a.uploadDate.toISOString() : null, tipo: a.metadata?.tipo === "foto" ? "foto" : "pdf",
+      fecha: a.uploadDate instanceof Date ? a.uploadDate.toISOString() : null, tipo: a.metadata?.tipo === "foto" ? "foto" : a.metadata?.tipo === "video" ? "video" : "pdf",
       descripcion: String(a.metadata?.descripcion || ""), dueno: duenos.get(String(a._id))! })) };
 }

@@ -5,14 +5,15 @@ import { periodoInforme } from "@/lib/informes/modelo";
 import { ErrorRegistro } from "@/lib/registros/modelo";
 import { AppFrame } from "@/components/app-frame";
 import { cantidadVisible as n, fechaVisible } from "@/components/operaciones/presentacion";
+import { GraficoKilos, EntregasPorOrganizacion } from "@/components/panel/graficos-informe";
 import type { ParametrosPagina } from "@/components/operaciones/lista";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Informes" };
 export default async function Informes({ searchParams }: { searchParams: ParametrosPagina }) {
   const u = await exigirUsuario(), entrada = await searchParams, params = new URLSearchParams();
   for (const [k, v] of Object.entries(entrada)) for (const valor of Array.isArray(v) ? v : v === undefined ? [] : [v]) params.append(k, valor);
-  let filtros = periodoInforme(new URLSearchParams()), resultado = null, error = "";
-  try { filtros = periodoInforme(params); resultado = await (await consultasInformes()).resumen(u, params); }
+  let filtros = periodoInforme(new URLSearchParams()), resultado = null, graficos = null, error = "";
+  try { filtros = periodoInforme(params); const consultas = await consultasInformes(); resultado = await consultas.resumen(u, params); graficos = await consultas.graficos(u); }
   catch (e) { if (e instanceof ErrorRegistro) error = e.message; else throw e; }
   return <AppFrame usuario={u} pagina="informes"><div className="page-heading"><div><span className="eyebrow text-red">Actividad y documentación</span>
     <h1>Informes de operaciones</h1><p>Recepciones y entregas realizadas en el período, con su situación documental actual.</p></div></div>
@@ -25,6 +26,13 @@ export default async function Informes({ searchParams }: { searchParams: Paramet
     {resultado && <><div className="operation-notice blue"><strong>Alcance: {resultado.alcance}</strong><p>Se cuentan operaciones físicas por su fecha real; las programaciones no cuentan como entregas.
       La aprobación corresponde al estado actual, no a la fecha en que se revisó. Las correcciones y devoluciones posteriores se incluyen en las cantidades de la operación original.</p>
       <p>Consultado: {fechaVisible(resultado.consultadoEn, true)} · Máximo 366 días y 500 operaciones por sección.</p></div>
+      {graficos && <div className="informe-graficos">
+        <section className="panel-card record-card"><h2>Kilos recibidos y entregados</h2>
+          <p className="record-note">Últimos 6 meses. Suma el peso total registrado de cada operación; las que no tienen peso no se cuentan.</p>
+          <GraficoKilos meses={graficos.meses} /></section>
+        <section className="panel-card record-card"><h2>Entregas por organización</h2>
+          <p className="record-note">Últimos 6 meses. Las 8 organizaciones con más entregas realizadas.</p>
+          <EntregasPorOrganizacion organizaciones={graficos.organizaciones} /></section></div>}
       {resultado.secciones.map(s => <section className="panel-card record-card documento-seccion" key={s.tipo}>
         <h2>{s.tipo === "donaciones" ? "Recepciones" : "Entregas realizadas"}</h2>
         <dl className="informe-cifras"><div><dt>Operaciones físicas</dt><dd>{n(s.operaciones)}</dd></div>

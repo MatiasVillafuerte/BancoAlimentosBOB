@@ -6,6 +6,7 @@ const trazos = {
   alertas: "M6 16V11a6 6 0 1 1 12 0v5l2 2H4zM10 21h4",
   informes: "M4 20V4M4 20h16M8 16v-5M12 16V8M16 16v-3",
   catalogos: "M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11M9 8h6",
+  organizaciones: "M4 21V8l8-5 8 5v13M2 21h20M9 21v-6h6v6M9 11h2M13 11h2",
   usuarios: "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM3 20a6 6 0 0 1 12 0M16 4.5a3.5 3.5 0 0 1 0 6.5M18 14a6 6 0 0 1 3 6",
   cuenta: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0",
   busqueda: "M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z",

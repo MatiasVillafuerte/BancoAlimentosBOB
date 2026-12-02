@@ -5,11 +5,11 @@ import { Icono } from "./iconos";
 import type { UsuarioPublico } from "@/lib/auth/types";
 
 export const rolVisible = { administrador: "Administración", coordinador: "Coordinación", voluntario: "Voluntariado" };
-const paginas = { panel: "Resumen", donaciones: "Donaciones", inventario: "Inventario", movimientos: "Movimientos", entregas: "Entregas", alertas: "Pendientes", trazabilidad: "Trazabilidad", archivos: "Archivos", busqueda: "Buscar por foto", informes: "Informes", catalogos: "Catálogos", usuarios: "Equipo", cuenta: "Mi cuenta" };
+const paginas = { panel: "Resumen", donaciones: "Donaciones", inventario: "Inventario", movimientos: "Movimientos", entregas: "Entregas", alertas: "Pendientes", trazabilidad: "Trazabilidad", archivos: "Archivos", busqueda: "Buscar por foto", informes: "Informes", organizaciones: "Organizaciones", catalogos: "Catálogos", usuarios: "Equipo", cuenta: "Mi cuenta" };
 type Pagina = keyof typeof paginas;
 const grupos: { titulo: string; paginas: Pagina[] }[] = [
   { titulo: "Operación", paginas: ["panel", "donaciones", "inventario", "movimientos", "entregas", "alertas", "trazabilidad", "archivos", "busqueda"] },
-  { titulo: "Gestión", paginas: ["informes", "catalogos", "usuarios"] }
+  { titulo: "Gestión", paginas: ["informes", "organizaciones", "catalogos", "usuarios"] }
 ];
 
 function fechaHoy() {
@@ -27,7 +27,7 @@ export function AppFrame({ usuario, pagina, children }: { usuario: UsuarioPublic
         {grupos.map(grupo => <div className="nav-grupo" key={grupo.titulo}>
           <span className="nav-titulo">{grupo.titulo === "Operación" && usuario.rol === "voluntario" ? "Mi trabajo" : grupo.titulo}</span>
           {grupo.paginas.filter(visible).map(key =>
-            <Link key={key} href={`/${key}`} aria-current={pagina === key ? "page" : undefined}><Icono nombre={key} /> {paginas[key]}</Link>)}
+            <Link key={key} href={key === "organizaciones" ? "/catalogos/organizaciones" : `/${key}`} aria-current={pagina === key ? "page" : undefined}><Icono nombre={key} /> {paginas[key]}</Link>)}
         </div>)}
       </nav>
       <div className="sidebar-usuario">

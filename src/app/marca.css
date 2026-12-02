@@ -767,3 +767,88 @@ th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
 .permiso-si { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--bab-verde-suave); color: var(--bab-verde-texto); font-weight: 800; }
 .permiso-no { color: #98a2b3; font-weight: 700; }
 .permiso-texto { font-size: 12.5px; color: #475467; }
+
+/* Informes: dos gráficos lado a lado */
+.informe-graficos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+@media (max-width: 900px) { .informe-graficos { grid-template-columns: minmax(0, 1fr); } }
+
+/* Organizaciones en tarjetas */
+.organizaciones-tarjetas { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin-top: 16px; }
+.organizacion-tarjeta { border: 1px solid var(--line, #e3e1dc); border-radius: 14px; padding: 16px; background: #fff; display: grid; gap: 12px; }
+.organizacion-tarjeta header { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+.organizacion-tarjeta h3 { margin: 0; font-size: 17px; }
+.organizacion-tarjeta small { color: var(--muted, #6b6b6b); }
+.poblacion { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0; }
+.poblacion div { background: #f7f5f1; border-radius: 10px; padding: 8px 10px; text-align: center; }
+.poblacion dt { font-size: 12px; color: var(--muted, #6b6b6b); }
+.poblacion dd { margin: 2px 0 0; font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.organizacion-tarjeta .contacto { margin: 0; font-size: 14px; }
+
+/* Importar desde Excel */
+.importar-pasos { margin: 12px 0; padding-left: 20px; display: grid; gap: 6px; }
+.importar-formulario { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; margin-bottom: 14px; }
+
+/* Pestañas por estado en Donaciones y Entregas */
+.estado-pestanas { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+.estado-pestanas a { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; border: 1px solid #e3e1dc;
+  background: #fff; color: inherit; text-decoration: none; font-size: 14px; transition: background .15s, transform .15s; }
+.estado-pestanas a:hover { background: #faf7f2; transform: translateY(-1px); }
+.estado-pestanas a b { background: #f0ede7; border-radius: 999px; padding: 1px 8px; font-size: 12px; font-variant-numeric: tabular-nums; }
+.estado-pestanas a[aria-current="page"] { background: var(--bab-rojo, #C02126); border-color: var(--bab-rojo, #C02126); color: #fff; }
+.estado-pestanas a[aria-current="page"] b { background: rgba(255,255,255,.25); color: #fff; }
+
+/* Historial de movimientos del lote: línea de tiempo */
+.historial-mov { list-style: none; margin: 18px 0 0; padding: 0 0 0 4px; position: relative; display: grid; gap: 14px; }
+.historial-mov::before { content: ""; position: absolute; left: 20px; top: 8px; bottom: 8px; width: 2px; background: #e6e2da; }
+.historial-mov li { position: relative; display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 14px; animation: mov-entra .45s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes mov-entra { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.mov-punto { z-index: 1; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; color: #fff; box-shadow: 0 0 0 4px #fff; }
+.mov-entrada .mov-punto { background: var(--bab-verde, #379542); }
+.mov-salida .mov-punto { background: var(--bab-rojo, #C02126); }
+.mov-ajuste .mov-punto { background: #6b7280; }
+.mov-tarjeta { border: 1px solid #ebe7df; border-radius: 12px; padding: 12px 14px; background: #fff; transition: box-shadow .2s, transform .2s; }
+.mov-tarjeta:hover { box-shadow: 0 6px 18px rgba(0,0,0,.07); transform: translateY(-1px); }
+.mov-cabecera { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.mov-cantidad { font-weight: 700; font-size: 18px; font-variant-numeric: tabular-nums; }
+.mov-entrada .mov-cantidad { color: var(--bab-verde, #379542); }
+.mov-salida .mov-cantidad { color: var(--bab-rojo, #C02126); }
+.mov-motivo { margin: 6px 0 4px; }
+.mov-meta { margin: 0; font-size: 13px; color: var(--muted, #6b6b6b); }
+.mov-correccion { margin: 8px 0 0; font-size: 13px; background: #fff7e6; border-radius: 8px; padding: 6px 10px; }
+.mov-enlaces { margin: 8px 0 0; display: flex; gap: 12px; flex-wrap: wrap; font-size: 13px; }
+@media (prefers-reduced-motion: reduce) { .historial-mov li { animation: none; } }
+
+/* Trazabilidad animada: los pasos aparecen uno tras otro y la ruta se dibuja */
+@keyframes traza-entra { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes traza-linea { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes traza-punto { 0% { transform: scale(0); } 70% { transform: scale(1.18); } 100% { transform: scale(1); } }
+@keyframes traza-pulso { 0% { box-shadow: 0 0 0 5px #fff, 0 0 0 5px rgba(192,33,38,.45); } 100% { box-shadow: 0 0 0 5px #fff, 0 0 0 16px rgba(192,33,38,0); } }
+@keyframes traza-camion { from { left: 18px; } to { left: calc(100% - 44px); } }
+.traza-pasos li { animation: traza-entra .55s cubic-bezier(.2,.7,.2,1) both; transition: transform .2s, box-shadow .2s; }
+.traza-pasos li:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,.08); }
+.traza-pasos li:nth-child(1) { animation-delay: .05s; }
+.traza-pasos li:nth-child(2) { animation-delay: .2s; }
+.traza-pasos li:nth-child(3) { animation-delay: .35s; }
+.traza-pasos li:nth-child(4) { animation-delay: .5s; }
+.documento-seccion { animation: traza-entra .5s ease both; }
+.ruta-llegada::before { border-top: 3px solid #d9dde3; transform-origin: left; animation: traza-linea 1.2s .3s cubic-bezier(.3,.7,.2,1) both; }
+.ruta-llegada::after { content: "🚚"; position: absolute; top: -6px; left: 18px; font-size: 22px; animation: traza-camion 2.2s .4s cubic-bezier(.45,.05,.3,1) both; pointer-events: none; }
+.ruta-llegada .ruta-punto { animation: traza-punto .5s both; }
+.ruta-llegada li:nth-child(1) .ruta-punto { animation-delay: .2s; }
+.ruta-llegada li:nth-child(2) .ruta-punto { animation-delay: .9s; }
+.ruta-llegada li:nth-child(3) .ruta-punto { animation-delay: 1.7s; animation-name: traza-punto, traza-pulso; animation-duration: .5s, 1.6s; animation-iteration-count: 1, 3; animation-delay: 1.7s, 2.2s; }
+.ruta-llegada li > strong, .ruta-llegada li > p { animation: traza-entra .5s both; }
+.ruta-llegada li:nth-child(1) > * { animation-delay: .3s; }
+.ruta-llegada li:nth-child(2) > * { animation-delay: 1s; }
+.ruta-llegada li:nth-child(3) > * { animation-delay: 1.8s; }
+.ruta-llegada li:nth-child(3) .ruta-punto { animation-delay: 1.7s, 2.2s; }
+.ruta-firmada { color: var(--bab-verde, #379542) !important; font-weight: 600; }
+.traza-ms { animation: traza-punto .6s 1.2s both; }
+@media (max-width: 760px) { .ruta-llegada::after { display: none; } .ruta-llegada::before { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .traza-pasos li, .documento-seccion, .ruta-llegada::before, .ruta-llegada::after, .ruta-llegada .ruta-punto, .ruta-llegada li > *, .traza-ms { animation: none !important; } }
+
+/* Videos como evidencia */
+.galeria-video { display: grid; place-items: center; align-content: center; gap: 6px; height: 100%; min-height: 160px; background: #1f2430; color: #fff; font-weight: 700; letter-spacing: .12em; font-size: 13px; }
+.galeria-video i { font-style: normal; width: 46px; height: 46px; border-radius: 50%; background: var(--bab-rojo, #C02126); display: grid; place-items: center; font-size: 18px; }
+.documento-video { width: 100%; max-height: 240px; border-radius: 10px; background: #000; }
+.traza-comparacion { flex-basis: 100%; margin: 4px 0 0; font-size: 14px; color: #475467; }

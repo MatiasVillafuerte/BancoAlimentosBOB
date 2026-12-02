@@ -2,11 +2,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { exigirUsuario } from "@/lib/auth/http";
 import { consultasInventario } from "@/lib/inventario/http";
-import { ETIQUETAS_MOVIMIENTO, SIGNOS_MOVIMIENTO } from "@/lib/inventario/modelo";
 import { puedeGestionar } from "@/lib/registros/modelo";
 import { ZONAS } from "@/lib/operaciones/modelo";
 import { AppFrame } from "@/components/app-frame";
 import { cantidadVisible, fechaVisible, Dato } from "@/components/operaciones/presentacion";
+import { HistorialMovimientos } from "@/components/inventario/historial";
 import { FormularioMovimiento } from "@/components/inventario/movimiento";
 import type { ParametrosPagina } from "@/components/operaciones/lista";
 export const dynamic = "force-dynamic";
@@ -46,12 +46,7 @@ export default async function Lote({ params, searchParams }: { params: Promise<{
         {d.reservas.map(r => <tr key={r.entregaId}><td><Link className="record-link" href={`/entregas/${r.entregaId}`}>{r.codigo}</Link></td><td>{r.organizacion}</td><td>{fechaVisible(r.fechaProgramada, true)}</td>
           <td>{cantidadVisible(r.programada, l.unidad)}</td><td>{cantidadVisible(r.cantidad, l.unidad)}</td></tr>)}</tbody></table></div> : <p>No hay reservas visibles para tu cuenta.</p>}</section>
     <section className="panel-card recepcion-seccion"><h2>Historial de movimientos</h2><p className="record-note">Las reservas no son movimientos físicos. Las correcciones conservan el valor original.</p>
-      <div className="table-scroll" role="region" aria-label="Movimientos del lote" tabIndex={0}><table className="operations-table"><thead><tr><th>Fecha / tipo</th><th>Cantidad original</th><th>Correcciones / devoluciones</th><th>Motivo / responsable</th><th>Referencia</th></tr></thead><tbody>
-        {d.movimientos.map(m => <tr key={m.id}><td><strong>{ETIQUETAS_MOVIMIENTO[m.tipo]}</strong><small>{fechaVisible(m.fecha, true)}</small><small>Ref. {m.id.slice(-8)}</small></td>
-          <td>{SIGNOS_MOVIMIENTO[m.tipo] > 0 ? "+" : "−"}{cantidadVisible(m.cantidad, m.unidad)}</td><td>
-            {m.ajusteNeto ? <>Corregida: {cantidadVisible(m.cantidadEfectiva, m.unidad)}<small>Efecto en stock: {m.ajusteNeto > 0 ? "+" : ""}{cantidadVisible(m.ajusteNeto, m.unidad)}</small></> : "Sin correcciones"}
-            {m.devuelto > 0 && <small>Devuelto: {cantidadVisible(m.devuelto, m.unidad)}</small>}</td><td>{m.motivo}<small>{m.responsable?.nombre || "Responsable no disponible"}</small></td>
-          <td>{m.origenId && <small>Origen: {m.origenId.slice(-8)}</small>}{m.entregaId && <Link className="record-link" href={`/entregas/${m.entregaId}`}>Ver entrega</Link>}</td></tr>)}</tbody></table></div>
+      <HistorialMovimientos movimientos={d.movimientos} />
       {d.paginas > 0 && <nav className="operation-pagination" aria-label="Páginas de movimientos"><span>Página {d.pagina} de {d.paginas}</span><div>
         {d.pagina > 1 && <Link href={`/inventario/${id}?pagina=${d.pagina - 1}`}>← Anterior</Link>}{d.pagina < d.paginas && <Link href={`/inventario/${id}?pagina=${d.pagina + 1}`}>Siguiente →</Link>}</div></nav>}
     </section>
