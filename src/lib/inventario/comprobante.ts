@@ -7,6 +7,7 @@ import { obtenerFicha } from "../operaciones/consultas";
 import { alcanceOperaciones } from "../operaciones/modelo";
 import { ServicioRecorridos } from "../recorridos/servicio";
 import { ErrorRegistro } from "../registros/modelo";
+import { crearQR } from "../qr";
 import { ETIQUETAS_TRANSPORTE } from "./modelo";
 
 const ROJO = rgb(0.753, 0.129, 0.149), VINO = rgb(0.36, 0.05, 0.07), TINTA = rgb(0.09, 0.11, 0.15), GRIS = rgb(0.4, 0.43, 0.48), LINEA = rgb(0.86, 0.88, 0.9);
@@ -84,7 +85,15 @@ export async function comprobanteEntrega(u: UsuarioPublico, id: string, origen: 
   y -= altoFirma + 30;
   const enlace = `${origen}/trazabilidad/${encodeURIComponent(f.codigo)}`;
   texto(pagina, "Verifica el recorrido completo de esta entrega en:", M, y, { size: 9, color: GRIS }); y -= 14;
-  texto(pagina, enlace, M, y, { size: 10, bold: true, color: rgb(0.118, 0.373, 0.659) });
+  texto(pagina, enlace, M, y, { size: 10, bold: true, color: rgb(0.118, 0.373, 0.659), max: width - 2 * M - 110 });
+  // Código QR con la misma dirección, para verificar la entrega desde el celular con el acta impresa.
+  const modulos = crearQR(enlace), borde = 2, celda = Math.min(3, 84 / (modulos.length + 2 * borde));
+  const lado = (modulos.length + 2 * borde) * celda, qx = width - M - lado, qy = Math.max(64, y - lado + 26);
+  pagina.drawRectangle({ x: qx, y: qy, width: lado, height: lado, color: rgb(1, 1, 1), borderColor: LINEA, borderWidth: 0.5 });
+  modulos.forEach((fila, r) => fila.forEach((oscuro, c) => {
+    if (oscuro) pagina.drawRectangle({ x: qx + (c + borde) * celda, y: qy + lado - (r + borde + 1) * celda, width: celda + 0.15, height: celda + 0.15, color: TINTA });
+  }));
+  texto(pagina, "Escanea para verificar", qx, qy - 11, { size: 7.5, color: GRIS });
   pagina.drawLine({ start: { x: M, y: 46 }, end: { x: width - M, y: 46 }, thickness: 0.5, color: LINEA });
   texto(pagina, `Generado el ${fecha(new Date().toISOString())} por ${u.nombre}. Estado del expediente: ${f.estado.replace("_", " ")}.`, M, 32, { size: 8, color: GRIS, max: width - 2 * M });
   return { bytes: await pdf.save(), nombre: `acta-${f.codigo}.pdf` };
