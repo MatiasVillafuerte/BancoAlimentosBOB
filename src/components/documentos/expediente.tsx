@@ -71,9 +71,9 @@ function CargarArchivo({ documento: d, lotes }: { documento: DocumentacionVista;
     finally { ocupado.current = false; setPendiente(false); }
   }
   return <form onSubmit={subir} className="documento-carga" aria-busy={pendiente}>
-    <h3>{d.entidad === "convenios" ? "Incorporar PDF del convenio" : "Añadir una evidencia"}</h3>
+    <h3>{d.entidad === "convenios" ? "Incorporar PDF del convenio" : "Añadir una evidencia (foto, video o PDF)"}</h3>
     <fieldset className="registro-fieldset" disabled={pendiente || incierto || exito}><div className="registro-grid">
-      <Campo label="Archivo" type="file" name="archivo" required accept={d.entidad === "convenios" ? "application/pdf,.pdf" : "image/jpeg,image/png,image/webp,application/pdf,video/mp4,video/webm,video/quicktime,.jpg,.jpeg,.png,.webp,.pdf,.mp4,.webm,.mov"}
+      <Campo label={d.entidad === "convenios" ? "Archivo PDF" : "Foto, video o PDF"} type="file" name="archivo" required accept={d.entidad === "convenios" ? "application/pdf,.pdf" : "image/jpeg,image/png,image/webp,application/pdf,video/mp4,video/webm,video/quicktime,.jpg,.jpeg,.png,.webp,.pdf,.mp4,.webm,.mov"}
         hint={d.entidad === "convenios" ? "PDF de hasta 10 MB, sin contraseña. Comprueba que corresponda a esta versión." : "JPEG, PNG, WebP o PDF (hasta 10 MB) y videos MP4, MOV o WebM (hasta 25 MB, unos 15 a 30 segundos). Máximo 20 archivos activos por operación."} />
       <Campo label="Descripción (opcional)" name="descripcion" maxLength={500} placeholder="Qué documenta esta evidencia" />
       {d.entidad === "donaciones" && lotes.length > 0 && <label className="registro-campo"><span>Lote fotografiado (opcional)</span><select name="loteId" defaultValue="">

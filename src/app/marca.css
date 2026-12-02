@@ -925,3 +925,10 @@ th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
 .login-separador { display: flex; align-items: center; gap: 12px; margin: 22px 0 14px; font-size: 12px; color: var(--muted, #6b7280); }
 .login-separador::before, .login-separador::after { content: ""; flex: 1; height: 1px; background: #e2ded6; }
 
+
+.subir-guia { display: flex; gap: 18px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-bottom: 18px; }
+.subir-guia p { margin: 4px 0 10px; color: var(--muted, #6b7280); }
+.subir-tipos { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; }
+.subir-tipos li { font-size: 13px; padding: 6px 12px; border-radius: 99px; background: #fdecea; color: #7a1417; }
+.subir-tipos b { margin-right: 4px; }
+.subir-botones { display: flex; gap: 10px; flex-wrap: wrap; }
