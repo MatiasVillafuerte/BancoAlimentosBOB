@@ -2,9 +2,9 @@ import { createHash } from "node:crypto";
 import sharp from "sharp";
 import { PDFArray, PDFDict, PDFDocument, PDFName, PDFStream, type PDFObject } from "pdf-lib";
 import { ErrorRegistro } from "../registros/modelo";
-import { MAX_ARCHIVO } from "./modelo";
+import { MAX_ARCHIVO, MAX_VIDEO } from "./modelo";
 
-export interface ContenidoValidado { nombre: string; tipo: "foto" | "pdf"; mime: string; sha256: string; ancho?: number; alto?: number; paginas?: number }
+export interface ContenidoValidado { nombre: string; tipo: "foto" | "pdf" | "video"; mime: string; sha256: string; ancho?: number; alto?: number; paginas?: number }
 function nombreSeguro(nombre: string, extension: string) {
   const base = nombre.split(/[\\/]/).pop()!.replace(/[\u0000-\u001f\u007f"<>:|?*]/g, "").replace(/\.[^.]*$/, "").trim().slice(0, 140);
   return `${base || "archivo"}.${extension}`;
@@ -32,8 +32,17 @@ function revisarObjetosPdf(documento: PDFDocument) {
   }
 }
 export async function validarContenido(bytes: Buffer, nombre: string): Promise<ContenidoValidado> {
-  if (!bytes.length || bytes.length > MAX_ARCHIVO) throw new ErrorRegistro("El archivo debe tener contenido y ocupar como máximo 10 MB.", 413);
+  if (!bytes.length || bytes.length > MAX_VIDEO) throw new ErrorRegistro("El archivo debe tener contenido y ocupar como máximo 25 MB (10 MB si no es video).", 413);
   const sha256 = createHash("sha256").update(bytes).digest("hex");
+  // Video: se reconoce por su cabecera real (MP4 y MOV llevan "ftyp"; WebM empieza con la marca EBML).
+  const mp4 = bytes.subarray(4, 8).toString("ascii") === "ftyp";
+  const webm = bytes[0] === 0x1a && bytes[1] === 0x45 && bytes[2] === 0xdf && bytes[3] === 0xa3;
+  if (mp4 || webm) {
+    const mov = mp4 && bytes.subarray(8, 12).toString("ascii") === "qt  ";
+    const extension = webm ? "webm" : mov ? "mov" : "mp4";
+    return { nombre: nombreSeguro(nombre, extension), tipo: "video", mime: webm ? "video/webm" : mov ? "video/quicktime" : "video/mp4", sha256 };
+  }
+  if (bytes.length > MAX_ARCHIVO) throw new ErrorRegistro("El archivo debe ocupar como máximo 10 MB. Solo los videos admiten hasta 25 MB.", 413);
   if (bytes.subarray(0, 5).toString("ascii") === "%PDF-") {
     try {
       if (!/%%EOF\s*$/.test(bytes.subarray(-2048).toString("latin1"))) throw new Error("PDF incompleto");
@@ -50,7 +59,7 @@ export async function validarContenido(bytes: Buffer, nombre: string): Promise<C
   const jpeg = bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
   const png = bytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
   const webp = bytes.subarray(0, 4).toString("ascii") === "RIFF" && bytes.subarray(8, 12).toString("ascii") === "WEBP";
-  if (!jpeg && !png && !webp) throw new ErrorRegistro("Admitimos fotografías JPEG, PNG o WebP y documentos PDF. Cambiar la extensión no cambia el formato.", 415);
+  if (!jpeg && !png && !webp) throw new ErrorRegistro("Admitimos fotografías JPEG, PNG o WebP, documentos PDF y videos MP4, MOV o WebM. Cambiar la extensión no cambia el formato.", 415);
   try {
     const foto = sharp(bytes, { failOn: "warning", limitInputPixels: 25000000, animated: true });
     const m = await foto.metadata();

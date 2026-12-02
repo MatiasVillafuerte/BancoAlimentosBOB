@@ -1,12 +1,15 @@
 import Link from "next/link";
 import { exigirUsuario } from "@/lib/auth/http";
 import { consultarPanel } from "@/lib/panel";
-import { puedeGestionar } from "@/lib/registros/modelo";
 import { fechaVisible } from "@/lib/formato";
 import { AppFrame } from "@/components/app-frame";
 import { Icono } from "@/components/iconos";
 import { AnillosProgreso, AreaActividad, AreaPolar, Dona, LineaTiempo, Medidor } from "@/components/panel/visuales";
 import { Contador } from "@/components/panel/contador";
+import { AlertaVencimientos } from "@/components/alerta-vencimientos";
+import { MiDia } from "@/components/mi-dia";
+import { ActividadReciente, EtapasBab } from "@/components/panel/etapas";
+const ETIQUETA_ROL = { administrador: "Administración · control y revisión", coordinador: "Coordinación · planificación de entregas", voluntario: "Voluntariado · tu trabajo de hoy" };
 export const metadata = { title: "Resumen" };
 export const dynamic = "force-dynamic";
 
@@ -29,12 +32,19 @@ export default async function Panel() {
 
   return <AppFrame usuario={usuario} pagina="panel">
     <section className="panel-hero" aria-labelledby="saludo">
-      <div className="hero-texto"><span className="hero-etiqueta">{usuario.rol === "administrador" ? "Vista administrativa" : "Mis registros"}</span>
+      <div className="hero-texto"><span className="hero-etiqueta">{ETIQUETA_ROL[usuario.rol]}</span>
         <h1 id="saludo">{saludo()}, {nombre}</h1>
         <p>{pendientes === 0 ? "No hay operaciones esperando documentación ni revisión." : `${pendientes} ${pendientes === 1 ? "operación necesita" : "operaciones necesitan"} documentación o revisión.`}</p>
         <div className="hero-acciones">
-          {puedeGestionar(usuario.rol) && <Link className="button hero-boton" href="/entregas/nueva"><Icono nombre="entregas" tamano={18} /> Programar entrega</Link>}
-          <Link className="button hero-boton-claro" href="/alertas"><Icono nombre="alertas" tamano={18} /> Ver pendientes</Link>
+          {usuario.rol === "administrador" ? <>
+            <Link className="button hero-boton" href="/alertas?grupo=por_revisar"><Icono nombre="revisar" tamano={18} /> Revisar expedientes</Link>
+            <Link className="button hero-boton-claro" href="/usuarios"><Icono nombre="usuarios" tamano={18} /> Gestionar equipo</Link></>
+          : usuario.rol === "coordinador" ? <>
+            <Link className="button hero-boton" href="/entregas/nueva"><Icono nombre="entregas" tamano={18} /> Programar entrega</Link>
+            <Link className="button hero-boton-claro" href="/inventario?modo=fefo"><Icono nombre="inventario" tamano={18} /> Lotes que salen primero</Link></>
+          : <>
+            <Link className="button hero-boton" href="/donaciones/nueva"><Icono nombre="donaciones" tamano={18} /> Registrar donación</Link>
+            <Link className="button hero-boton-claro" href="/entregas?estado=programada"><Icono nombre="entregas" tamano={18} /> Mis entregas</Link></>}
         </div></div>
       <dl className="hero-mes">
         <div><dt>Pendientes</dt><dd><Contador valor={pendientes} /></dd></div>
@@ -44,13 +54,23 @@ export default async function Panel() {
       <span className="aguayo hero-aguayo" aria-hidden="true" />
     </section>
 
+    <EtapasBab etapas={[
+      { titulo: "Recolectar", detalle: "Donaciones del mes", valor: actual.donaciones, unidad: actual.donaciones === 1 ? "donación" : "donaciones", enlace: "/donaciones" },
+      { titulo: "Seleccionar", detalle: "Lotes en bodega", valor: r.lotesConSaldo, unidad: r.lotesConSaldo === 1 ? "lote" : "lotes", enlace: "/inventario" },
+      { titulo: "Distribuir", detalle: "Entregas del mes", valor: actual.entregas, unidad: actual.entregas === 1 ? "entrega" : "entregas", enlace: "/entregas" },
+      { titulo: "Acompañar", detalle: "Atenciones registradas", valor: r.atenciones, unidad: "atenciones", enlace: "/catalogos/organizaciones" },
+      { titulo: "Informar", detalle: "Expedientes completos", valor: r.completadas, unidad: "completos", enlace: "/informes" }
+    ]} />
+
+    <MiDia usuario={usuario} />
+
     {r.vencidosConSaldo > 0 && <Link href="/inventario?estado=vencido" className="aviso-panel">
       <span className="state-icon rose"><Icono nombre="alertas" /></span>
       <div><strong>{r.vencidosConSaldo} {r.vencidosConSaldo === 1 ? "lote vencido sigue" : "lotes vencidos siguen"} con saldo en bodega</strong>
         <p>Revísalos para registrar la merma o el descarte que corresponda.</p></div>
       <Icono nombre="derecha" tamano={16} /></Link>}
 
-    <div className="kpis">
+    {usuario.rol !== "voluntario" && <div className="kpis">
       <Link href="/donaciones" className="kpi kpi-rojo">
         <span className="kpi-cabecera"><span className="metric-icono rojo"><Icono nombre="donaciones" /></span>Donaciones registradas</span>
         <strong><Contador valor={r.donaciones} /></strong>
@@ -71,9 +91,11 @@ export default async function Panel() {
         <strong><Contador valor={r.atenciones} /></strong>
         <span className="kpi-pie">{r.organizaciones} organizaciones activas</span>
       </Link>
-    </div>
+    </div>}
 
-    <div className="tablero">
+    <AlertaVencimientos usuario={usuario} />
+
+    {usuario.rol !== "voluntario" && <div className="tablero">
       <section className="panel-card tablero-ancho" aria-labelledby="metas-title">
         <div className="section-title"><div><h2 id="metas-title">Cómo vamos</h2>
           <p className="section-sub">Tres metas del banco en un vistazo: cuánto se completó de cada una.</p></div></div>
@@ -122,14 +144,17 @@ export default async function Panel() {
           <Link className="enlace-suave" href="/inventario?modo=fefo">Sugerencias FEFO</Link></div>
         {r.porVencer.length === 0 ? <div className="vacio-panel"><Icono nombre="inventario" /><p>No hay lotes por vencer en los próximos 30 días.</p></div> :
           <div className="table-scroll"><table className="operations-table">
-            <thead><tr><th>Lote / producto</th><th>Zona</th><th>En bodega</th><th>Vence</th><th>Plazo</th></tr></thead>
+            <thead><tr><th>Lote / producto</th><th>Zona</th><th>En bodega</th><th>Vence</th><th>Días restantes</th></tr></thead>
             <tbody>{r.porVencer.map(l => <tr key={l.id}>
               <td><Link className="record-link" href={`/inventario/${l.id}`}>{l.codigo}</Link><small>{l.producto}</small></td>
               <td>{l.zona}</td><td>{numero(l.enBodega)} {l.unidad}</td><td>{fechaVisible(l.vence)}</td>
-              <td><span className={`operation-badge ${l.dias <= 7 ? "rose" : "amber"}`}>{l.dias <= 1 ? "Mañana" : `${l.dias} días`}</span></td>
+              <td><span className="barra-dias"><span className={l.dias <= 7 ? "rojo" : l.dias <= 14 ? "naranja" : "verde"} style={{ width: `${Math.max(6, Math.min(100, l.dias / 30 * 100))}%` }} /></span>
+                <strong className="barra-dias-texto">{l.dias <= 1 ? "Mañana" : `${l.dias} días`}</strong></td>
             </tr>)}</tbody></table></div>}
       </section>
 
-    </div>
+    </div>}
+
+    <ActividadReciente usuario={usuario} />
   </AppFrame>;
 }

@@ -16,7 +16,7 @@ const huella = (d: unknown) => createHash("sha256").update(JSON.stringify(d)).di
 const claveDe = (u: UsuarioPublico, clave: string) => `${u.id}:${clave}`;
 const idsActivos = (d: Document, entidad: EntidadDocumental): ObjectId[] => (entidad === "convenios" ? [d.pdfId] : d.archivos || []).filter((id: unknown) => id instanceof ObjectId);
 const verificado = (f: Document) => f.metadata?.validacion === VALIDACION_ARCHIVO && f.length > 0 &&
-  ["image/jpeg", "image/png", "image/webp", "application/pdf"].includes(f.metadata.mimeType) && /^[a-f0-9]{64}$/.test(f.metadata.sha256 || "");
+  ["image/jpeg", "image/png", "image/webp", "application/pdf", "video/mp4", "video/webm", "video/quicktime"].includes(f.metadata.mimeType) && /^[a-f0-9]{64}$/.test(f.metadata.sha256 || "");
 interface DocumentoHistorial { _id: ObjectId; historial?: Document[]; versionDatos?: number }
 
 export class ServicioDocumentos {
@@ -102,7 +102,7 @@ export class ServicioDocumentos {
       "metadata.estado": "retirado", _id: { $in: (d.historial || []).map((h: Document) => h.archivoId).filter((id: unknown) => id instanceof ObjectId) } }).sort({ uploadDate: -1 }).limit(100).toArray();
     const personas = await this.bd.collection("voluntarios").find({ _id: { $in: [...actuales, ...retirados].map(f => f.metadata?.subidoPor).filter(id => id instanceof ObjectId) } }, { projection: { nombre: 1 } }).toArray();
     function vista(f: Document): ArchivoVista {
-      return { id: String(f._id), nombre: f.filename || "Archivo", tipo: f.metadata.tipo === "foto" ? "foto" : "pdf", mime: f.metadata.mimeType || "",
+      return { id: String(f._id), nombre: f.filename || "Archivo", tipo: f.metadata.tipo === "foto" ? "foto" : f.metadata.tipo === "video" ? "video" : "pdf", mime: f.metadata.mimeType || "",
         bytes: f.length, fecha: f.uploadDate.toISOString(), descripcion: f.metadata.descripcion || "", loteId: f.metadata.loteId ? String(f.metadata.loteId) : null,
         subidoPor: personas.find(p => String(p._id) === String(f.metadata.subidoPor))?.nombre || "Responsable no disponible",
         estado: f.metadata.estado || "legado", verificado: verificado(f) };

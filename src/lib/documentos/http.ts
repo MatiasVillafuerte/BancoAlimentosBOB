@@ -45,12 +45,23 @@ export async function servirArchivo(request: Request, id: string) {
     const p = new URL(request.url).searchParams;
     if ([...p.keys()].some(k => k !== "descargar" || p.getAll(k).length !== 1) || (p.has("descargar") && p.get("descargar") !== "1")) throw new ErrorRegistro("Opción de descarga no válida.");
     const nombre = encodeURIComponent(f.filename).replace(/[!'()*]/g, c => `%${c.charCodeAt(0).toString(16).toUpperCase()}`);
-    const flujo = servicio.almacen.bucket.openDownloadStream(f._id, { timeoutMS: 60000 });
+    // Los videos se piden por partes (Range) para poder adelantarlos y retrocederlos.
+    const rango = /^bytes=(\d*)-(\d*)$/.exec(request.headers.get("range") || "");
+    let inicio = 0, fin = f.length - 1, parcial = false;
+    if (rango && f.metadata.tipo === "video" && (rango[1] || rango[2])) {
+      if (rango[1]) { inicio = Number(rango[1]); if (rango[2]) fin = Math.min(Number(rango[2]), f.length - 1); }
+      else { inicio = Math.max(0, f.length - Number(rango[2])); }
+      if (inicio > fin || inicio >= f.length) return new Response(null, { status: 416, headers: { "Content-Range": `bytes */${f.length}` } });
+      parcial = true;
+    }
+    const flujo = servicio.almacen.bucket.openDownloadStream(f._id, { timeoutMS: 60000, ...(parcial ? { start: inicio, end: fin + 1 } : {}) });
     flujo.on("error", () => console.error("[BAB] No se pudo completar la lectura de un archivo."));
-    return new Response(Readable.toWeb(flujo) as ReadableStream<Uint8Array>, { headers: {
-      "Content-Type": f.metadata.mimeType, "Content-Length": String(f.length), "Cache-Control": "private, no-store",
-      "Content-Disposition": `${p.has("descargar") ? "attachment" : "inline"}; filename="archivo.${f.metadata.tipo === "pdf" ? "pdf" : f.metadata.mimeType.split("/")[1]}"; filename*=UTF-8''${nombre}`,
-      "X-Content-Type-Options": "nosniff", "Content-Security-Policy": "sandbox; default-src 'none'; frame-ancestors 'self'",
+    const extension = f.metadata.tipo === "pdf" ? "pdf" : f.metadata.mimeType === "video/quicktime" ? "mov" : f.metadata.mimeType.split("/")[1];
+    return new Response(Readable.toWeb(flujo) as ReadableStream<Uint8Array>, { status: parcial ? 206 : 200, headers: {
+      "Content-Type": f.metadata.mimeType, "Content-Length": String(fin - inicio + 1), "Cache-Control": "private, no-store",
+      ...(f.metadata.tipo === "video" ? { "Accept-Ranges": "bytes" } : {}), ...(parcial ? { "Content-Range": `bytes ${inicio}-${fin}/${f.length}` } : {}),
+      "Content-Disposition": `${p.has("descargar") ? "attachment" : "inline"}; filename="archivo.${extension}"; filename*=UTF-8''${nombre}`,
+      "X-Content-Type-Options": "nosniff", "Content-Security-Policy": `sandbox; default-src 'none'; ${f.metadata.tipo === "video" ? "media-src 'self'; " : ""}frame-ancestors 'self'`,
       "Cross-Origin-Resource-Policy": "same-origin", "Referrer-Policy": "no-referrer"
     } });
   } catch (e) { return errorDocumento(e); }
