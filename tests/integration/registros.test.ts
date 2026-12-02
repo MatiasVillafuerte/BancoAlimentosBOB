@@ -144,14 +144,19 @@ test("registro con transacciones reales y validadores v2, en una base temporal a
       assert.equal((await servicio.crearUsuario(admin, { ...d, passwordInicial: "Otra contraseña de prueba 2026!" })).repetida, true);
       assert.equal((await bd.collection("voluntarios").findOne({ _id: doc._id }))?.passwordHash, doc.passwordHash);
       await assert.rejects(servicio.crearUsuario(admin, { ...d, claveOperacion: clave() }), { status: 409 });
-      await assert.rejects(servicio.crearUsuario(coord, d), { status: 403 });
+      await assert.rejects(servicio.crearUsuario(voluntario, d), { status: 403 });
+      await assert.rejects(servicio.crearUsuario(coord, { ...d, claveOperacion: clave(), email: "otra@example.com", rol: "coordinador" }), { status: 403 });
+      assert.ok((await servicio.crearUsuario(coord, { ...d, claveOperacion: clave(), email: "vol-de-coord@example.com" })).id);
     });
     await t.test("habilita cuentas sin hash y revoca sesiones al cambiar permisos sin restablecer claves", async () => {
       const u = await cuenta("voluntario");
       await servicio.editarUsuario(admin, u.id, { ...baseUsuario(u), passwordInicial: "Contraseña ficticia inicial 2026!" });
       const doc = await bd.collection("voluntarios").findOne({ _id: new ObjectId(u.id) });
       assert.ok(doc?.passwordHash);
-      await assert.rejects(servicio.editarUsuario(admin, u.id, { ...baseUsuario(u, 1), passwordInicial: "No debe reemplazarse esta clave 1!" }), { status: 409 });
+      await assert.rejects(servicio.editarUsuario(u, u.id, { ...baseUsuario(u, 1), passwordInicial: "No debe reemplazarse esta clave 1!" }), { status: 403 });
+      const otroAdmin = await cuenta("administrador");
+      await bd.collection("voluntarios").updateOne({ _id: new ObjectId(otroAdmin.id) }, { $set: { passwordHash: doc.passwordHash, versionDatos: 1 } });
+      await assert.rejects(servicio.editarUsuario(admin, otroAdmin.id, { ...baseUsuario(otroAdmin, 1), passwordInicial: "No debe reemplazarse esta clave 1!" }), { status: 409 });
       await bd.collection("voluntarios").updateOne({ _id: new ObjectId(u.id) }, { $set: { sesiones: [{ tokenHash: "a".repeat(64), creadaEn: ahora, expiraEn: new Date(ahora.getTime() + 60000) }] } });
       await servicio.editarUsuario(admin, u.id, { ...baseUsuario(u, 1), rol: "coordinador" });
       const despues = await bd.collection("voluntarios").findOne({ _id: new ObjectId(u.id) });

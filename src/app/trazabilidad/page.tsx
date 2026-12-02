@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { redirect, notFound } from "next/navigation";
 import { exigirUsuario } from "@/lib/auth/http";
 import { AppFrame } from "@/components/app-frame";
 import { obtenerBase } from "@/lib/db";
@@ -10,6 +10,7 @@ export const dynamic = "force-dynamic";
 export const metadata = { title: "Trazabilidad" };
 export default async function BuscarTrazabilidad({ searchParams }: { searchParams: ParametrosPagina }) {
   const usuario = await exigirUsuario(), q = (await searchParams).codigo;
+  if (usuario.rol === "voluntario") notFound();
   const codigo = typeof q === "string" ? q.trim().toUpperCase() : "";
   if (/^ENT-\d{4}-\d{4}$/.test(codigo)) redirect(`/trazabilidad/${encodeURIComponent(codigo)}`);
   const recientes = await (await obtenerBase()).collection("entregas").find({ ...alcanceOperaciones(usuario, "entregas"), fechaEntrega: { $type: "date" } },

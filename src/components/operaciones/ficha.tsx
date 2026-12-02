@@ -47,7 +47,7 @@ export async function FichaDeOperacion({ tipo, id }: { tipo: TipoOperacion; id: 
     <div className="page-heading record-heading"><div><span className="eyebrow text-red">{donacion ? "Recepción de donación" : "Expediente de entrega"}</span>
       <h1>{f.codigo}</h1><p>{f.contraparteNombreRegistrado || "Contraparte sin registro"}</p></div>
       <div className="heading-acciones"><EstadoOperacion estado={f.estado} />
-        {!donacion && <Link className="button button-secondary" href={`/trazabilidad/${encodeURIComponent(f.codigo)}`}>Ver trazabilidad</Link>}
+        {!donacion && usuario.rol !== "voluntario" && <Link className="button button-secondary" href={`/trazabilidad/${encodeURIComponent(f.codigo)}`}>Ver trazabilidad</Link>}
         {!donacion && f.fechaEntrega && <a className="button" href={`/api/entregas/${f.id}/comprobante`} target="_blank" rel="noopener">Acta de entrega (PDF)</a>}</div></div>
     <ProgresoExpediente tipo={tipo} estado={f.estado} />
     <div className={`operation-notice ${f.estado === "observada" ? "rose" : f.estado === "por_documentar" ? "amber" : "blue"}`}>

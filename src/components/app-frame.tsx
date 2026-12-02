@@ -17,7 +17,7 @@ function fechaHoy() {
 }
 
 export function AppFrame({ usuario, pagina, children }: { usuario: UsuarioPublico; pagina: Pagina; children: React.ReactNode }) {
-  const visible = (key: Pagina) => key !== "usuarios" || usuario.rol === "administrador";
+  const visible = (key: Pagina) => usuario.rol !== "voluntario" || !["trazabilidad", "informes", "organizaciones", "usuarios"].includes(key);
   return <div className="app-layout" data-rol={usuario.rol}>
     <a className="skip-link" href="#contenido">Ir al contenido</a>
     <aside className="sidebar">

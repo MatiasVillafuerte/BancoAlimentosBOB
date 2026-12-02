@@ -10,7 +10,7 @@ import { PermisosRoles } from "./permisos-roles";
 
 export async function PaginaCatalogo({ tipo, searchParams }: { tipo: Catalogo; searchParams: ParametrosPagina }) {
   const usuario = await exigirUsuario();
-  if (tipo === "usuarios" && usuario.rol !== "administrador") notFound();
+  if (tipo === "usuarios" && usuario.rol === "voluntario") notFound();
   const params = new URLSearchParams();
   for (const [k, v] of Object.entries(await searchParams)) for (const valor of Array.isArray(v) ? v : v === undefined ? [] : [v]) params.append(k, valor);
   let error = "";
@@ -18,7 +18,7 @@ export async function PaginaCatalogo({ tipo, searchParams }: { tipo: Catalogo; s
   try { resultado = await listarCatalogo(usuario, tipo, params); }
   catch (e) { if (e instanceof ErrorRegistro) error = e.message; else throw e; }
   return <AppFrame usuario={usuario} pagina={tipo === "usuarios" ? "usuarios" : tipo === "organizaciones" ? "organizaciones" : "catalogos"}>
-    <div className="page-heading"><div><span className="eyebrow text-red">{tipo === "usuarios" ? "Administración" : "Registros compartidos"}</span>
+    <div className="page-heading"><div><span className="eyebrow text-red">{tipo === "usuarios" ? "Control del equipo" : "Registros compartidos"}</span>
       <h1>{tipo === "usuarios" ? "Equipo y accesos" : "Catálogos"}</h1><p>{tipo === "usuarios" ? "Gestiona las cuentas y las responsabilidades de tu equipo." : "Los contactos y acuerdos que acompañan cada operación."}</p></div></div>
     {tipo !== "usuarios" && <nav className="catalogo-tabs" aria-label="Catálogos"><Link aria-current={tipo === "donantes" ? "page" : undefined} href="/catalogos/donantes">Donantes</Link>
       <Link aria-current={tipo === "organizaciones" ? "page" : undefined} href="/catalogos/organizaciones">Organizaciones</Link>

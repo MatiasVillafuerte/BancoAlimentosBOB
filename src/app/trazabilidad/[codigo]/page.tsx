@@ -11,7 +11,9 @@ import { cantidadVisible as n, fechaVisible, EstadoOperacion } from "@/component
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Trazabilidad" };
 export default async function Trazabilidad({ params }: { params: Promise<{ codigo: string }> }) {
-  const u = await exigirUsuario(), consultas = await consultasInformes(), codigo = decodeURIComponent((await params).codigo).toUpperCase();
+  const u = await exigirUsuario();
+  if (u.rol === "voluntario") notFound();
+  const consultas = await consultasInformes(), codigo = decodeURIComponent((await params).codigo).toUpperCase();
   const inicio = performance.now(), r = await consultas.trazabilidad(u, codigo), milisegundos = performance.now() - inicio;
   if (!r) notFound();
   // Se repite con la versión anterior (varias consultas) solo para comparar los tiempos.

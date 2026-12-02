@@ -59,7 +59,7 @@ export default async function Panel() {
       { titulo: "Seleccionar", detalle: "Lotes en bodega", valor: r.lotesConSaldo, unidad: r.lotesConSaldo === 1 ? "lote" : "lotes", enlace: "/inventario" },
       { titulo: "Distribuir", detalle: "Entregas del mes", valor: actual.entregas, unidad: actual.entregas === 1 ? "entrega" : "entregas", enlace: "/entregas" },
       { titulo: "Acompañar", detalle: "Atenciones registradas", valor: r.atenciones, unidad: "atenciones", enlace: "/catalogos/organizaciones" },
-      { titulo: "Informar", detalle: "Expedientes completos", valor: r.completadas, unidad: "completos", enlace: "/informes" }
+      { titulo: "Informar", detalle: "Expedientes completos", valor: r.completadas, unidad: "completos", enlace: usuario.rol === "voluntario" ? "/entregas" : "/informes" }
     ]} />
 
     <MiDia usuario={usuario} />

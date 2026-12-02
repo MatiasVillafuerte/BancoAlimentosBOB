@@ -14,7 +14,7 @@ export function CatalogoInteractivo({ tipo, usuario, resultado, q, activo }: {
 }) {
   const [editor, setEditor] = useState<{ ficha?: FichaCatalogo; nuevaVersion?: boolean } | null>(null);
   const [mensaje, setMensaje] = useState("");
-  const gestionar = tipo === "usuarios" ? usuario.rol === "administrador" : puedeGestionar(usuario.rol);
+  const gestionar = puedeGestionar(usuario.rol);
   const crear = gestionar || tipo === "donantes";
   const ruta = tipo === "usuarios" ? "/usuarios" : `/catalogos/${tipo}`;
   const titulo = { donantes: "Nuevo donante", organizaciones: "Nueva organización", convenios: "Nuevo convenio", usuarios: "Nueva cuenta" }[tipo];
@@ -34,14 +34,14 @@ export function CatalogoInteractivo({ tipo, usuario, resultado, q, activo }: {
         <div><label htmlFor="buscar-catalogo">Buscar por {tipo === "convenios" ? "código o nombre" : tipo === "usuarios" ? "nombre o correo" : "nombre"}</label>
           <input id="buscar-catalogo" name="q" type="search" maxLength={80} defaultValue={q} /></div>
         {tipo !== "convenios" && <div><label htmlFor="activo-catalogo">Disponibilidad</label><select id="activo-catalogo" name="activo" defaultValue={activo}>
-          <option value="">Todos</option><option value="si">Activos</option><option value="no">Inactivos</option></select></div>}
+          <option value="">Todos</option><option value="si">Activos</option><option value="no">Inactivos</option><option value="pendiente">Solicitudes pendientes</option></select></div>}
         <button className="button" type="submit">Buscar</button><Link className="clear-filters" href={ruta}>Limpiar</Link>
       </form>
       <div className="list-summary"><strong>{resultado.total} registros</strong><span>{tipo === "convenios" ? "Versiones conservadas" : "Catálogo compartido"}</span></div>
       {tipo === "organizaciones" && resultado.registros.length > 0 && <div className="organizaciones-tarjetas" role="region" aria-label="Organizaciones">
         {resultado.registros.map(r => <article className="organizacion-tarjeta" key={r.id}>
           <header><div><h3>{r.nombre}</h3><small>{r.tipo}{r.zona ? ` · ${r.zona}` : ""}</small></div>
-            <span className={`badge ${r.activo ? "green" : ""}`}>{r.activo ? "Activa" : "Inactiva"}</span></header>
+            <span className={`badge ${r.activo ? "green" : r.pendiente ? "amber" : ""}`}>{r.pendiente ? "Solicitud pendiente" : r.activo ? "Activa" : "Inactiva"}</span></header>
           <dl className="poblacion">
             <div><dt>Niños</dt><dd>{r.poblacion?.ninos ?? 0}</dd></div>
             <div><dt>Adultos mayores</dt><dd>{r.poblacion?.adultosMayores ?? 0}</dd></div>
@@ -63,7 +63,7 @@ export function CatalogoInteractivo({ tipo, usuario, resultado, q, activo }: {
               tipo === "convenios" ? <>{r.desde || "Sin fecha"}<small>Hasta {r.hasta || "sin fecha definida"}</small></> :
               <>{r.contacto?.nombre || r.responsable?.nombre || "Sin contacto"}<small>{r.contacto?.telefono || r.responsable?.telefono || r.contacto?.email || ""}</small></>}</td>
             <td>{tipo === "convenios" ? <span className="badge">{r.tienePdf ? "PDF vinculado" : "PDF pendiente"}</span> :
-              <span className={`badge ${r.activo ? "green" : ""}`}>{r.activo ? "Activo" : "Inactivo"}</span>}</td>
+              <span className={`badge ${r.activo ? "green" : r.pendiente ? "amber" : ""}`}>{r.pendiente ? "Solicitud pendiente" : r.activo ? "Activo" : "Inactivo"}</span>}</td>
             <td><div className="catalogo-acciones"><button className="record-link" type="button" onClick={() => { setEditor({ ficha: r }); setMensaje(""); }}>
               {gestionar && tipo !== "convenios" ? "Editar" : "Ver información"}</button>
               {tipo === "convenios" && <Link className="record-link" href={`/convenios/${r.id}`}>PDF y expediente</Link>}

@@ -1,6 +1,7 @@
 "use client";
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { PasswordField } from "@/components/password-field";
 import { Icono } from "@/components/iconos";
 
@@ -104,6 +105,8 @@ export function LoginForm() {
         estado === "aceptado" ? <><Icono nombre="check" tamano={18} /> Acceso concedido</> :
         <>Ingresar al sistema <Icono nombre="derecha" tamano={18} /></>}
     </button>
-    <p className="form-help">Si necesitas una cuenta o recuperar tu acceso, contacta con la administración del banco.</p>
+    <p className="form-help">¿Olvidaste tu contraseña? Pide a coordinación o administración que la restablezca.</p>
+    <div className="login-separador"><span>¿Aún no tienes cuenta?</span></div>
+    <Link className="button button-secondary button-full" href="/registro">Crear una solicitud de registro</Link>
   </form>;
 }

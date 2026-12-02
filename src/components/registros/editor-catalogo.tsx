@@ -15,6 +15,7 @@ export function EditorCatalogo({ tipo, ficha, nuevaVersion, soloLectura, usuario
   const [donanteId, setDonante] = useState(ficha?.donanteId || "");
   const editar = !!ficha && !nuevaVersion;
   const propia = tipo === "usuarios" && ficha?.id === usuario.id;
+  const puedeRestablecer = editar && tipo === "usuarios" && !propia && ficha?.rol !== "administrador" && (usuario.rol === "administrador" || ficha?.rol === "voluntario");
   const titulos = { donantes: "donante", organizaciones: "organización", convenios: "convenio", usuarios: "cuenta" };
   async function enviar(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -39,6 +40,8 @@ export function EditorCatalogo({ tipo, ficha, nuevaVersion, soloLectura, usuario
       <h2 id="titulo-editor">{ficha && !nuevaVersion ? ficha.nombre : `${nuevaVersion ? "Renovar" : "Registrar"} ${titulos[tipo]}`}</h2></div>
       <button className="button button-secondary" type="button" onClick={cerrar} disabled={pendiente}>Cerrar</button></div>
     <form onSubmit={enviar} aria-busy={pendiente}>
+      {ficha?.pendiente && <p className="registro-ayuda"><strong>Solicitud recibida desde el registro público.</strong> Correo: {ficha.solicitudCorreo || "sin dato"}.
+        {ficha.solicitudNota ? ` Nota: ${ficha.solicitudNota}.` : ""} Revisa los datos y marca «{tipo === "usuarios" ? "Cuenta activa" : "Disponible para nuevas operaciones"}» para aprobarla.</p>}
       <fieldset disabled={pendiente || soloLectura || incierto} className="registro-fieldset">
         <div className="registro-grid">
           {tipo === "convenios" && (nuevaVersion || soloLectura ? <div className="registro-ancho registro-contexto">
@@ -76,10 +79,12 @@ export function EditorCatalogo({ tipo, ficha, nuevaVersion, soloLectura, usuario
             <Campo label="Correo de acceso" name="email" defaultValue={ficha?.email} type="email" required maxLength={254} autoComplete="off" />
             <Campo label="Teléfono" name="telefono" defaultValue={ficha?.telefono} type="tel" required maxLength={40} />
             <label className="registro-campo"><span>Rol *</span><select name="rol" defaultValue={ficha?.rol || "voluntario"} disabled={propia}>
-              {ROLES_REGISTRO.map(rol => <option key={rol} value={rol}>{rolVisible[rol]}</option>)}</select></label>
+              {ROLES_REGISTRO.filter(rol => usuario.rol === "administrador" || rol === "voluntario").map(rol => <option key={rol} value={rol}>{rolVisible[rol]}</option>)}</select></label>
             {!ficha?.tieneAcceso && <Campo label="Contraseña inicial" name="passwordInicial" type="password" autoComplete="new-password" minLength={8} maxLength={128} required={!editar}
               hint={editar ? "8–128 caracteres, con una letra, un número y un símbolo. Vacío conserva la cuenta sin contraseña." : "8–128 caracteres, con una letra, un número y un símbolo. El titular puede cambiarla después desde Mi cuenta."} />}
-            {ficha?.tieneAcceso && <p className="registro-ancho muted">Esta cuenta ya tiene contraseña. Su titular puede cambiarla desde Mi cuenta.</p>}
+            {ficha?.tieneAcceso && (puedeRestablecer ? <Campo label="Restablecer contraseña (opcional)" name="passwordInicial" type="password" autoComplete="new-password" minLength={8} maxLength={128}
+              hint="Para quien olvidó su clave: escribe una temporal de 8–128 caracteres (letra, número y símbolo) y entrégasela en persona. Se cierran sus sesiones y puede cambiarla desde Mi cuenta. Vacío no cambia nada." /> :
+              <p className="registro-ancho muted">Esta cuenta ya tiene contraseña. Su titular puede cambiarla desde Mi cuenta.</p>)}
           </>}
           {tipo !== "convenios" && <label className="registro-check registro-ancho"><input name="activo" type="checkbox" defaultChecked={ficha?.activo ?? true} disabled={propia || usuario.rol === "voluntario"} />
             {tipo === "usuarios" ? "Cuenta activa" : "Disponible para nuevas operaciones"}</label>}

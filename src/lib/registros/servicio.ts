@@ -43,6 +43,11 @@ export class ServicioRegistros {
     return { modeloVersion: 2, registradaPor: new ObjectId(usuario.id), registradaEn: fecha, versionDatos: 1,
       historial: [{ accion, usuarioId: new ObjectId(usuario.id), fecha, versionDatos: 1 }] };
   }
+  /** Si el registro vino de una solicitud pública y ahora está activo, la solicitud pasa a aprobada. */
+  private async aprobarSolicitud(coleccion: "voluntarios" | "donantes" | "organizaciones", id: ObjectId, session: ClientSession) {
+    await this.bd.collection(coleccion).updateOne({ _id: id, "solicitud.estado": "pendiente", [coleccion === "organizaciones" ? "activa" : "activo"]: true },
+      { $set: { "solicitud.estado": "aprobada", "solicitud.aprobadaEn": this.reloj() } }, { session });
+  }
   private async nueva(usuario: UsuarioPublico, tipo: Catalogo | "donaciones", datos: { claveOperacion: string },
     permiso: "recepcion" | "gestion" | "usuarios", crear: (id: ObjectId, session: ClientSession, ahora: Date) => Promise<Document>) {
     const coleccion = tipo === "usuarios" ? "voluntarios" : tipo;
@@ -107,6 +112,7 @@ export class ServicioRegistros {
         $push: { historial: { accion: "datos_actualizados", usuarioId: new ObjectId(usuario.id), fecha: this.reloj(), versionDatos: versionDatos + 1 } }
       }, { session });
       if (!resultado.matchedCount) throw new ErrorRegistro("El registro cambió desde que lo abriste. Recarga antes de editarlo.", 409);
+      await this.aprobarSolicitud(tipo, id, session);
       return { id: idTexto };
     });
   }
@@ -173,8 +179,9 @@ export class ServicioRegistros {
     });
   }
   async crearUsuario(usuario: UsuarioPublico, entrada: unknown) {
-    if (usuario.rol !== "administrador") throw new ErrorRegistro("Solo administración gestiona cuentas.", 403);
+    if (usuario.rol === "voluntario") throw new ErrorRegistro("Solo coordinación y administración gestionan cuentas.", 403);
     const d = validar(usuarioSchema, entrada);
+    if (usuario.rol === "coordinador" && d.rol !== "voluntario") throw new ErrorRegistro("Coordinación solo crea cuentas de voluntariado.", 403);
     const { passwordInicial, ...datos } = d;
     const passwordHash = await crearHash(passwordInicial);
     // La huella idempotente nunca incluye la contraseña, ni siquiera mediante un hash rápido.
@@ -184,11 +191,12 @@ export class ServicioRegistros {
     });
   }
   async editarUsuario(usuario: UsuarioPublico, idTexto: string, entrada: unknown) {
-    if (usuario.rol !== "administrador") throw new ErrorRegistro("Solo administración gestiona cuentas.", 403);
+    if (usuario.rol === "voluntario") throw new ErrorRegistro("Solo coordinación y administración gestionan cuentas.", 403);
     const id = new ObjectId(validar(idSchema, idTexto));
     const d = validar(editarUsuarioSchema, entrada);
-    if (idTexto === usuario.id && (!d.activo || d.rol !== "administrador")) {
-      throw new ErrorRegistro("No puedes desactivar tu propia cuenta ni retirar tu propio rol de administración.");
+    if (usuario.rol === "coordinador" && d.rol !== "voluntario") throw new ErrorRegistro("Coordinación solo administra cuentas de voluntariado.", 403);
+    if (idTexto === usuario.id && (!d.activo || d.rol !== usuario.rol)) {
+      throw new ErrorRegistro("No puedes desactivar tu propia cuenta ni cambiar tu propio rol.");
     }
     const passwordHash = d.passwordInicial ? await crearHash(d.passwordInicial) : undefined;
     try {
@@ -196,15 +204,21 @@ export class ServicioRegistros {
         await this.autor(usuario, session, "usuarios");
         const anterior = await this.bd.collection("voluntarios").findOne(versionFiltro(id, d.versionDatos), { session });
         if (!anterior) throw new ErrorRegistro("La cuenta cambió desde que la abriste. Recarga antes de editarla.", 409);
-        if (passwordHash && anterior.passwordHash) throw new ErrorRegistro("Esta cuenta ya tiene contraseña. Su titular debe cambiarla desde Mi cuenta.", 409);
+        if (usuario.rol === "coordinador" && anterior.rol !== "voluntario") throw new ErrorRegistro("Coordinación solo administra cuentas de voluntariado.", 403);
+        if (passwordHash && anterior.passwordHash) {
+          // Restablecer: administración con coordinadores y voluntarios; coordinación solo con voluntarios. Nunca la propia ni la de un administrador.
+          const permitido = idTexto !== usuario.id && (usuario.rol === "administrador" ? anterior.rol !== "administrador" : anterior.rol === "voluntario");
+          if (!permitido) throw new ErrorRegistro("Esta cuenta ya tiene contraseña. Su titular debe cambiarla desde Mi cuenta.", 409);
+        }
         const { versionDatos } = d;
         const campos = sinCampos(d, ["versionDatos", "passwordInicial"]);
         const revocar = anterior.rol !== d.rol || !d.activo || !!passwordHash;
         await this.bd.collection<DocumentoHistorial>("voluntarios").updateOne({ _id: id }, { $set: { ...campos, versionDatos: versionDatos + 1,
           actualizadaEn: this.reloj(), ...(revocar ? { sesiones: [] } : {}),
           ...(passwordHash ? { passwordHash, passwordActualizadaEn: this.reloj(), acceso: { intentos: 0, ventanaDesde: this.reloj() } } : {}) },
-          $push: { historial: { accion: passwordHash ? "acceso_habilitado" : "cuenta_actualizada", usuarioId: new ObjectId(usuario.id), fecha: this.reloj(), versionDatos: versionDatos + 1 } }
+          $push: { historial: { accion: passwordHash ? (anterior.passwordHash ? "password_restablecida" : "acceso_habilitado") : "cuenta_actualizada", usuarioId: new ObjectId(usuario.id), fecha: this.reloj(), versionDatos: versionDatos + 1 } }
         }, { session });
+        await this.aprobarSolicitud("voluntarios", id, session);
         return { id: idTexto };
       });
     } catch (e) { if (duplicado(e)) throw new ErrorRegistro("Ya existe una cuenta con ese correo.", 409); throw e; }

@@ -3,7 +3,8 @@ const FILAS: [string, boolean | string, boolean | string, boolean | string][] = 
   ["Registrar donaciones y sus lotes", true, true, true],
   ["Subir fotos y documentos a sus expedientes", true, true, true],
   ["Confirmar entregas asignadas, con placa, firma y GPS", true, true, true],
-  ["Consultar inventario, movimientos y trazabilidad", true, true, true],
+  ["Consultar inventario y movimientos", true, true, true],
+  ["Ver trazabilidad e informes", false, true, true],
   ["Ver donaciones y entregas", "Las propias y asignadas", "Entregas de todo el equipo", "Todas"],
   ["Programar, modificar y cancelar entregas", false, true, true],
   ["Registrar donantes nuevos", true, true, true],
@@ -11,7 +12,10 @@ const FILAS: [string, boolean | string, boolean | string, boolean | string][] = 
   ["Gestionar organizaciones y convenios", false, true, true],
   ["Corregir cantidades con ajustes de inventario", false, false, true],
   ["Aprobar u observar expedientes", false, false, true],
-  ["Crear cuentas y cambiar roles", false, false, true]
+  ["Crear, editar y desactivar cuentas de voluntariado", false, true, true],
+  ["Restablecer contraseñas olvidadas", false, "Solo de voluntariado", "De coordinación y voluntariado"],
+  ["Aprobar solicitudes de registro (voluntarios, donantes, organizaciones)", false, true, true],
+  ["Crear cuentas de coordinación o administración y cambiar roles", false, false, true]
 ];
 const celda = (v: boolean | string) => typeof v === "string" ? <span className="permiso-texto">{v}</span>
   : v ? <span className="permiso-si" aria-label="Sí">✓</span> : <span className="permiso-no" aria-label="No">—</span>;

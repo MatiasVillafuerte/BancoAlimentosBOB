@@ -9,7 +9,7 @@ export function ejecutarTransaccion<T>(cliente: MongoClient, accion: (session: C
   }));
 }
 export async function autorizarEscritura(bd: Db, usuario: UsuarioPublico, session: ClientSession, permiso: PermisoEscritura) {
-  const roles = permiso === "usuarios" ? ["administrador"] : permiso === "gestion" ? ["administrador", "coordinador"] :
+  const roles = permiso === "usuarios" ? ["administrador", "coordinador"] : permiso === "gestion" ? ["administrador", "coordinador"] :
     ["administrador", "coordinador", "voluntario"];
   // Serializa la autorización con bajas y cambios de rol concurrentes.
   const resultado = await bd.collection("voluntarios").updateOne({ _id: new ObjectId(usuario.id), activo: true,

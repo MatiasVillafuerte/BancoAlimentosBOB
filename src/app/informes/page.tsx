@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { exigirUsuario } from "@/lib/auth/http";
 import { consultasInformes } from "@/lib/informes/http";
 import { periodoInforme } from "@/lib/informes/modelo";
@@ -11,6 +12,7 @@ export const dynamic = "force-dynamic";
 export const metadata = { title: "Informes" };
 export default async function Informes({ searchParams }: { searchParams: ParametrosPagina }) {
   const u = await exigirUsuario(), entrada = await searchParams, params = new URLSearchParams();
+  if (u.rol === "voluntario") notFound();
   for (const [k, v] of Object.entries(entrada)) for (const valor of Array.isArray(v) ? v : v === undefined ? [] : [v]) params.append(k, valor);
   let filtros = periodoInforme(new URLSearchParams()), resultado = null, graficos = null, error = "";
   try { filtros = periodoInforme(params); const consultas = await consultasInformes(); resultado = await consultas.resumen(u, params); graficos = await consultas.graficos(u); }

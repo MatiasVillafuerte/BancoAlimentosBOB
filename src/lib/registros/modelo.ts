@@ -64,6 +64,15 @@ export const usuarioSchema = z.object({ ...usuarioCampos, claveOperacion: clave,
 export const editarUsuarioSchema = z.object({ ...usuarioCampos, versionDatos: z.number().int().min(0),
   passwordInicial: z.string().refine(passwordValida, MENSAJE_POLITICA).optional() }).strict();
 
+// Solicitud pública de registro (sin cuenta): quedan pendientes hasta que coordinación o administración las aprueba.
+const solicitudBase = { nombre: texto(), telefono: texto(40), email: correo, nota: opcional(300), sitioWeb: z.string().max(200).optional() };
+export const solicitudSchema = z.discriminatedUnion("tipo", [
+  z.object({ ...solicitudBase, tipo: z.literal("voluntario"), password: z.string().refine(passwordValida, MENSAJE_POLITICA) }).strict(),
+  z.object({ ...solicitudBase, tipo: z.literal("donante"), tipoDonante: z.enum(TIPOS_DONANTE), contacto: opcional(), nit: opcional(40), direccion: opcional(300) }).strict(),
+  z.object({ ...solicitudBase, tipo: z.literal("organizacion"), tipoOrganizacion: texto(80), contacto: texto(), direccion: texto(300), zona: texto(100),
+    personas: z.number().int().min(1).max(1_000_000) }).strict()
+]);
+
 export function validar<T>(schema: z.ZodType<T>, entrada: unknown): T {
   const res = schema.safeParse(entrada);
   if (!res.success) throw new ErrorRegistro(res.error.issues[0]?.message || "Revisa los datos.");
@@ -83,4 +92,5 @@ export interface FichaCatalogo {
   zona?: string; responsable?: { nombre: string; telefono: string }; poblacion?: { ninos: number; adultosMayores: number; total: number };
   codigo?: string; version?: number; donanteId?: string; donanteNombre?: string; desde?: string; hasta?: string; condiciones?: string; periodicidad?: string; tienePdf?: boolean;
   email?: string; telefono?: string; rol?: Rol; tieneAcceso?: boolean;
+  pendiente?: boolean; solicitudCorreo?: string; solicitudNota?: string;
 }

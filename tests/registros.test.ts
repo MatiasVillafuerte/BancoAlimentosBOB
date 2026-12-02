@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { randomUUID } from "node:crypto";
 import { convenioAplicable, convenioSchema, donanteSchema, editarUsuarioSchema, ErrorRegistro, finDia, horaBolivia,
-  inicioDia, loteSchema, organizacionSchema, recepcionSchema, usuarioSchema, validar } from "../src/lib/registros/modelo";
+  inicioDia, loteSchema, organizacionSchema, recepcionSchema, solicitudSchema, usuarioSchema, validar } from "../src/lib/registros/modelo";
 
 const donante = { claveOperacion: randomUUID(), nombre: "Persona ocasional", tipo: "persona", activo: true, contacto: {} };
 const lote = { producto: "Arroz", categoria: "no perecedero", cantidad: 20, unidad: "bolsa", zona: "Z1", conservacion: "ambiente" };
@@ -58,4 +58,14 @@ test("las cuentas normalizan correo y requieren contraseña inicial robusta", ()
   assert.equal(validar(usuarioSchema, u).email, "persona@example.com");
   assert.throws(() => validar(usuarioSchema, { ...u, passwordInicial: "corta" }), ErrorRegistro);
   assert.throws(() => validar(editarUsuarioSchema, { nombre: "Prueba", email: "persona@example.com", telefono: "1234", rol: "root", activo: true, versionDatos: 0 }), ErrorRegistro);
+});
+
+test("la solicitud pública valida cada tipo y rechaza campos de más", () => {
+  const base = { nombre: "Persona ficticia", telefono: "70000000", email: " PERSONA@EXAMPLE.COM " };
+  const v = validar(solicitudSchema, { ...base, tipo: "voluntario", password: "Contraseña ficticia 2026!" });
+  assert.equal(v.email, "persona@example.com");
+  assert.throws(() => validar(solicitudSchema, { ...base, tipo: "voluntario", password: "corta" }), ErrorRegistro);
+  assert.throws(() => validar(solicitudSchema, { ...base, tipo: "voluntario", password: "Contraseña ficticia 2026!", rol: "administrador" }), ErrorRegistro);
+  assert.ok(validar(solicitudSchema, { ...base, tipo: "donante", tipoDonante: "empresa" }));
+  assert.throws(() => validar(solicitudSchema, { ...base, tipo: "organizacion", tipoOrganizacion: "Comedor", contacto: "Responsable", direccion: "Calle 1", zona: "Norte", personas: 0 }), ErrorRegistro);
 });
