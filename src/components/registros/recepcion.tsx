@@ -48,7 +48,7 @@ export function FormularioRecepcion({ ahora, autor }: { ahora: string; autor: st
   const siguiente = useRef(2);
   const { guardar, pendiente, error, incierto } = useGuardar();
   const [guardada, setGuardada] = useState(false);
-  const [paso, setPaso] = useState(0), [aviso, setAviso] = useState("");
+  const [paso, setPaso] = useState(0), [aviso, setAviso] = useState(""), [nombreDonante, setNombreDonante] = useState("");
   const [resumen, setResumen] = useState<{ producto: string; cantidad: string; unidad: string; vence: string }[]>([]);
   const secciones = useRef<(HTMLElement | null)[]>([]);
   const PASOS = ["Origen", "Productos", "Confirmar"], ultimo = paso === PASOS.length - 1;
@@ -58,7 +58,7 @@ export function FormularioRecepcion({ ahora, autor }: { ahora: string; autor: st
       unidad: String(f.get(`unidad-${id}`) || ""), vence: String(f.get(`fechaVencimiento-${id}`) || "") })));
   }
   function avanzar() {
-    if (paso === 0 && !donanteId) { setAviso("Elige el donante antes de continuar."); return; }
+    if (paso === 0 && !donanteId) { setAviso("Elige el donante en la lista «Donante» antes de continuar. Si no aparece, escríbelo en «Buscar donante» o regístralo."); secciones.current[0]?.querySelector<HTMLSelectElement>("select")?.focus(); return; }
     if (!pasoValido(secciones.current[paso])) return;
     setAviso(""); setPaso(p => Math.min(p + 1, PASOS.length - 1)); window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -77,11 +77,12 @@ export function FormularioRecepcion({ ahora, autor }: { ahora: string; autor: st
     if (res) { setGuardada(true); router.push(`/donaciones/${res.id}`); router.refresh(); }
   }
   const conVence = resumen.filter(r => r.vence).length;
-  return <form onSubmit={enviar} onInput={e => leerResumen(e.currentTarget)} aria-busy={pendiente || guardada} noValidate={!ultimo} className="form-pasos">
+  return <form onSubmit={enviar} onInput={e => { if ((e.target as HTMLElement).tagName !== "SELECT") leerResumen(e.currentTarget); }} aria-busy={pendiente || guardada} noValidate={!ultimo} className="form-pasos">
     <Pasos pasos={PASOS} actual={paso} irA={i => setPaso(i)} />
     <div className="form-pasos-cuerpo"><fieldset className="registro-fieldset" disabled={pendiente || incierto || guardada}>
       <section className="panel-card recepcion-seccion paso-cuerpo" hidden={paso !== 0} ref={el => { secciones.current[0] = el; }}><div className="registro-paso"><span>1</span><div><h2>Origen de la donación</h2><p>Identifica quién dona y cuándo llegaron los productos.</p></div></div>
-        <div className="registro-grid"><SelectorDonante valor={donanteId} onChange={id => { setDonante(id); setConvenio(""); }} />
+        <div className="registro-grid"><SelectorDonante valor={donanteId} onChange={id => { setDonante(id); setConvenio(""); if (id) setAviso("");
+            setNombreDonante(id ? secciones.current[0]?.querySelector<HTMLSelectElement>("select")?.selectedOptions[0]?.text || "Seleccionado" : ""); }} />
           <p className="registro-ancho registro-enlace">¿No está registrado? <Link href="/catalogos/donantes" target="_blank" rel="noopener">Registrar donante en otra pestaña ↗</Link></p>
           <Campo label="Fecha y hora de recepción (Bolivia)" type="datetime-local" value={fecha} onChange={e => setFecha(e.target.value)} required />
           <div className="registro-autor"><span>Registrada por</span><strong>{autor}</strong><small>Se asocia automáticamente con tu cuenta.</small></div>
@@ -115,7 +116,7 @@ export function FormularioRecepcion({ ahora, autor }: { ahora: string; autor: st
     </fieldset>
     <aside className="resumen-lateral" aria-label="Resumen de la recepción">
       <h3>Resumen</h3>
-      <dl><div><dt>Donante</dt><dd>{donanteId ? "Seleccionado" : "Pendiente"}</dd></div>
+      <dl><div><dt>Donante</dt><dd className={donanteId ? "resumen-ok" : "resumen-falta"}>{donanteId ? nombreDonante || "Seleccionado" : "Falta elegirlo"}</dd></div>
         <div><dt>Fecha</dt><dd>{fecha ? fecha.replace("T", " · ") : "Pendiente"}</dd></div>
         <div><dt>Convenio</dt><dd>{convenioId ? "Asociado" : "Donación ocasional"}</dd></div>
         <div><dt>Lotes</dt><dd>{lotes.length}</dd></div></dl>
