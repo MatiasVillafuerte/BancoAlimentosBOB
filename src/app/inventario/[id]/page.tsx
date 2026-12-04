@@ -43,7 +43,7 @@ export default async function Lote({ params, searchParams }: { params: Promise<{
       {Object.entries(l.atributos).map(([k, v]) => <Dato nombre={k} key={k}>{v}</Dato>)}</dl></section>
     <section className="panel-card recepcion-seccion"><h2>Reservas activas</h2><p className="record-note">{usuario.rol === "voluntario" ? "Se muestran las entregas propias o asignadas a tu cuenta. El total reservado incluye todo el equipo." : "Se muestran hasta 100 entregas con reserva activa para este lote."}</p>
       {d.reservas.length ? <div className="table-scroll"><table className="operations-table"><thead><tr><th>Entrega</th><th>Destino</th><th>Fecha prevista</th><th>Previsto</th><th>Reservado</th></tr></thead><tbody>
-        {d.reservas.map(r => <tr key={r.entregaId}><td><Link className="record-link" href={`/entregas/${r.entregaId}`}>{r.codigo}</Link></td><td>{r.organizacion}</td><td>{fechaVisible(r.fechaProgramada, true)}</td>
+        {d.reservas.map(r => <tr key={r.entregaId}><td><Link className="record-link codigo" href={`/entregas/${r.entregaId}`}>{r.codigo}</Link></td><td>{r.organizacion}</td><td>{fechaVisible(r.fechaProgramada, true)}</td>
           <td>{cantidadVisible(r.programada, l.unidad)}</td><td>{cantidadVisible(r.cantidad, l.unidad)}</td></tr>)}</tbody></table></div> : <p>No hay reservas visibles para tu cuenta.</p>}</section>
     <section className="panel-card recepcion-seccion"><h2>Historial de movimientos</h2><p className="record-note">Las reservas no son movimientos físicos. Las correcciones conservan el valor original.</p>
       <HistorialMovimientos movimientos={d.movimientos} />

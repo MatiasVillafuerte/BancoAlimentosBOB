@@ -15,7 +15,7 @@ export default async function Movimientos({ searchParams }: { searchParams: Para
   try { f = leerFiltrosHistorial(params); r = await historialMovimientos(f); } catch (e) { if (e instanceof ErrorRegistro) error = e.message; else throw e; }
   const url = (pagina: number) => `/movimientos?${new URLSearchParams({ ...Object.fromEntries(params), pagina: String(pagina) })}`;
   return <AppFrame usuario={usuario} pagina="movimientos">
-    <div className="page-heading"><div><span className="eyebrow text-red">Kardex de bodega</span><h1>Movimientos de inventario</h1>
+    <div className="page-heading"><div><span className="eyebrow text-red">Kardex de bodega</span><h1><mark className="resalte">Movimientos</mark> de inventario</h1>
       <p>Cada entrada o salida de un lote queda registrada. El historial no se borra ni se edita: un error se corrige con un movimiento compensatorio que apunta al original.</p></div></div>
     {error && <p className="form-error" role="alert">{error} <Link href="/movimientos">Restablecer filtros</Link></p>}
     <section className="panel-card operation-list"><form action="/movimientos" className="operation-filters inventario-filtros">
@@ -29,10 +29,10 @@ export default async function Movimientos({ searchParams }: { searchParams: Para
           <th scope="col">Fecha</th><th scope="col">Tipo</th><th scope="col">Lote</th><th scope="col" className="num">Cantidad</th><th scope="col">Responsable</th><th scope="col">Motivo / referencia</th></tr></thead>
           <tbody>{r.registros.map(m => <tr key={m.id}><td data-label="Fecha">{fechaVisible(m.fecha)}</td>
             <td data-label="Tipo"><span className={`operation-badge ${m.signo > 0 ? "green" : m.tipo === "entrega" ? "blue" : "rose"}`}>{m.etiqueta}</span>{m.corrige && <small>Corrige un movimiento anterior</small>}</td>
-            <td data-label="Lote">{m.loteId ? <Link className="record-link" href={`/inventario/${m.loteId}`}>{m.lote}</Link> : m.lote}<small>{m.producto}</small></td>
+            <td data-label="Lote">{m.loteId ? <Link className="record-link codigo" href={`/inventario/${m.loteId}`}>{m.lote}</Link> : m.lote}<small>{m.producto}</small></td>
             <td data-label="Cantidad" className={`num movimiento-${m.signo > 0 ? "entra" : "sale"}`}>{m.signo > 0 ? "+" : "−"}{m.cantidad} {m.unidad}</td>
             <td data-label="Responsable">{m.responsable}</td>
-            <td data-label="Referencia">{m.entrega ? <Link className="record-link" href={`/entregas/${m.entrega.id}`}>{m.entrega.codigo || "Entrega"}</Link> : null}{m.motivo && !(m.entrega && m.motivo.startsWith("Entrega ")) && <small>{m.motivo}</small>}</td></tr>)}</tbody></table></div>
+            <td data-label="Referencia">{m.entrega ? <Link className="record-link codigo" href={`/entregas/${m.entrega.id}`}>{m.entrega.codigo || "Entrega"}</Link> : null}{m.motivo && !(m.entrega && m.motivo.startsWith("Entrega ")) && <small>{m.motivo}</small>}</td></tr>)}</tbody></table></div>
           : <div className="operation-empty"><h2>No hay movimientos con estos filtros</h2><p>Prueba con otro mes o tipo.</p></div>}
         {r.paginas > 1 && <nav className="operation-pagination" aria-label="Páginas"><span>Página {r.pagina} de {r.paginas}</span><div>
           {r.pagina > 1 && <Link href={url(r.pagina - 1)}>← Anterior</Link>}{r.pagina < r.paginas && <Link href={url(r.pagina + 1)}>Siguiente →</Link>}</div></nav>}</>}

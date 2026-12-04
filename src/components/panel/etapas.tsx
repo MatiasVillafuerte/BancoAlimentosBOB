@@ -3,13 +3,13 @@ import { actividadReciente } from "@/lib/actividad";
 import type { UsuarioPublico } from "@/lib/auth/types";
 import { fechaVisible } from "@/lib/formato";
 
-export type Etapa = { titulo: string; detalle: string; valor: number; unidad: string; enlace: string };
-/** El modelo de trabajo del BAB en cinco etapas, cada una con su cifra real. */
+export type Etapa = { titulo: string; detalle: string; valor?: number; unidad?: string; enlace: string };
+/** El modelo de trabajo del BAB en cinco etapas. La cifra es opcional: se omite cuando las tarjetas del resumen ya la muestran. */
 export function EtapasBab({ etapas }: { etapas: Etapa[] }) {
   return <nav className="etapas-bab" aria-label="Etapas del Banco de Alimentos">
     <ol>{etapas.map((e, i) => <li key={e.titulo} style={{ animationDelay: `${0.08 * i}s` }}><Link href={e.enlace}>
       <span className="etapa-n">{String(i + 1).padStart(2, "0")}</span><strong>{e.titulo}</strong><small>{e.detalle}</small>
-      <span className="etapa-valor"><b>{e.valor.toLocaleString("es-BO")}</b> {e.unidad}</span></Link></li>)}</ol>
+      {e.valor !== undefined && <span className="etapa-valor"><b>{e.valor.toLocaleString("es-BO")}</b> {e.unidad}</span>}</Link></li>)}</ol>
   </nav>;
 }
 /** Línea de tiempo de los últimos hechos de los expedientes. */

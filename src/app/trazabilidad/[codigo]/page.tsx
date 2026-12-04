@@ -22,7 +22,7 @@ export default async function Trazabilidad({ params }: { params: Promise<{ codig
   const msPasos = performance.now() - inicioPasos;
   const recorrido = await new ServicioRecorridos(await obtenerBase()).leer(u, r.id).catch(() => null);
   return <AppFrame usuario={u} pagina="trazabilidad"><Link className="back-link" href={`/entregas/${r.id}`}>← Volver al expediente y sus evidencias</Link>
-    <div className="page-heading record-heading"><div><span className="eyebrow text-red">Del origen a la entrega</span><h1>Trazabilidad de {r.codigo}</h1>
+    <div className="page-heading record-heading"><div><span className="eyebrow text-red">Del origen a la entrega</span><h1>Trazabilidad de <mark className="resalte codigo">{r.codigo}</mark></h1>
       <p>{r.organizacion} · {r.fecha ? fechaVisible(r.fecha, true) : "Sin salida física registrada"}</p></div><EstadoOperacion estado={r.estado} /></div>
     <p>Recorre cada lote desde la donación que lo originó. Abre los expedientes para consultar responsables, documentos e historial.</p>
     {r.lineas.map((l, i) => <section className="panel-card record-card documento-seccion" key={l.lote?.id || i}>

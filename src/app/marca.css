@@ -932,3 +932,6 @@ th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
 .subir-tipos li { font-size: 13px; padding: 6px 12px; border-radius: 99px; background: #fdecea; color: #7a1417; }
 .subir-tipos b { margin-right: 4px; }
 .subir-botones { display: flex; gap: 10px; flex-wrap: wrap; }
+.resumen-lateral dd.resumen-ok { color: var(--bab-verde-texto); }
+.resumen-lateral dd.resumen-falta { color: var(--bab-rojo); }
+.resumen-lateral dl div { align-items: baseline; }

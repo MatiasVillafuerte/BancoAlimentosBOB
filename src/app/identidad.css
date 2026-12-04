@@ -1,0 +1,83 @@
+/* Capa «el dato manda» (diciembre 2026). Se carga al final, después de marca.css.
+   Mantiene los colores del BAB tal cual (rojo, vino, maíz, verde, lago) y solo cambia:
+   tipografía (Bricolage Grotesque + IBM Plex Mono), fondo con cuadrícula fina,
+   códigos y cifras en monoespaciada, indicadores con el número como protagonista
+   y la palabra clave de cada título resaltada. No hay reglas de negocio aquí. */
+
+:root:root {
+  --font-texto: var(--font-titulos);
+  --font-dm-serif: var(--font-titulos);
+  --font-onest: var(--font-titulos);
+  --mono: var(--font-mono), ui-monospace, "Cascadia Mono", Consolas, monospace;
+  /* Cuadrícula de papel milimetrado, con la tinta del propio tema a muy baja opacidad */
+  --cuadricula:
+    linear-gradient(rgba(22, 27, 38, .035) 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(90deg, rgba(22, 27, 38, .035) 1px, transparent 1px) 0 0 / 24px 24px;
+  --sombra: 0 1px 0 rgba(22, 27, 38, .04);
+}
+
+body { font-family: var(--font-titulos), "Segoe UI", Arial, sans-serif; }
+.app-main, .page-content { background: var(--cuadricula), var(--fondo); }
+
+/* ===== Códigos y cifras en monoespaciada ===== */
+.codigo, code, kbd, .mono,
+td.num, .num, .kpi > strong, .hero-mes dd, .topbar-fecha {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+.codigo { letter-spacing: -.01em; }
+strong.codigo, .record-link.codigo { font-weight: 600; }
+.topbar-fecha { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+
+/* Etiquetas pequeñas tipo «// LOTE» sobre los títulos */
+.eyebrow {
+  font-family: var(--mono); font-size: 11.5px; font-weight: 500;
+  text-transform: uppercase; letter-spacing: .08em;
+}
+.eyebrow::before { content: "// "; opacity: .55; }
+.nav-titulo { font-family: var(--mono); letter-spacing: .1em; }
+
+/* ===== Títulos con la palabra clave resaltada ===== */
+h1 mark.resalte, h2 mark.resalte {
+  color: #fff; background: var(--bab-rojo);
+  padding: 0 .18em .04em; margin: 0 .02em; border-radius: 6px;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+h1 mark.resalte.maiz { background: var(--maiz); color: var(--vino-profundo); }
+h1 mark.resalte.verde { background: var(--bab-verde); }
+h1 mark.resalte.lago { background: var(--lago); }
+
+/* ===== Resumen: el número manda ===== */
+.kpi {
+  padding: 18px 20px 16px; border-radius: 14px; box-shadow: none;
+  border: 1px solid var(--linea); background: var(--superficie);
+}
+.kpi::after { display: none; }
+.kpi::before { height: 3px; }
+.kpi:hover, .kpi:focus-visible { transform: translateY(-2px); box-shadow: none; border-color: var(--acento); }
+.kpi-cabecera {
+  font-family: var(--mono); font-size: 11px; font-weight: 500;
+  text-transform: uppercase; letter-spacing: .08em; color: var(--texto-2);
+}
+.kpi-cabecera .metric-icono { width: 22px; height: 22px; border-radius: 6px; }
+.kpi-cabecera .metric-icono .icono, .kpi-cabecera .metric-icono svg { width: 13px; height: 13px; }
+.kpi > strong {
+  font-size: 56px; font-weight: 500; letter-spacing: -.05em; line-height: .95;
+  margin: 18px 0 12px; color: var(--tinta);
+}
+.kpi-pie { font-size: 12px; color: var(--texto-2); opacity: .85; }
+.kpi-pie em { font-family: var(--mono); font-size: 11px; border-radius: 4px; }
+
+/* Tarjetas: menos sombra y brillo, borde fino */
+.panel-card { box-shadow: none; border-radius: 16px; }
+
+@media (max-width: 760px) {
+  .kpi > strong { font-size: 40px; margin: 12px 0 8px; }
+  .eyebrow { font-size: 10.5px; }
+}
+
+h1.codigo, h1 .codigo { font-family: var(--mono); font-weight: 600; letter-spacing: -.04em; }
+
+/* Portada del resumen con una sola cifra (las demás están en las tarjetas) */
+.hero-mes.hero-mes-solo { grid-template-columns: minmax(170px, auto); justify-self: end; align-self: center; }
+@media (max-width: 760px) { .hero-mes.hero-mes-solo { justify-self: start; } }

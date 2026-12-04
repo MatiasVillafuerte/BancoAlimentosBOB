@@ -29,11 +29,13 @@ export default async function Panel() {
   const pendientes = r.porDocumentar + r.porRevisar + r.observadas;
   const totalOps = pendientes + r.completadas;
   const [anterior, actual] = r.actividad.slice(-2);
+  // Quien ve las tarjetas de indicadores no necesita las mismas cifras repetidas en la portada ni en las etapas.
+  const conKpis = usuario.rol !== "voluntario";
 
   return <AppFrame usuario={usuario} pagina="panel">
     <section className="panel-hero" aria-labelledby="saludo">
       <div className="hero-texto"><span className="hero-etiqueta">{ETIQUETA_ROL[usuario.rol]}</span>
-        <h1 id="saludo">{saludo()}, {nombre}</h1>
+        <h1 id="saludo">{saludo()}, <mark className="resalte maiz">{nombre}</mark></h1>
         <p>{pendientes === 0 ? "No hay operaciones esperando documentación ni revisión." : `${pendientes} ${pendientes === 1 ? "operación necesita" : "operaciones necesitan"} documentación o revisión.`}</p>
         <div className="hero-acciones">
           {usuario.rol === "administrador" ? <>
@@ -46,19 +48,19 @@ export default async function Panel() {
             <Link className="button hero-boton" href="/donaciones/nueva"><Icono nombre="donaciones" tamano={18} /> Registrar donación</Link>
             <Link className="button hero-boton-claro" href="/entregas?estado=programada"><Icono nombre="entregas" tamano={18} /> Mis entregas</Link></>}
         </div></div>
-      <dl className="hero-mes">
+      <dl className={conKpis ? "hero-mes hero-mes-solo" : "hero-mes"}>
         <div><dt>Pendientes</dt><dd><Contador valor={pendientes} /></dd></div>
-        <div><dt>Vencen en 30 días</dt><dd><Contador valor={r.porVencerTotal} /></dd></div>
-        <div><dt>Organizaciones</dt><dd><Contador valor={r.organizaciones} /></dd></div>
+        {!conKpis && <><div><dt>Vencen en 30 días</dt><dd><Contador valor={r.porVencerTotal} /></dd></div>
+        <div><dt>Organizaciones</dt><dd><Contador valor={r.organizaciones} /></dd></div></>}
       </dl>
       <span className="aguayo hero-aguayo" aria-hidden="true" />
     </section>
 
     <EtapasBab etapas={[
       { titulo: "Recolectar", detalle: "Donaciones del mes", valor: actual.donaciones, unidad: actual.donaciones === 1 ? "donación" : "donaciones", enlace: "/donaciones" },
-      { titulo: "Seleccionar", detalle: "Lotes en bodega", valor: r.lotesConSaldo, unidad: r.lotesConSaldo === 1 ? "lote" : "lotes", enlace: "/inventario" },
+      { titulo: "Seleccionar", detalle: "Lotes en bodega", ...(conKpis ? {} : { valor: r.lotesConSaldo, unidad: r.lotesConSaldo === 1 ? "lote" : "lotes" }), enlace: "/inventario" },
       { titulo: "Distribuir", detalle: "Entregas del mes", valor: actual.entregas, unidad: actual.entregas === 1 ? "entrega" : "entregas", enlace: "/entregas" },
-      { titulo: "Acompañar", detalle: "Atenciones registradas", valor: r.atenciones, unidad: "atenciones", enlace: "/catalogos/organizaciones" },
+      { titulo: "Acompañar", detalle: "Atenciones registradas", ...(conKpis ? {} : { valor: r.atenciones, unidad: "atenciones" }), enlace: "/catalogos/organizaciones" },
       { titulo: "Informar", detalle: "Expedientes completos", valor: r.completadas, unidad: "completos", enlace: usuario.rol === "voluntario" ? "/entregas" : "/informes" }
     ]} />
 
@@ -146,7 +148,7 @@ export default async function Panel() {
           <div className="table-scroll"><table className="operations-table">
             <thead><tr><th>Lote / producto</th><th>Zona</th><th>En bodega</th><th>Vence</th><th>Días restantes</th></tr></thead>
             <tbody>{r.porVencer.map(l => <tr key={l.id}>
-              <td><Link className="record-link" href={`/inventario/${l.id}`}>{l.codigo}</Link><small>{l.producto}</small></td>
+              <td><Link className="record-link codigo" href={`/inventario/${l.id}`}>{l.codigo}</Link><small>{l.producto}</small></td>
               <td>{l.zona}</td><td>{numero(l.enBodega)} {l.unidad}</td><td>{fechaVisible(l.vence)}</td>
               <td><span className="barra-dias"><span className={l.dias <= 7 ? "rojo" : l.dias <= 14 ? "naranja" : "verde"} style={{ width: `${Math.max(6, Math.min(100, l.dias / 30 * 100))}%` }} /></span>
                 <strong className="barra-dias-texto">{l.dias <= 1 ? "Mañana" : `${l.dias} días`}</strong></td>
