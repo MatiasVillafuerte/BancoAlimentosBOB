@@ -16,7 +16,7 @@ export default async function BuscarTrazabilidad({ searchParams }: { searchParam
   const recientes = await (await obtenerBase()).collection("entregas").find({ ...alcanceOperaciones(usuario, "entregas"), fechaEntrega: { $type: "date" } },
     { projection: { codigo: 1, "organizacion.nombre": 1, fechaEntrega: 1, estado: 1 } }).sort({ fechaEntrega: -1 }).limit(8).toArray();
   return <AppFrame usuario={usuario} pagina="trazabilidad">
-    <div className="page-heading"><div><span className="eyebrow text-red">Del origen a la entrega</span><h1>Trazabilidad</h1>
+    <div className="page-heading"><div><span className="eyebrow text-red">Del origen a la entrega</span><h1><mark className="resalte">Trazabilidad</mark></h1>
       <p>Desde una entrega se vuelve al lote, a la donación y al convenio que la amparó, con el vehículo, la ruta y la firma de quien recibió.</p></div></div>
     <section className="panel-card traza-buscar">
       <form action="/trazabilidad" className="traza-form"><label htmlFor="codigo">Código de entrega</label>

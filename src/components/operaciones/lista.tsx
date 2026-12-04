@@ -42,7 +42,7 @@ export async function ListaOperaciones({ tipo, searchParams }: { tipo: TipoConsu
       puedeGestionar(usuario.rol) ? "Tus recepciones y las entregas del equipo" : "Tus recepciones y las entregas en las que participas";
   return <AppFrame usuario={usuario} pagina={tipo}>
     <div className="page-heading"><div><span className="eyebrow text-red">Consulta de operaciones</span>
-      <h1>{titulos[tipo]}</h1><p>{descripciones[tipo]}</p></div>
+      <h1>{tipo === "alertas" ? <>Pendientes <mark className="resalte maiz">documentales</mark></> : <mark className={tipo === "entregas" ? "resalte verde" : "resalte"}>{titulos[tipo]}</mark>}</h1><p>{descripciones[tipo]}</p></div>
       <div className="heading-acciones">
       {tipo !== "alertas" && <a className="button button-secondary" href={`/api/exportar?tipo=${tipo}${filtros.estado ? `&estado=${encodeURIComponent(filtros.estado)}` : ""}`} download>
         <Icono nombre="documento" tamano={16} /> Exportar a Excel</a>}

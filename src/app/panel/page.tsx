@@ -33,7 +33,7 @@ export default async function Panel() {
   return <AppFrame usuario={usuario} pagina="panel">
     <section className="panel-hero" aria-labelledby="saludo">
       <div className="hero-texto"><span className="hero-etiqueta">{ETIQUETA_ROL[usuario.rol]}</span>
-        <h1 id="saludo">{saludo()}, {nombre}</h1>
+        <h1 id="saludo">{saludo()}, <mark className="resalte maiz">{nombre}</mark></h1>
         <p>{pendientes === 0 ? "No hay operaciones esperando documentación ni revisión." : `${pendientes} ${pendientes === 1 ? "operación necesita" : "operaciones necesitan"} documentación o revisión.`}</p>
         <div className="hero-acciones">
           {usuario.rol === "administrador" ? <>

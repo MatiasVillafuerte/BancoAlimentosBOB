@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
-import { Bricolage_Grotesque, DM_Serif_Display, Onest, Plus_Jakarta_Sans } from "next/font/google";
+import { Bricolage_Grotesque, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 import "./tema.css";
 import "./marca.css";
+import "./identidad.css";
 
-const onest = Onest({ subsets: ["latin"], variable: "--font-onest", display: "swap" });
-const dmSerif = DM_Serif_Display({ subsets: ["latin"], weight: "400", variable: "--font-dm-serif", display: "swap" });
+// Dos tipos de letra: Bricolage Grotesque para títulos y texto, IBM Plex Mono para códigos y cifras.
 const bricolage = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-titulos", display: "swap" });
-const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-texto", display: "swap" });
+const plexMono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-mono", display: "swap" });
 
 export const metadata: Metadata = {
   title: { default: "Banco de Alimentos de Bolivia", template: "%s · BAB" },
@@ -15,5 +15,5 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="es" className={`${onest.variable} ${dmSerif.variable} ${bricolage.variable} ${jakarta.variable}`}><body>{children}</body></html>;
+  return <html lang="es" className={`${bricolage.variable} ${plexMono.variable}`}><body>{children}</body></html>;
 }

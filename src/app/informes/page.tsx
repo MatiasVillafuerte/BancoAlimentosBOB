@@ -18,7 +18,7 @@ export default async function Informes({ searchParams }: { searchParams: Paramet
   try { filtros = periodoInforme(params); const consultas = await consultasInformes(); resultado = await consultas.resumen(u, params); graficos = await consultas.graficos(u); }
   catch (e) { if (e instanceof ErrorRegistro) error = e.message; else throw e; }
   return <AppFrame usuario={u} pagina="informes"><div className="page-heading"><div><span className="eyebrow text-red">Actividad y documentación</span>
-    <h1>Informes de operaciones</h1><p>Recepciones y entregas realizadas en el período, con su situación documental actual.</p></div></div>
+    <h1><mark className="resalte">Informes</mark> de operaciones</h1><p>Recepciones y entregas realizadas en el período, con su situación documental actual.</p></div></div>
     <section className="panel-card record-card"><form action="/informes" className="operation-filters informe-filtros">
       <div><label htmlFor="desde">Desde (Bolivia)</label><input id="desde" name="desde" type="date" required defaultValue={filtros.desde} /></div>
       <div><label htmlFor="hasta">Hasta, inclusive</label><input id="hasta" name="hasta" type="date" required defaultValue={filtros.hasta} /></div>

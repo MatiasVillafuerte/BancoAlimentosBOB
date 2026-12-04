@@ -18,7 +18,7 @@ export default async function Lote({ params, searchParams }: { params: Promise<{
   if (!d) notFound();
   const l = d.lote;
   return <AppFrame usuario={usuario} pagina="inventario"><Link className="back-link" href="/inventario">← Volver al inventario</Link>
-    <div className="page-heading"><div><span className="eyebrow text-red">{l.codigo}</span><h1>{l.producto}</h1><p>{ZONAS[l.zona]} · {l.conservacion} · {l.estado}</p></div>
+    <div className="page-heading"><div><span className="eyebrow text-red">{l.codigo}</span><h1><mark className="resalte">{l.producto}</mark></h1><p>{ZONAS[l.zona]} · {l.conservacion} · {l.estado}</p></div>
       {d.puedeVerDonacion && <Link className="button button-secondary" href={`/donaciones/${l.donacionId}`}>Ver recepción</Link>}</div>
     <div className="kpis kpis-lote">
       <div className="kpi"><span className="kpi-cabecera">Recibido originalmente</span><strong>{cantidadVisible(l.cantidadRecibida)}</strong><span className="kpi-pie">{l.unidad}</span></div>

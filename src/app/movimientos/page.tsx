@@ -15,7 +15,7 @@ export default async function Movimientos({ searchParams }: { searchParams: Para
   try { f = leerFiltrosHistorial(params); r = await historialMovimientos(f); } catch (e) { if (e instanceof ErrorRegistro) error = e.message; else throw e; }
   const url = (pagina: number) => `/movimientos?${new URLSearchParams({ ...Object.fromEntries(params), pagina: String(pagina) })}`;
   return <AppFrame usuario={usuario} pagina="movimientos">
-    <div className="page-heading"><div><span className="eyebrow text-red">Kardex de bodega</span><h1>Movimientos de inventario</h1>
+    <div className="page-heading"><div><span className="eyebrow text-red">Kardex de bodega</span><h1><mark className="resalte">Movimientos</mark> de inventario</h1>
       <p>Cada entrada o salida de un lote queda registrada. El historial no se borra ni se edita: un error se corrige con un movimiento compensatorio que apunta al original.</p></div></div>
     {error && <p className="form-error" role="alert">{error} <Link href="/movimientos">Restablecer filtros</Link></p>}
     <section className="panel-card operation-list"><form action="/movimientos" className="operation-filters inventario-filtros">

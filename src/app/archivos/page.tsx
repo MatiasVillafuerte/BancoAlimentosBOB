@@ -20,7 +20,7 @@ export default async function Archivos({ searchParams }: { searchParams: Paramet
     ["Videos", { tipo: "video", entidad: "" }, f.tipo === "video"], ["PDF", { tipo: "pdf", entidad: "" }, f.tipo === "pdf" && !f.entidad], ["De donaciones", { entidad: "donaciones", tipo: "" }, f.entidad === "donaciones"],
     ["De entregas", { entidad: "entregas", tipo: "" }, f.entidad === "entregas"], ["Convenios", { entidad: "convenios", tipo: "" }, f.entidad === "convenios"]];
   return <AppFrame usuario={usuario} pagina="archivos">
-    <div className="page-heading"><div><span className="eyebrow text-red">Evidencias en GridFS</span><h1>Archivos</h1>
+    <div className="page-heading"><div><span className="eyebrow text-red">Evidencias en GridFS</span><h1><mark className="resalte">Archivos</mark></h1>
       <p>Fotos, videos, actas y convenios en PDF, cada uno vinculado a su donación, entrega o convenio. Para subir uno nuevo, abre su expediente.</p></div>
       <Link className="button button-secondary" href="/busqueda">Buscar por foto</Link></div>
     <section className="panel-card subir-guia" aria-label="Cómo subir una evidencia">
