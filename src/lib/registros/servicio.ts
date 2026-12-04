@@ -24,6 +24,9 @@ function omitirIndefinidos(d: Document): Document {
 function idOperacion(tipo: string, autor: string, clave: string) { return new ObjectId(huella([tipo, autor, clave]).slice(0, 24)); }
 const coleccionDe = (tipo: Catalogo) => tipo === "usuarios" ? "voluntarios" : tipo;
 const duplicado = (e: unknown) => !!e && typeof e === "object" && "code" in e && e.code === 11000;
+// Dos recepciones simultáneas pueden calcular el mismo correlativo (DON-… o L-…): el índice único lo rechaza y se reintenta.
+const choqueDeCodigo = (e: unknown) => duplicado(e) && typeof e === "object" && !!e && "keyPattern" in e && !!e.keyPattern &&
+  typeof e.keyPattern === "object" && "codigo" in e.keyPattern;
 function versionFiltro(id: ObjectId, version: number) {
   return version === 0 ? { _id: id, $or: [{ versionDatos: 0 }, { versionDatos: { $exists: false } }] } : { _id: id, versionDatos: version };
 }
@@ -59,18 +62,23 @@ export class ServicioRegistros {
       }
       return { id: id.toHexString(), codigo: anterior.codigo as string | undefined, repetida: true };
     };
+    const intentar = () => this.transaccion(async session => {
+      await this.autor(usuario, session, permiso);
+      const anterior = await this.bd.collection(coleccion).findOne({ _id: id }, { session });
+      if (anterior) return comprobar(anterior);
+      const registro = await crear(id, session, this.reloj());
+      await this.bd.collection(coleccion).insertOne(omitirIndefinidos({ ...registro, _id: id, solicitudHash,
+        claveOperacion: `${usuario.id}:${datos.claveOperacion}` }), { session });
+      return { id: id.toHexString(), codigo: registro.codigo as string | undefined, repetida: false };
+    });
     try {
-      return await this.transaccion(async session => {
-        await this.autor(usuario, session, permiso);
-        const anterior = await this.bd.collection(coleccion).findOne({ _id: id }, { session });
-        if (anterior) return comprobar(anterior);
-        const registro = await crear(id, session, this.reloj());
-        await this.bd.collection(coleccion).insertOne(omitirIndefinidos({ ...registro, _id: id, solicitudHash,
-          claveOperacion: `${usuario.id}:${datos.claveOperacion}` }), { session });
-        return { id: id.toHexString(), codigo: registro.codigo as string | undefined, repetida: false };
-      });
+      for (let intento = 1; ; intento++) {
+        try { return await intentar(); }
+        catch (e) { if (tipo !== "donaciones" || !choqueDeCodigo(e) || intento >= 3) throw e; }
+      }
     } catch (e) {
       if (!duplicado(e)) throw e;
+      if (tipo === "donaciones" && choqueDeCodigo(e)) throw new ErrorRegistro("Otra recepción tomó el mismo número al mismo tiempo. Vuelve a confirmar: no se duplicará.", 409);
       // Un índice único también protege las versiones de convenio y los correos.
       // Un reintento confirmado se resuelve dentro de otra transacción autorizada.
       return this.transaccion(async session => {
@@ -142,6 +150,7 @@ export class ServicioRegistros {
     const d = validar(recepcionSchema, entrada);
     const fecha = horaBolivia(d.fechaRecepcion);
     if (fecha.getTime() > this.reloj().getTime()) throw new ErrorRegistro("La recepción registra alimentos que ya llegaron; su fecha no puede estar en el futuro.");
+    if (this.reloj().getTime() - fecha.getTime() > 366 * 86400000) throw new ErrorRegistro("La fecha de recepción tiene más de un año. Revisa el año antes de guardar.");
     return this.nueva(usuario, "donaciones", d, "recepcion", async (id, session, ahora) => {
       const donante = await this.bd.collection("donantes").findOneAndUpdate({ _id: new ObjectId(d.donanteId), activo: true },
         { $inc: { versionUso: 1 } }, { session, returnDocument: "after" });

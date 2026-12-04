@@ -6,6 +6,7 @@ import { obtenerBase } from "@/lib/db";
 import { alcanceOperaciones } from "@/lib/operaciones/modelo";
 import { EstadoOperacion, fechaVisible } from "@/components/operaciones/presentacion";
 import type { ParametrosPagina } from "@/components/operaciones/lista";
+import { AntesDespues } from "@/components/informes/antes-despues";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Trazabilidad" };
 export default async function BuscarTrazabilidad({ searchParams }: { searchParams: ParametrosPagina }) {
@@ -17,7 +18,7 @@ export default async function BuscarTrazabilidad({ searchParams }: { searchParam
     { projection: { codigo: 1, "organizacion.nombre": 1, fechaEntrega: 1, estado: 1 } }).sort({ fechaEntrega: -1 }).limit(8).toArray();
   return <AppFrame usuario={usuario} pagina="trazabilidad">
     <div className="page-heading"><div><span className="eyebrow text-red">Del origen a la entrega</span><h1><mark className="resalte">Trazabilidad</mark></h1>
-      <p>Desde una entrega se vuelve al lote, a la donación y al convenio que la amparó, con el vehículo, la ruta y la firma de quien recibió.</p></div></div>
+      <p>Desde una entrega se vuelve al lote, a la donación y al convenio que la amparó, con el vehículo y la firma de quien recibió.</p></div></div>
     <section className="panel-card traza-buscar">
       <form action="/trazabilidad" className="traza-form"><label htmlFor="codigo">Código de entrega</label>
         <div><input id="codigo" name="codigo" placeholder="ENT-2026-0027" defaultValue={codigo} pattern="[Ee][Nn][Tt]-\d{4}-\d{4}" required autoComplete="off" />
@@ -29,5 +30,6 @@ export default async function BuscarTrazabilidad({ searchParams }: { searchParam
         <strong className="codigo">{e.codigo}</strong><span>{e.organizacion?.nombre}</span><small>{fechaVisible(e.fechaEntrega instanceof Date ? e.fechaEntrega.toISOString() : null)}</small>
         <EstadoOperacion estado={e.estado} /></Link></li>)}</ul> : <p className="muted-copy">Todavía no hay entregas realizadas visibles para tu cuenta.</p>}
     </section>
+    <AntesDespues codigo={recientes.find(e => e.codigo === "ENT-2026-0024")?.codigo || recientes[0]?.codigo || "ENT-2026-0024"} />
   </AppFrame>;
 }

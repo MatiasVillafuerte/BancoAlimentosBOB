@@ -9,6 +9,7 @@ import { Contador } from "@/components/panel/contador";
 import { AlertaVencimientos } from "@/components/alerta-vencimientos";
 import { MiDia } from "@/components/mi-dia";
 import { ActividadReciente, EtapasBab } from "@/components/panel/etapas";
+import { ImagenProducto } from "@/components/inventario/imagen-producto";
 const ETIQUETA_ROL = { administrador: "Administración · control y revisión", coordinador: "Coordinación · planificación de entregas", voluntario: "Voluntariado · tu trabajo de hoy" };
 export const metadata = { title: "Resumen" };
 export const dynamic = "force-dynamic";
@@ -148,7 +149,7 @@ export default async function Panel() {
           <div className="table-scroll"><table className="operations-table">
             <thead><tr><th>Lote / producto</th><th>Zona</th><th>En bodega</th><th>Vence</th><th>Días restantes</th></tr></thead>
             <tbody>{r.porVencer.map(l => <tr key={l.id}>
-              <td><Link className="record-link codigo" href={`/inventario/${l.id}`}>{l.codigo}</Link><small>{l.producto}</small></td>
+              <td><span className="producto-con-imagen"><ImagenProducto producto={l.producto} categoria={l.categoria} tamano={34} /><span><Link className="record-link codigo" href={`/inventario/${l.id}`}>{l.codigo}</Link><small>{l.producto}</small></span></span></td>
               <td>{l.zona}</td><td>{numero(l.enBodega)} {l.unidad}</td><td>{fechaVisible(l.vence)}</td>
               <td><span className="barra-dias"><span className={l.dias <= 7 ? "rojo" : l.dias <= 14 ? "naranja" : "verde"} style={{ width: `${Math.max(6, Math.min(100, l.dias / 30 * 100))}%` }} /></span>
                 <strong className="barra-dias-texto">{l.dias <= 1 ? "Mañana" : `${l.dias} días`}</strong></td>

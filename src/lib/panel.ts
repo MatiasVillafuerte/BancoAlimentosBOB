@@ -12,7 +12,7 @@ export const ZONAS = [
 
 export type MesActividad = { clave: string; etiqueta: string; donaciones: number; entregas: number };
 export type PuntoLinea = { id: string; codigo: string; tipo: "donacion" | "entrega"; fecha: string };
-export type LotePorVencer = { id: string; codigo: string; producto: string; enBodega: number; unidad: string; zona: string; vence: string; dias: number };
+export type LotePorVencer = { id: string; codigo: string; producto: string; categoria: string; enBodega: number; unidad: string; zona: string; vence: string; dias: number };
 
 
 export async function consultarPanel(usuario: UsuarioPublico) {
@@ -46,7 +46,7 @@ export async function consultarPanel(usuario: UsuarioPublico) {
     bd.collection("entregas").aggregate<{ _id: string; n: number }>([{ $match: { ...filtroEntregas, fechaEntrega: { $type: "date", $gte: desde } } }, ...porMes("$fechaEntrega")]).toArray(),
     bd.collection("lotes").aggregate<{ _id: string; lotes: number }>([{ $match: loteApto }, { $group: { _id: "$zona", lotes: { $sum: 1 } } }]).toArray(),
     bd.collection("lotes").find({ ...loteApto, fechaVencimiento: { $gte: ahora, $lte: en30 } },
-      { projection: { codigo: 1, producto: 1, cantidadEnBodega: 1, unidad: 1, zona: 1, fechaVencimiento: 1 } }).sort({ fechaVencimiento: 1, codigo: 1 }).limit(5).toArray(),
+      { projection: { codigo: 1, producto: 1, categoria: 1, cantidadEnBodega: 1, unidad: 1, zona: 1, fechaVencimiento: 1 } }).sort({ fechaVencimiento: 1, codigo: 1 }).limit(5).toArray(),
     contar("lotes", { ...loteApto, fechaVencimiento: { $gte: ahora, $lte: en30 } }),
     contar("lotes", { estado: { $ne: "descartado" }, cantidadEnBodega: { $gt: 0 }, fechaVencimiento: { $lt: ahora } }),
     contar("organizaciones", { activa: true }),
@@ -72,7 +72,7 @@ export async function consultarPanel(usuario: UsuarioPublico) {
     actividad,
     zonas: ZONAS.map(x => ({ ...x, lotes: z.get(x.id) || 0 })),
     lotesConSaldo: zonas.reduce((s, x) => s + x.lotes, 0),
-    porVencer: porVencer.map(l => ({ id: String(l._id), codigo: l.codigo, producto: l.producto, enBodega: l.cantidadEnBodega, unidad: l.unidad, zona: l.zona,
+    porVencer: porVencer.map(l => ({ id: String(l._id), codigo: l.codigo, producto: l.producto, categoria: String(l.categoria || "otro"), enBodega: l.cantidadEnBodega, unidad: l.unidad, zona: l.zona,
       vence: (l.fechaVencimiento as Date).toISOString(), dias: Math.ceil(((l.fechaVencimiento as Date).getTime() - ahora.getTime()) / 86400000) })) as LotePorVencer[],
     porVencerTotal, vencidosConSaldo, organizaciones,
     atenciones: atenciones[0]?.total || 0,

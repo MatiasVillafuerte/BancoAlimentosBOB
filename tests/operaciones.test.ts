@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ObjectId, type Document } from "mongodb";
-import { alcanceOperaciones, ErrorConsulta, fichaPublica, filaPublica, filtroOperacion, leerFiltros,
+import { alcanceOperaciones, puedeModificarOperacion, ErrorConsulta, fichaPublica, filaPublica, filtroOperacion, leerFiltros,
   personaPublica, pipelineListado, type ReferenciasFicha } from "../src/lib/operaciones/modelo";
 import type { UsuarioPublico } from "../src/lib/auth/types";
 
@@ -32,9 +32,14 @@ test("la búsqueda interpreta los caracteres especiales como texto y no como una
 
 test("las recepciones conservan autoría; las entregas admiten gestión de equipo y asignación", () => {
   assert.deepEqual(alcanceOperaciones({ ...usuario, rol: "administrador" }), {});
-  for (const rol of ["voluntario", "coordinador"] as const) {
-    assert.equal(alcanceOperaciones({ ...usuario, rol }).registradaPor.toHexString(), usuario.id);
-  }
+  assert.deepEqual(alcanceOperaciones({ ...usuario, rol: "coordinador" }), {});
+  assert.equal(alcanceOperaciones({ ...usuario, rol: "voluntario" }).registradaPor.toHexString(), usuario.id);
+  // Coordinación consulta todas las recepciones, pero solo modifica las propias; administración, todas.
+  const ajena = "0123456789abcdef01234567";
+  assert.equal(puedeModificarOperacion({ ...usuario, rol: "coordinador" }, "donaciones", ajena), false);
+  assert.equal(puedeModificarOperacion({ ...usuario, rol: "coordinador" }, "donaciones", usuario.id), true);
+  assert.equal(puedeModificarOperacion({ ...usuario, rol: "administrador" }, "donaciones", ajena), true);
+  assert.equal(puedeModificarOperacion({ ...usuario, rol: "coordinador" }, "entregas", ajena), true);
   const entrega = filtroOperacion(usuario, "entregas", filtros);
   assert.equal(entrega.$or[0].registradaPor.toHexString(), usuario.id);
   assert.equal(entrega.$or[1].responsablePrevistoId.toHexString(), usuario.id);

@@ -3,14 +3,15 @@ import { exigirUsuario } from "@/lib/auth/http";
 import { consultasInventario } from "@/lib/inventario/http";
 import { leerFiltrosInventario } from "@/lib/inventario/modelo";
 import { ErrorRegistro, puedeGestionar } from "@/lib/registros/modelo";
-import { ZONAS } from "@/lib/operaciones/modelo";
+import { alcanceOperaciones, ZONAS } from "@/lib/operaciones/modelo";
 import { AppFrame } from "@/components/app-frame";
 import { cantidadVisible, fechaVisible } from "@/components/operaciones/presentacion";
 import { textoVence } from "@/lib/formato";
 import { Icono } from "@/components/iconos";
-import { mapaBodega } from "@/lib/inventario/mapa";
+import { mapaBodega, muelleBodega } from "@/lib/inventario/mapa";
 import { MapaBodega } from "@/components/inventario/mapa-bodega";
 import type { ParametrosPagina } from "@/components/operaciones/lista";
+import { ImagenProducto } from "@/components/inventario/imagen-producto";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Inventario" };
 export default async function Inventario({ searchParams }: { searchParams: ParametrosPagina }) {
@@ -33,7 +34,7 @@ export default async function Inventario({ searchParams }: { searchParams: Param
     <div className="operation-notice blue"><strong>{modo === "fefo" ? "Primero vence, primero sale" : "Físico, reservado y libre"}</strong>
       <p>{modo === "fefo" ? "Se muestran lotes aptos con saldo libre, ordenados por vencimiento. Los que no tienen fecha registrada aparecen al final. Las sugerencias no reservan productos; debes programar una entrega." :
         "La cantidad libre es el saldo físico menos las reservas. Los vencidos y descartados permanecen visibles, pero no se ofrecen para nuevas entregas."}</p></div>
-    {modo === "todos" && <MapaBodega zonas={await mapaBodega()} />}
+    {modo === "todos" && <MapaBodega zonas={await mapaBodega()} muelle={await muelleBodega(alcanceOperaciones(usuario, "entregas"))} />}
     {error && <p className="form-error" role="alert">{error} <Link href="/inventario">Restablecer filtros</Link></p>}
     <section className="panel-card operation-list"><form action="/inventario" className="operation-filters inventario-filtros">
       <input type="hidden" name="modo" value={modo} />
@@ -46,7 +47,7 @@ export default async function Inventario({ searchParams }: { searchParams: Param
       {resultado && <><div className="list-summary"><strong>{resultado.total} lotes</strong><span>Las cantidades conservan su unidad</span></div>
         {resultado.registros.length ? <div className="table-scroll" role="region" aria-label="Lotes del inventario" tabIndex={0}><table className="operations-table tabla-tarjetas"><thead><tr>
           <th scope="col">Lote / producto</th><th scope="col">En bodega</th><th scope="col">Reservado</th><th scope="col">Libre</th><th scope="col">Ubicación</th><th scope="col">Vencimiento</th><th scope="col">Estado</th><th scope="col">Información</th>
-        </tr></thead><tbody>{resultado.registros.map(l => <tr key={l.id}><td data-label="Lote"><strong>{l.producto}</strong><small className="codigo">{l.codigo}</small></td>
+        </tr></thead><tbody>{resultado.registros.map(l => <tr key={l.id}><td data-label="Lote"><span className="producto-con-imagen"><ImagenProducto producto={l.producto} categoria={l.categoria} tamano={38} /><span><strong>{l.producto}</strong><small className="codigo">{l.codigo}</small></span></span></td>
           <td data-label="En bodega">{cantidadVisible(l.enBodega, l.unidad)}</td><td data-label="Reservado">{cantidadVisible(l.reservada, l.unidad)}</td><td data-label="Libre">{cantidadVisible(l.libre, l.unidad)}</td>
           <td data-label="Ubicación">{ZONAS[l.zona]}<small>{l.conservacion}</small></td><td data-label="Vencimiento">{l.vencimiento ? fechaVisible(l.vencimiento) : "Sin fecha registrada"}{l.proximoAVencer && l.vencimiento && <small className="text-red">{textoVence(l.vencimiento)}</small>}</td>
           <td data-label="Estado"><span className={`operation-badge ${l.estado === "disponible" ? "green" : l.estado === "vencido" ? "rose" : "amber"}`}>{l.estado}</span></td>

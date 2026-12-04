@@ -6,6 +6,7 @@ import { MongoClient, ObjectId, type Document } from "mongodb";
 import type { UsuarioPublico } from "../../src/lib/auth/types";
 import { ServicioRegistros } from "../../src/lib/registros/servicio";
 import { ServicioInventario } from "../../src/lib/inventario/servicio";
+import { FIRMA } from "../firma-prueba";
 import { ConsultasInventario } from "../../src/lib/inventario/lecturas";
 import { filtroOperacion, leerFiltros } from "../../src/lib/operaciones/modelo";
 const require = createRequire(import.meta.url);
@@ -50,7 +51,8 @@ test("inventario y entregas con transacciones reales en una base temporal aislad
     const plan = (l: Document, cantidad: number, extra: Document = {}) => ({ claveOperacion: randomUUID(), organizacionId: org.id, responsablePrevistoId: voluntario.id,
       fechaProgramada: local(ahora), lugar: "Lugar de prueba", beneficiariosPrevistos: 10, items: [{ loteId: String(l._id), cantidad }], ...extra });
     const confirmacion = (l: Document, cantidad: number, extra: Document = {}) => ({ claveOperacion: randomUUID(), versionDatos: 1, fechaEntrega: local(ahora),
-      recibidoPor: "Contacto ficticio", lugar: "Lugar de prueba", beneficiariosAtendidos: 8, items: [{ loteId: String(l._id), cantidad }], ...extra });
+      recibidoPor: "Contacto ficticio", lugar: "Lugar de prueba", beneficiariosAtendidos: 8, items: [{ loteId: String(l._id), cantidad }],
+      transporte: { tipo: "a_pie" }, firma: { imagen: FIRMA, firmante: "Contacto ficticio" }, ...extra });
     const movimiento = (l: Document, tipo: string, cantidad: number, extra: Document = {}) => ({ claveOperacion: randomUUID(), loteId: String(l._id), tipo, cantidad, motivo: "Caso ficticio de prueba", ...extra });
     const entrega = (id: string) => bd.collection("entregas").findOne({ _id: oid(id) });
     async function saldos(l: Document, fisico: number, reservado: number) {

@@ -89,7 +89,8 @@ La guía de conexión, acceso y commits está en [docs/04-desarrollo-y-git.md](d
 | `scripts/cuentas-reales.ts` | Crea las cuentas del equipo; las contraseñas se escriben en la terminal |
 | `scripts/crear-indices.ts` | Índices `bab_v3_*` para trazabilidad, vencimientos y fechas |
 | `scripts/restablecer-admin.ts` | Contraseña nueva para la cuenta administradora (15 caracteres o más) |
-| `scripts/renumerar-codigos.ts` | Cambia códigos largos por correlativos (DON-0001, L-0001, ENT-2026-0001) |
+| `scripts/renumerar-codigos.ts` | Cambia códigos largos por correlativos (DON-2026-0001, L-0001, ENT-2026-0001) |
+| `scripts/copia-seguridad.ts` | `npm run copia`: copia de solo lectura de todas las colecciones a `.runtime/copias/` con prueba de lectura (SHA-256) |
 | `scripts/indexar-fotos.ts` | Calcula la huella visual de fotos antiguas para la búsqueda por fotografía (`--aplicar`) |
 | `tests/*.test.ts` | Pruebas de autenticación, orígenes, consultas y validación sin Atlas |
 | `tests/integration` | Transacciones con validadores reales en una base temporal aislada |
@@ -112,7 +113,8 @@ npm run build
 permisos de creación, lectura y escritura en esa base; no escribe en `bab_donaciones`.
 
 El proyecto base se publicó primero en `main` (commit `4a611e6`).
-La entrega de las seis etapas está en `feat/backend-auth`.
+Las seis etapas se hicieron en `feat/backend-auth`, ya fusionada en `main` (PR #11). Las mejoras de diciembre
+(diseño, informes, buscador, bodega isométrica, copia de seguridad) están en `feat/interfaz-saas` y entran a `main` por PR.
 Repositorio: [MatiasVillafuerte/BancoAlimentosBOB](https://github.com/MatiasVillafuerte/BancoAlimentosBOB).
 
 ## Base migrada

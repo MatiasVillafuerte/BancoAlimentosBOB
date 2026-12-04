@@ -11,9 +11,8 @@ import { AccionesDocumentales, PanelArchivos } from "@/components/documentos/exp
 import { Dato, DatosPersona, EstadoOperacion, cantidadVisible, fechaVisible } from "./presentacion";
 import { ProgresoExpediente } from "./progreso";
 import { ETIQUETAS_TRANSPORTE } from "@/lib/inventario/modelo";
-import { ServicioRecorridos } from "@/lib/recorridos/servicio";
-import { obtenerBase } from "@/lib/db";
-import { ViajeGps } from "@/components/recorridos/viaje";
+import { ImagenProducto } from "@/components/inventario/imagen-producto";
+import { CodigoAnimado } from "@/components/efectos/codigo-animado";
 
 const mensajes: Record<string, string> = {
   programada: "La entrega tiene cantidades reservadas. Los productos todavía no se han descontado físicamente de bodega.",
@@ -39,13 +38,11 @@ export async function FichaDeOperacion({ tipo, id }: { tipo: TipoOperacion; id: 
     <h1>El expediente se actualizó</h1><p>Otra persona modificó esta operación mientras se cargaba. Vuelve a abrirla para revisar la información actual.</p>
     <Link className="button" href={`/${tipo}/${id}`} prefetch={false}>Recargar expediente</Link></AppFrame>;
   const donacion = tipo === "donaciones";
-  const recorrido = donacion ? null : await new ServicioRecorridos(await obtenerBase()).leer(usuario, id);
-  const viajeActivo = !donacion && ["programada", "por_documentar"].includes(f.estado);
   const ahora = new Date(new Date().getTime() - 4 * 3600000).toISOString().slice(0, 16);
   return <AppFrame usuario={usuario} pagina={tipo}>
     <Link className="back-link" href={`/${tipo}`}>← Volver a {tipo}</Link>
     <div className="page-heading record-heading"><div><span className="eyebrow text-red">{donacion ? "Recepción de donación" : "Expediente de entrega"}</span>
-      <h1 className="codigo">{f.codigo}</h1><p>{f.contraparteNombreRegistrado || "Contraparte sin registro"}</p></div>
+      <h1 className="codigo"><CodigoAnimado texto={f.codigo} /></h1><p>{f.contraparteNombreRegistrado || "Contraparte sin registro"}</p></div>
       <div className="heading-acciones"><EstadoOperacion estado={f.estado} />
         {!donacion && usuario.rol !== "voluntario" && <Link className="button button-secondary" href={`/trazabilidad/${encodeURIComponent(f.codigo)}`}>Ver trazabilidad</Link>}
         {!donacion && f.fechaEntrega && <a className="button" href={`/api/entregas/${f.id}/comprobante`} target="_blank" rel="noopener">Acta de entrega (PDF)</a>}</div></div>
@@ -91,9 +88,6 @@ export async function FichaDeOperacion({ tipo, id }: { tipo: TipoOperacion; id: 
           <figcaption>Firmado el {fechaVisible(f.firma.fecha, true)} · huella {f.firma.sha256?.slice(0, 12)}</figcaption>
         </figure>}
       </div></Card>}
-      {recorrido && (viajeActivo || recorrido.estado !== "sin_iniciar") && <Card titulo="Recorrido del viaje" wide>
-        <ViajeGps entregaId={f.id || id} inicial={recorrido} puedeIniciar={viajeActivo} />
-      </Card>}
       {donacion && <Card titulo="Convenio asociado" wide>
         {f.convenio ? <><dl className="record-data record-data-columns">
           <Dato nombre="Convenio">{f.convenio.codigo} · versión {f.convenio.version}</Dato><Dato nombre="Nombre">{f.convenio.nombre}</Dato>
@@ -108,14 +102,14 @@ export async function FichaDeOperacion({ tipo, id }: { tipo: TipoOperacion; id: 
       <Card titulo={donacion ? "Productos y lotes recibidos" : "Cantidades por lote"} wide>
         {donacion ? f.lotes.length ? <div className="table-scroll" role="region" aria-label="Lotes recibidos" tabIndex={0}>
           <table className="operations-table"><thead><tr><th scope="col">Lote / producto</th><th scope="col">Recibido</th><th scope="col">En bodega</th><th scope="col">Reservado</th><th scope="col">Libre</th><th scope="col">Zona / conservación</th><th scope="col">Vencimiento / estado</th></tr></thead>
-            <tbody>{f.lotes.map(l => <tr key={l.id}><td><strong><Link className="record-link codigo" href={`/inventario/${l.id}`}>{l.codigo}</Link></strong>{l.producto}<small>{l.categoria}</small></td>
+            <tbody>{f.lotes.map(l => <tr key={l.id}><td><span className="producto-con-imagen"><ImagenProducto producto={l.producto} categoria={l.categoria} tamano={36} /><span><strong><Link className="record-link codigo" href={`/inventario/${l.id}`}>{l.codigo}</Link></strong>{l.producto}<small>{l.categoria}</small></span></span></td>
               <td>{cantidadVisible(l.cantidadRecibida, l.unidad || "")}</td><td>{cantidadVisible(l.enBodega, l.unidad || "")}</td>
               <td>{cantidadVisible(l.reservada, l.unidad || "")}</td><td>{cantidadVisible(l.libre, l.unidad || "")}</td>
               <td>{ZONAS[l.zona || ""] || "Sin zona"}<small>{l.conservacion}</small></td>
               <td>{fechaVisible(l.vencimiento)}<small>{l.estado}</small></td></tr>)}</tbody></table></div> : <p className="muted-copy">No hay lotes asociados a esta recepción.</p> :
           <div className="table-scroll" role="region" aria-label="Cantidades de la entrega" tabIndex={0}>
             <table className="operations-table"><thead><tr><th scope="col">Lote / producto</th><th scope="col">Programada</th><th scope="col">Reserva activa</th><th scope="col">Entregada</th><th scope="col">Zona</th><th scope="col">Vencimiento</th></tr></thead>
-              <tbody>{f.lineasEntrega.map((i, n) => <tr key={i.loteId || n}><td><strong>{i.lote ? <Link className="record-link codigo" href={`/inventario/${i.loteId}`}>{i.lote.codigo}</Link> : "Lote no disponible"}</strong>{i.lote?.producto || "Sin registro"}</td>
+              <tbody>{f.lineasEntrega.map((i, n) => <tr key={i.loteId || n}><td><span className="producto-con-imagen">{i.lote && <ImagenProducto producto={i.lote.producto} categoria={i.lote.categoria} tamano={36} />}<span><strong>{i.lote ? <Link className="record-link codigo" href={`/inventario/${i.loteId}`}>{i.lote.codigo}</Link> : "Lote no disponible"}</strong>{i.lote?.producto || "Sin registro"}</span></span></td>
                 <td>{cantidadVisible(i.programada, i.unidad || "")}</td><td>{cantidadVisible(i.reservada, i.unidad || "")}</td>
                 <td>{cantidadVisible(i.entregada, i.unidad || "")}</td><td>{ZONAS[i.lote?.zona || ""] || "Sin zona"}</td><td>{fechaVisible(i.lote?.vencimiento || null)}</td></tr>)}</tbody>
             </table></div>}

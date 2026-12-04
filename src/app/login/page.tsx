@@ -3,6 +3,7 @@ import { usuarioActual } from "@/lib/auth/http";
 import { Brand } from "@/components/brand";
 import { Icono } from "@/components/iconos";
 import { LoginForm } from "./login-form";
+import { Escena3D } from "@/components/escena-3d";
 export const metadata = { title: "Inicio de sesión" };
 
 const recorrido = [
@@ -29,6 +30,7 @@ export default async function LoginPage() {
             <div><strong>{paso.titulo}</strong><p>{paso.texto}</p></div></li>)}
         </ol>
       </div>
+      <Escena3D />
       <div className="cinta" aria-hidden="true"><div className="cinta-pista">{[0, 1].map(k => <span key={k}>{CINTA.map(t => <span key={t}>{t}<b>◆</b></span>)}</span>)}</div></div>
       <p className="story-footer">Banco de Alimentos de Bolivia · Cochabamba</p>
     </section>

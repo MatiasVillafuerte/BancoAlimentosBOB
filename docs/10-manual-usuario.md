@@ -1,6 +1,6 @@
 # Manual de usuario del prototipo BAB
 
-Versión de entrega del 27 de noviembre de 2026. Este manual describe la aplicación implementada.
+Versión actualizada el 4 de diciembre de 2026 (la primera fue del 27 de noviembre). Este manual describe la aplicación implementada.
 Las maquetas HTML y el Word previo de pantallas son referencias de diseño, no instrucciones vigentes.
 Se trabaja con datos ficticios y una bodega dividida en cuatro zonas.
 
@@ -13,7 +13,7 @@ se conserva. No es necesario conectar Compass para que funcione la web.
 | Acción | Voluntariado | Coordinación | Administración |
 | --- | --- | --- | --- |
 | Registrar donante y recepción | Sí | Sí | Sí |
-| Consultar recepciones | Propias | Propias | Todas |
+| Consultar recepciones | Propias | Todas (las ajenas solo en consulta) | Todas |
 | Programar, modificar y cancelar entregas | No | Sí | Sí |
 | Consultar o confirmar entregas | Propias, asignadas o realizadas | Todas | Todas |
 | Organizaciones y convenios | Consulta permitida | Gestionar | Gestionar |
@@ -46,7 +46,10 @@ exige otra versión. La falta de convenio de una donación ocasional no es un er
 ## Inventario y entregas
 
 **Inventario** permite filtrar las zonas Z1 Secos, Z2 Panificados, Z3 Refrigerados y Z4 No alimentos.
-No hay mapa ni estimación de capacidad. Distingue físico, reservado y libre. Los lotes vencidos o
+Arriba aparece el **mapa de la bodega** en dos vistas: una isométrica, donde cada caja es un lote con saldo
+apilado en su estante (rojo vencido, maíz vence en 14 días o menos, verde con existencias, azul sin fecha), y el plano
+de 4 zonas × 4 estantes con el código de cada lote. Tocar un estante filtra por su zona; tocar un lote abre su ficha.
+No se estima capacidad. La tabla distingue físico, reservado y libre. Los lotes vencidos o
 descartados siguen visibles, pero no se ofrecen para nuevas entregas.
 
 **Sugerencias FEFO** ordena lo apto por vencimiento para la fecha prevista. Los lotes sin fecha quedan
@@ -80,9 +83,17 @@ la entrega. Una devolución se vincula a la salida original; una devolución al 
 Una merma que afecta reservas exige reducirlas y luego reasignar las entregas afectadas. Los ajustes
 son exclusivos de administración. Véanse ejemplos en [inventario y entregas](07-inventario-y-entregas.md).
 
-Se admiten JPEG, PNG, WebP y PDF estáticos, hasta 10 MiB por archivo y 20 evidencias activas por operación.
+Se admiten JPEG, PNG, WebP y PDF estáticos hasta 10 MiB por archivo, un video corto (MP4, WebM o MOV) hasta 25 MiB,
+y 20 evidencias activas por operación.
 Una foto válida técnicamente todavía necesita revisión humana. Los archivos se descargan desde la
 ficha con sesión; no se comparten mediante enlaces públicos. No es necesario fotografiar personas.
+
+## Buscar por código
+
+En la barra superior de todas las pantallas hay un buscador. Escribe el código de una donación, un lote o una
+entrega y se abre su ficha: `DON-2026-0031`, `L-0022` o `ENT-2026-0026`. También acepta la forma corta
+(`don 31`, `L22`, `ent 26`); si hay varios años, abre el más reciente. Solo encuentra registros que tu cuenta
+puede abrir; si no existe o no es tuyo, lo indica sin mostrar datos.
 
 ## Consultar el resultado
 
@@ -90,6 +101,9 @@ Desde la entrega abre **Ver recorrido de los lotes y sus donaciones**. Cada lote
 permitido para tu cuenta y sus cantidades originales, corregidas, devueltas y netas.
 En **Informes**, selecciona un período y revisa tanto lo realizado como su validación administrativa.
 Lee la cobertura del peso y de las atenciones; no son estimaciones de datos faltantes.
+El bloque **Kilos y personas atendidas** resume los últimos seis meses: kilos recibidos, kilos entregados,
+atenciones y kilos por atención, con una barra de atenciones por mes. Las atenciones son participaciones,
+no personas únicas; si las entregas no tienen peso registrado, «kilos por atención» muestra una raya.
 La [guía de informes](09-informes-y-trazabilidad.md) explica los cálculos.
 
 ## Mensajes frecuentes

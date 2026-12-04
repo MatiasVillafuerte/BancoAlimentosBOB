@@ -1,5 +1,5 @@
 // Gráficos del informe: kilos por mes y entregas por organización.
-export type MesKilos = { clave: string; etiqueta: string; recibidos: number; entregados: number };
+export type MesKilos = { clave: string; etiqueta: string; recibidos: number; entregados: number; atenciones: number; entregas: number };
 export type OrganizacionEntregas = { nombre: string; entregas: number; kg: number };
 
 export function GraficoKilos({ meses }: { meses: MesKilos[] }) {
@@ -37,4 +37,26 @@ export function EntregasPorOrganizacion({ organizaciones }: { organizaciones: Or
       <span className="zona-valor">{o.entregas}</span>
     </li>)}
   </ul>;
+}
+
+/** Impacto de los últimos seis meses: el dato manda (kilos y personas), con las atenciones de cada mes debajo. */
+export function ImpactoMensual({ meses }: { meses: MesKilos[] }) {
+  const suma = (k: "recibidos" | "entregados" | "atenciones" | "entregas") => meses.reduce((t, m) => t + m[k], 0);
+  const recibidos = suma("recibidos"), entregados = suma("entregados"), atenciones = suma("atenciones"), entregas = suma("entregas");
+  const fmt = (v: number) => new Intl.NumberFormat("es-BO", { maximumFractionDigits: 1 }).format(v);
+  const max = Math.max(1, ...meses.map(m => m.atenciones));
+  const cifras = [
+    { etiqueta: "Kilos recibidos", valor: fmt(recibidos), unidad: "kg", tono: "rojo" },
+    { etiqueta: "Kilos entregados", valor: fmt(entregados), unidad: "kg", tono: "verde" },
+    { etiqueta: "Atenciones", valor: fmt(atenciones), unidad: "personas", tono: "maiz" },
+    { etiqueta: "Kilos por atención", valor: atenciones && entregados ? fmt(entregados / atenciones) : "—", unidad: atenciones && entregados ? "kg" : "sin peso", tono: "lago" }
+  ];
+  return <div className="impacto">
+    <dl className="impacto-cifras">{cifras.map(c => <div key={c.etiqueta} className={`impacto-${c.tono}`}><dt>{c.etiqueta}</dt><dd>{c.valor} <small>{c.unidad}</small></dd></div>)}</dl>
+    <div className="impacto-meses" role="img" aria-label={"Atenciones por mes: " + meses.map(m => `${m.etiqueta}, ${m.atenciones}`).join("; ")}>
+      {meses.map(m => <div key={m.clave} className="impacto-mes"><span className="impacto-valor">{fmt(m.atenciones)}</span>
+        <span className="impacto-barra"><i style={{ height: `${(m.atenciones / max) * 100}%` }} /></span><span className="impacto-etiqueta">{m.etiqueta}</span></div>)}
+    </div>
+    <p className="record-note">{entregas} {entregas === 1 ? "entrega realizada" : "entregas realizadas"} en seis meses. Las atenciones son participaciones: una persona puede estar en varias entregas. Solo se suman pesos registrados.</p>
+  </div>;
 }

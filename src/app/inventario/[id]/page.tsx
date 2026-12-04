@@ -9,6 +9,8 @@ import { cantidadVisible, fechaVisible, Dato } from "@/components/operaciones/pr
 import { HistorialMovimientos } from "@/components/inventario/historial";
 import { FormularioMovimiento } from "@/components/inventario/movimiento";
 import type { ParametrosPagina } from "@/components/operaciones/lista";
+import { ImagenProducto } from "@/components/inventario/imagen-producto";
+import { CodigoAnimado } from "@/components/efectos/codigo-animado";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Información del lote" };
 export default async function Lote({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: ParametrosPagina }) {
@@ -18,7 +20,7 @@ export default async function Lote({ params, searchParams }: { params: Promise<{
   if (!d) notFound();
   const l = d.lote;
   return <AppFrame usuario={usuario} pagina="inventario"><Link className="back-link" href="/inventario">← Volver al inventario</Link>
-    <div className="page-heading"><div><span className="eyebrow text-red">{l.codigo}</span><h1>{l.producto}</h1><p>{ZONAS[l.zona]} · {l.conservacion} · {l.estado}</p></div>
+    <div className="page-heading"><div className="producto-con-imagen encabezado-producto"><ImagenProducto producto={l.producto} categoria={l.categoria} tamano={64} /><span><span className="eyebrow text-red"><CodigoAnimado texto={l.codigo} /></span><h1>{l.producto}</h1><p>{ZONAS[l.zona]} · {l.conservacion} · {l.estado}</p></span></div>
       {d.puedeVerDonacion && <Link className="button button-secondary" href={`/donaciones/${l.donacionId}`}>Ver recepción</Link>}</div>
     <div className="kpis kpis-lote">
       <div className="kpi"><span className="kpi-cabecera">Recibido originalmente</span><strong>{cantidadVisible(l.cantidadRecibida)}</strong><span className="kpi-pie">{l.unidad}</span></div>

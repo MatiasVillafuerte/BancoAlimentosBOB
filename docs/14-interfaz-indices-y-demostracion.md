@@ -7,7 +7,7 @@ Esta etapa no cambia la API, las reglas de negocio ni los validadores de la base
 
 | Pantalla | Cambio |
 | --- | --- |
-| Todas | Estilos en `src/app/tema.css`, cargado después de `globals.css`. Menú lateral con los colores del BAB, íconos SVG propios (`src/components/iconos.tsx`), fuentes Onest y DM Serif Display. Para volver al diseño anterior se quita el import de `tema.css` en `src/app/layout.tsx`. |
+| Todas | Estilos en `src/app/tema.css`, cargado después de `globals.css`. Menú lateral con los colores del BAB, íconos SVG propios (`src/components/iconos.tsx`), fuentes Onest y DM Serif Display (reemplazadas el 4 de diciembre por Bricolage Grotesque e IBM Plex Mono en `identidad.css`). Para volver al diseño anterior se quita el import de `tema.css` en `src/app/layout.tsx`. |
 | Inicio de sesión | Mostrar u ocultar contraseña, validación por campo, aviso de Bloq Mayús, estados de envío y animación del recorrido (recepción, lotes, entrega, evidencia). |
 | Resumen | Cuatro indicadores, actividad de seis meses, estado documental, próximos vencimientos, lotes por zona y aviso de lotes vencidos con saldo. Consultas de solo lectura en `src/lib/panel.ts`, con el mismo alcance por rol que el resto de la aplicación. |
 | Fichas de donación y entrega | Avance del expediente por pasos (`src/components/operaciones/progreso.tsx`) e historial como línea de tiempo. |

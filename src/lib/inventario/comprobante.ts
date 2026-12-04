@@ -5,7 +5,6 @@ import type { UsuarioPublico } from "../auth/types";
 import { obtenerBase } from "../db";
 import { obtenerFicha } from "../operaciones/consultas";
 import { alcanceOperaciones } from "../operaciones/modelo";
-import { ServicioRecorridos } from "../recorridos/servicio";
 import { ErrorRegistro } from "../registros/modelo";
 import { crearQR } from "../qr";
 import { ETIQUETAS_TRANSPORTE } from "./modelo";
@@ -13,7 +12,7 @@ import { ETIQUETAS_TRANSPORTE } from "./modelo";
 const ROJO = rgb(0.753, 0.129, 0.149), VINO = rgb(0.36, 0.05, 0.07), TINTA = rgb(0.09, 0.11, 0.15), GRIS = rgb(0.4, 0.43, 0.48), LINEA = rgb(0.86, 0.88, 0.9);
 const fecha = (iso: string | null) => iso ? new Intl.DateTimeFormat("es-BO", { dateStyle: "long", timeStyle: "short", timeZone: "America/La_Paz" }).format(new Date(iso)) : "Sin registro";
 
-/** Acta imprimible de una entrega realizada: datos, productos, transporte, recorrido y firma de quien recibió. */
+/** Acta imprimible de una entrega realizada: datos, productos, transporte y firma de quien recibió. */
 export async function comprobanteEntrega(u: UsuarioPublico, id: string, origen: string) {
   const f = await obtenerFicha(u, "entregas", id);
   if (!f) throw new ErrorRegistro("No encontramos una entrega disponible para tu cuenta.", 404);
@@ -21,7 +20,6 @@ export async function comprobanteEntrega(u: UsuarioPublico, id: string, origen: 
   const bd = await obtenerBase();
   const registro = await bd.collection("entregas").findOne({ _id: new ObjectId(id), ...alcanceOperaciones(u, "entregas") }, { projection: { "firmaRecepcion.imagen": 1 } });
   const firmaBin = registro?.firmaRecepcion?.imagen;
-  const recorrido = await new ServicioRecorridos(bd).leer(u, id).catch(() => null);
 
   const pdf = await PDFDocument.create();
   pdf.setTitle(`Acta de entrega ${f.codigo}`); pdf.setAuthor("Banco de Alimentos de Bolivia · Cochabamba"); pdf.setCreator("Plataforma BAB");
@@ -66,10 +64,10 @@ export async function comprobanteEntrega(u: UsuarioPublico, id: string, origen: 
   if (f.lineasEntrega.length > 18) { texto(pagina, `… y ${f.lineasEntrega.length - 18} lotes más (ver expediente).`, M, y, { size: 9, color: GRIS }); y -= 16; }
   if (f.pesoTotalKg) { texto(pagina, `Peso total medido: ${f.pesoTotalKg} kg`, M, y, { size: 10 }); y -= 16; }
   y -= 8;
-  seccion("Transporte y recorrido");
+  seccion("Transporte");
   const t = f.transporte;
   pares([["Medio de transporte", t ? ETIQUETAS_TRANSPORTE[t.tipo || ""] || t.tipo || "" : "No registrado"], ["Placa", t?.placa || (t ? "Sin placa" : "")],
-    ["Conductor", t?.conductor || ""], ["Recorrido GPS", recorrido && recorrido.puntos.length > 1 ? `${(recorrido.metros / 1000).toFixed(1).replace(".", ",")} km · ${recorrido.puntos.length} puntos` : "Sin recorrido grabado"]]);
+    ["Conductor", t?.conductor || ""]]);
   seccion("Conformidad de quien recibe");
   const altoFirma = 90;
   pagina.drawRectangle({ x: M, y: y - altoFirma, width: 240, height: altoFirma, borderColor: LINEA, borderWidth: 1 });

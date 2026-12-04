@@ -33,7 +33,9 @@ export default async function Archivos({ searchParams }: { searchParams: Paramet
     <nav className="catalogo-tabs" aria-label="Filtrar archivos">{filtros.map(([t, c, activo]) => <Link key={t} href={enlace(c)} aria-current={activo ? "page" : undefined}>{t}</Link>)}</nav>
     {r && <>{r.registros.length ? <ul className="galeria">{r.registros.map(a => <li key={a.id} className="galeria-item">
       <a href={`/api/archivos/${a.id}`} target="_blank" rel="noopener" className="galeria-vista">
-        {a.tipo === "foto" ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={`/api/archivos/${a.id}`} alt={a.descripcion || a.nombre} loading="lazy" />
+        {a.tipo === "foto" ? (
+          // eslint-disable-next-line @next/next/no-img-element -- la foto sale de GridFS con sesión; next/image no aplica
+          <img src={`/api/archivos/${a.id}`} alt={a.descripcion || a.nombre} loading="lazy" />)
           : a.tipo === "video" ? <span className="galeria-video" aria-hidden="true"><i>▶</i>VIDEO</span>
           : <span className="galeria-pdf" aria-hidden="true">PDF</span>}</a>
       <div className="galeria-cuerpo"><strong title={a.nombre}>{a.descripcion || (a.tipo === "foto" ? "Fotografía" : a.tipo === "video" ? "Video de evidencia" : a.dueno.entidad === "convenios" ? "Convenio firmado" : "Documento PDF")}</strong>

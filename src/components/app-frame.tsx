@@ -5,7 +5,7 @@ import { Icono } from "./iconos";
 import type { UsuarioPublico } from "@/lib/auth/types";
 
 export const rolVisible = { administrador: "Administración", coordinador: "Coordinación", voluntario: "Voluntariado" };
-const paginas = { panel: "Resumen", donaciones: "Donaciones", inventario: "Inventario", movimientos: "Movimientos", entregas: "Entregas", alertas: "Pendientes", trazabilidad: "Trazabilidad", archivos: "Archivos", busqueda: "Buscar por foto", informes: "Informes", organizaciones: "Organizaciones", catalogos: "Catálogos", usuarios: "Equipo", cuenta: "Mi cuenta" };
+const paginas = { panel: "Resumen", donaciones: "Donaciones", inventario: "Inventario", movimientos: "Movimientos", entregas: "Entregas", alertas: "Pendientes", trazabilidad: "Trazabilidad", archivos: "Archivos", busqueda: "Buscar por foto", informes: "Informes", organizaciones: "Organizaciones", catalogos: "Catálogos", usuarios: "Equipo", cuenta: "Mi cuenta", ir: "Buscar por código" };
 type Pagina = keyof typeof paginas;
 const grupos: { titulo: string; paginas: Pagina[] }[] = [
   { titulo: "Operación", paginas: ["panel", "donaciones", "inventario", "movimientos", "entregas", "alertas", "trazabilidad", "archivos", "busqueda"] },
@@ -42,6 +42,8 @@ export function AppFrame({ usuario, pagina, children }: { usuario: UsuarioPublic
       <header className="topbar">
         <div className="topbar-ruta"><span>Cochabamba</span><Icono nombre="derecha" tamano={14} /><strong>{paginas[pagina]}</strong></div>
         <div className="topbar-acciones">
+          <form action="/ir" role="search" className="topbar-buscar"><label htmlFor="buscar-codigo" className="sr-only">Buscar por código</label>
+            <Icono nombre="lupa" tamano={15} /><input id="buscar-codigo" name="codigo" placeholder="DON-, L- o ENT-…" autoComplete="off" maxLength={40} required /></form>
           <span className="topbar-fecha">{fechaHoy()}</span>
           {pagina !== "donaciones" && <Link className="button button-small" href="/donaciones/nueva"><Icono nombre="mas" tamano={16} /> Registrar donación</Link>}
         </div>

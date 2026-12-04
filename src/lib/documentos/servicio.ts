@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { ObjectId, type ClientSession, type Db, type Document, type MongoClient } from "mongodb";
 import type { UsuarioPublico } from "../auth/types";
-import { alcanceOperaciones, type TipoOperacion } from "../operaciones/modelo";
+import { alcanceOperaciones, puedeModificarOperacion, type TipoOperacion } from "../operaciones/modelo";
 import { ErrorRegistro, idSchema, puedeGestionar, validar } from "../registros/modelo";
 import { autorizarEscritura, ejecutarTransaccion, type PermisoEscritura } from "../transacciones";
 import { AlmacenArchivos } from "./almacen";
@@ -34,6 +34,7 @@ export class ServicioDocumentos {
   }
   private editable(u: UsuarioPublico, entidad: EntidadDocumental, d: Document, version: number) {
     if (entidad === "convenios" && !puedeGestionar(u.rol)) throw new ErrorRegistro("Solo coordinación y administración incorporan el PDF de un convenio.", 403);
+    if (entidad !== "convenios" && !puedeModificarOperacion(u, entidad, d.registradaPor)) throw new ErrorRegistro("Puedes consultar esta recepción, pero solo quien la registró o administración la modifican.", 403);
     if (versionDe(d) !== version) throw new ErrorRegistro("El expediente cambió. Recarga la información antes de continuar.", 409);
     if (d.estado === "completada") throw new ErrorRegistro("Administración debe reabrir el expediente antes de modificar sus datos o evidencias.", 409);
     if (d.estado === "cancelada") throw new ErrorRegistro("Una entrega cancelada conserva su expediente sin admitir nuevas evidencias.", 409);
@@ -107,14 +108,15 @@ export class ServicioDocumentos {
         subidoPor: personas.find(p => String(p._id) === String(f.metadata.subidoPor))?.nombre || "Responsable no disponible",
         estado: f.metadata.estado || "legado", verificado: verificado(f) };
     }
-    const cerrada = ["completada", "cancelada"].includes(d.estado), real = entidad !== "convenios" && !["programada", "cancelada"].includes(d.estado);
+    const propia = entidad === "convenios" || puedeModificarOperacion(u, entidad, d.registradaPor);
+    const cerrada = !propia || ["completada", "cancelada"].includes(d.estado), real = entidad !== "convenios" && !["programada", "cancelada"].includes(d.estado);
     return { entidad, id, estado: d.estado || "convenio", versionDatos: versionDe(d), archivos: actuales.map(vista), retirados: retirados.map(vista),
       referenciasNoDisponibles: idsActivos(d, entidad).length - actuales.length, pendientes: await this.pendientes(entidad, d, actuales),
       puedeSubir: !cerrada && (entidad === "convenios" ? puedeGestionar(u.rol) && !d.pdfId : idsActivos(d, entidad).length < MAX_ARCHIVOS),
       puedeRetirar: entidad !== "convenios" && !cerrada, puedeCorregir: real && !cerrada,
-      puedeEnviar: real && ["por_documentar", "observada"].includes(d.estado),
+      puedeEnviar: propia && real && ["por_documentar", "observada"].includes(d.estado),
       puedeRevisar: u.rol === "administrador" && ["recibida", "entregada"].includes(d.estado),
-      puedeReabrir: u.rol === "administrador" && d.estado === "completada" };
+      puedeReabrir: u.rol === "administrador" && d.estado === "completada", soloConsulta: !propia };
   }
   async subir(u: UsuarioPublico, entrada: unknown, bytes: Buffer, nombre: string) {
     const datos = validar(cargaSchema, entrada), permiso = datos.entidad === "convenios" ? "gestion" : "recepcion";
@@ -199,7 +201,7 @@ export class ServicioDocumentos {
   async revisar(u: UsuarioPublico, entidad: TipoOperacion, id: string, entrada: unknown) {
     const datos = validar(revisionSchema, entrada), hash = huella(datos);
     const accion = datos.decision === "aprobar" ? "revision_aprobada" : "revision_observada";
-    return this.transaccion(u, "usuarios", async s => {
+    return this.transaccion(u, "administracion", async s => {
       const d = await this.contexto(u, entidad, id, s);
       const repetida = this.anterior(d, u, datos.claveOperacion, accion, hash); if (repetida) return repetida;
       if (versionDe(d) !== datos.versionDatos || d.estado !== (entidad === "donaciones" ? "recibida" : "entregada")) throw new ErrorRegistro("El expediente ya no está pendiente de revisar en esa versión. Recarga su información.", 409);
@@ -215,7 +217,7 @@ export class ServicioDocumentos {
   }
   async reabrir(u: UsuarioPublico, entidad: TipoOperacion, id: string, entrada: unknown) {
     const datos = validar(reaperturaSchema, entrada), hash = huella(datos);
-    return this.transaccion(u, "usuarios", async s => {
+    return this.transaccion(u, "administracion", async s => {
       const d = await this.contexto(u, entidad, id, s);
       const repetida = this.anterior(d, u, datos.claveOperacion, "expediente_reabierto", hash); if (repetida) return repetida;
       if (versionDe(d) !== datos.versionDatos || d.estado !== "completada") throw new ErrorRegistro("Solo se reabre un expediente completado en la versión que consultaste.", 409);

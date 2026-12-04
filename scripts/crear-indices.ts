@@ -19,9 +19,7 @@ const indices: { coleccion: string; clave: IndexSpecification; nombre: string; m
   { coleccion: "donaciones", clave: { fechaRecepcion: 1 }, nombre: "bab_v3_donaciones_fecha",
     motivo: "Panel e informes: recepciones por período." },
   { coleccion: "entregas", clave: { fechaEntrega: 1 }, nombre: "bab_v3_entregas_fecha",
-    motivo: "Panel e informes: entregas realizadas por período." },
-  { coleccion: "recorridos", clave: { entregaId: 1 }, nombre: "bab_v3_recorridos_entrega", unico: true,
-    motivo: "Recorrido GPS: un único viaje por entrega." }
+    motivo: "Panel e informes: entregas realizadas por período." }
 ];
 
 async function main() {

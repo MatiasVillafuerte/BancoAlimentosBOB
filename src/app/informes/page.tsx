@@ -6,7 +6,7 @@ import { periodoInforme } from "@/lib/informes/modelo";
 import { ErrorRegistro } from "@/lib/registros/modelo";
 import { AppFrame } from "@/components/app-frame";
 import { cantidadVisible as n, fechaVisible } from "@/components/operaciones/presentacion";
-import { GraficoKilos, EntregasPorOrganizacion } from "@/components/panel/graficos-informe";
+import { GraficoKilos, EntregasPorOrganizacion, ImpactoMensual } from "@/components/panel/graficos-informe";
 import type { ParametrosPagina } from "@/components/operaciones/lista";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Informes" };
@@ -28,6 +28,8 @@ export default async function Informes({ searchParams }: { searchParams: Paramet
     {resultado && <><div className="operation-notice blue"><strong>Alcance: {resultado.alcance}</strong><p>Se cuentan operaciones físicas por su fecha real; las programaciones no cuentan como entregas.
       La aprobación corresponde al estado actual, no a la fecha en que se revisó. Las correcciones y devoluciones posteriores se incluyen en las cantidades de la operación original.</p>
       <p>Consultado: {fechaVisible(resultado.consultadoEn, true)} · Máximo 366 días y 500 operaciones por sección.</p></div>
+      {graficos && <section className="panel-card record-card impacto-seccion"><h2>Kilos y <mark className="resalte maiz">personas</mark> atendidas</h2>
+        <p className="record-note">Últimos 6 meses, con las entregas que ves según tu rol.</p><ImpactoMensual meses={graficos.meses} /></section>}
       {graficos && <div className="informe-graficos">
         <section className="panel-card record-card"><h2>Kilos recibidos y entregados</h2>
           <p className="record-note">Últimos 6 meses. Suma el peso total registrado de cada operación; las que no tienen peso no se cuentan.</p>

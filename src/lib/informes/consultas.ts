@@ -42,7 +42,7 @@ export class ConsultasInformes {
         alcance: u.rol === "administrador" ? "Todas las operaciones" : u.rol === "coordinador" ? "Tus recepciones y todas las entregas" : "Tus recepciones y las entregas propias, asignadas o realizadas", secciones };
     });
   }
-  // Gráficos del informe: kilos por mes (últimos 6 meses) y entregas por organización.
+  // Gráficos del informe: kilos y atenciones por mes (últimos 6 meses) y entregas por organización.
   async graficos(u: UsuarioPublico) {
     const meses = ultimosMeses(this.reloj());
     const desde = new Date(`${meses[0].clave}-01T04:00:00Z`);
@@ -53,15 +53,18 @@ export class ConsultasInformes {
         kg: { $sum: { $ifNull: ["$pesoTotalKg", 0] } } } }];
       const recibidos = await this.bd.collection("donaciones").aggregate<{ _id: string; kg: number }>([
         { $match: { ...alcanceOperaciones(u, "donaciones"), fechaRecepcion: { $gte: desde } } }, ...porMes("fechaRecepcion")], { session }).toArray();
-      const entregados = await this.bd.collection("entregas").aggregate<{ _id: string; kg: number }>([
-        { $match: { ...alcanceOperaciones(u, "entregas"), fechaEntrega: { $type: "date", $gte: desde } } }, ...porMes("fechaEntrega")], { session }).toArray();
+      const entregados = await this.bd.collection("entregas").aggregate<{ _id: string; kg: number; atenciones: number; entregas: number }>([
+        { $match: { ...alcanceOperaciones(u, "entregas"), fechaEntrega: { $type: "date", $gte: desde } } },
+        { $group: { _id: { $dateToString: { format: "%Y-%m", date: "$fechaEntrega", timezone: zona } },
+          kg: { $sum: { $ifNull: ["$pesoTotalKg", 0] } }, atenciones: { $sum: { $ifNull: ["$beneficiariosAtendidos", 0] } }, entregas: { $sum: 1 } } }], { session }).toArray();
       const porOrganizacion = await this.bd.collection("entregas").aggregate<{ _id: string; entregas: number; kg: number }>([
         { $match: { ...alcanceOperaciones(u, "entregas"), fechaEntrega: { $type: "date", $gte: desde } } },
         { $group: { _id: { $ifNull: ["$organizacion.nombre", "Sin organización"] }, entregas: { $sum: 1 }, kg: { $sum: { $ifNull: ["$pesoTotalKg", 0] } } } },
         { $sort: { entregas: -1, kg: -1 } }, { $limit: 8 }], { session }).toArray();
-      const r = new Map(recibidos.map(x => [x._id, x.kg])), e = new Map(entregados.map(x => [x._id, x.kg]));
+      const r = new Map(recibidos.map(x => [x._id, x.kg])), e = new Map(entregados.map(x => [x._id, x]));
       return {
-        meses: meses.map(m => ({ ...m, recibidos: redondearKg(r.get(m.clave) || 0), entregados: redondearKg(e.get(m.clave) || 0) })),
+        meses: meses.map(m => ({ ...m, recibidos: redondearKg(r.get(m.clave) || 0), entregados: redondearKg(e.get(m.clave)?.kg || 0),
+          atenciones: e.get(m.clave)?.atenciones || 0, entregas: e.get(m.clave)?.entregas || 0 })),
         organizaciones: porOrganizacion.map(o => ({ nombre: o._id, entregas: o.entregas, kg: redondearKg(o.kg) }))
       };
     });

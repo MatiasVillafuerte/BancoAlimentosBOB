@@ -210,7 +210,7 @@ export class ServicioInventario {
   async registrarMovimiento(usuario: UsuarioPublico, entrada: unknown) {
     const d = validar(movimientoSchema, entrada);
     const id = idPara("movimiento", usuario.id, d.claveOperacion), solicitudHash = huella(d);
-    return this.transaccion(usuario, d.tipo.startsWith("ajuste") ? "usuarios" : "gestion", async s => {
+    return this.transaccion(usuario, d.tipo.startsWith("ajuste") ? "administracion" : "gestion", async s => {
       const repetido = await this.bd.collection("movimientos").findOne({ _id: id }, { session: s });
       if (repetido) { this.comprobarReintento(repetido, solicitudHash); return { id: String(id), repetida: true }; }
       const lote = await this.lote(oid(d.loteId), s);
