@@ -14,6 +14,7 @@ export function PanelArchivos({ documento: d, lotes = [] }: { documento: Documen
     {d.archivos.length ? <ul className="documentos-galeria">{d.archivos.map(a => <TarjetaArchivo key={a.id} archivo={a} documento={d} lotes={lotes} />)}</ul> :
       <div className="evidence-empty"><span aria-hidden="true">▧</span><p>{d.entidad === "convenios" ? "El PDF de esta versión está pendiente." : "Todavía no hay evidencias en este expediente."}</p></div>}
     {d.referenciasNoDisponibles > 0 && <p className="form-error">Hay {d.referenciasNoDisponibles} referencias cuyo archivo no está disponible. Administración debe comprobarlas antes de revisar.</p>}
+    {d.soloConsulta && <p className="record-note">Solo consulta: esta recepción la registró otra persona. Sus evidencias y datos los modifican quien la registró o administración.</p>}
     {d.puedeSubir && <CargarArchivo documento={d} lotes={lotes} />}
     {d.estado === "completada" && <p className="record-note">El expediente está aprobado. Administración debe reabrirlo antes de modificar sus datos o evidencias.</p>}
     {d.retirados.length > 0 && <details className="documentos-retirados"><summary>Evidencias retiradas ({d.retirados.length})</summary>

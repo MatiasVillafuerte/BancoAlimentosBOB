@@ -34,4 +34,6 @@ export interface DocumentacionVista {
   archivos: ArchivoVista[]; retirados: ArchivoVista[]; referenciasNoDisponibles: number;
   pendientes: string[]; puedeSubir: boolean; puedeRetirar: boolean; puedeEnviar: boolean;
   puedeRevisar: boolean; puedeReabrir: boolean; puedeCorregir: boolean;
+  /** Coordinación ve una recepción registrada por otra persona: la consulta, pero no la modifica. */
+  soloConsulta?: boolean;
 }

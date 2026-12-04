@@ -69,6 +69,26 @@ archivos vinculados y el donante: no hubo inconsistencias. Se corrigió lo sigui
   servidor rechace el envío al final.
 - El resumen lateral ya no muestra un lote después de quitarlo.
 
+### Consulta de donaciones para coordinación y mejoras de diseño
+
+Kiara aprobó que coordinación **consulte todas las recepciones**: en la trazabilidad ya ve el donante de cada
+lote. Modificar una recepción ajena (subir o retirar evidencias, corregir, presentarla) sigue reservado a quien la
+registró y a administración; la ficha muestra «Solo consulta». Lo cubren una prueba unitaria y una de integración.
+
+Mejoras tomadas de los videos de referencia, con los colores del BAB:
+
+| Mejora | Dónde | Video |
+| --- | --- | --- |
+| Bodega viva: indicadores arriba, ficha del lote al tocar una caja y muelle con un camión por entrega programada para hoy o atrasada | Inventario | 3 |
+| Ilustración propia por producto (arroz, leche, pan, manzana, detergente…) en un recuadro del color de su categoría | Inventario, fichas, Resumen | 4 y 6 |
+| Antes y después del objetivo 4: carpeta compartida frente a la plataforma, con una barra para comparar; los tiempos dicen «Por medir» hasta que se midan | Trazabilidad | 5 |
+| Las letras del código se mezclan un instante al abrir un expediente (no se anima con «reducir movimiento») | Fichas y trazabilidad | 9 |
+| Un solo ritmo vertical: 20 px entre bloques en todas las pantallas (antes había 0, 2, 14, 16, 18, 23 y 24) | Toda la app | 2 y 5 |
+| Tarima con cajas, saco y camión del BAB en 3D isométrico, dibujados en SVG | Inicio de sesión | 7 |
+
+Blender no estaba abierto en esta computadora, así que los objetos 3D se modelaron como polígonos en SVG.
+Se recorrieron 46 pantallas y fichas con Chrome, en escritorio y celular, sin errores de consola.
+
 ## Recorrido probado
 
 1. Registrar un aportante ocasional sin convenio y recibir 200 bolsas.

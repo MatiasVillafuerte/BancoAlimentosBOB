@@ -116,7 +116,7 @@ export class ServicioDocumentos {
       puedeRetirar: entidad !== "convenios" && !cerrada, puedeCorregir: real && !cerrada,
       puedeEnviar: propia && real && ["por_documentar", "observada"].includes(d.estado),
       puedeRevisar: u.rol === "administrador" && ["recibida", "entregada"].includes(d.estado),
-      puedeReabrir: u.rol === "administrador" && d.estado === "completada" };
+      puedeReabrir: u.rol === "administrador" && d.estado === "completada", soloConsulta: !propia };
   }
   async subir(u: UsuarioPublico, entrada: unknown, bytes: Buffer, nombre: string) {
     const datos = validar(cargaSchema, entrada), permiso = datos.entidad === "convenios" ? "gestion" : "recepcion";

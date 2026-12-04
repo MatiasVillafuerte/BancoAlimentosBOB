@@ -77,10 +77,11 @@ test("recorrido final real desde recepción hasta informe, sin escribir en bab_d
       await docs.revisar(admin, "entregas", entregaId, { ...await envio("entregas", entregaId), decision: "aprobar", confirmacion: true });
       assert.equal((await informes.resumen(admin, periodo)).secciones[1].aprobadas, 1);
       const traza = await informes.trazabilidad(autor, codigo); assert.equal(traza?.lineas[0].donacion?.id, r.id); assert.equal(traza?.lineas[0].cantidades?.neta, 80);
-      assert.equal((await informes.trazabilidad(coord, codigo))?.lineas[0].donacion, null);
+      // Coordinación ve el origen de cada lote (consulta de todas las recepciones).
+      assert.equal((await informes.trazabilidad(coord, codigo))?.lineas[0].donacion?.id, r.id);
       assert.equal(await informes.trazabilidad(otro, codigo), null);
       assert.equal((await informes.resumen(otro, periodo)).secciones.every(s => s.operaciones === 0), true);
-      assert.equal((await informes.resumen(coord, periodo)).secciones[0].operaciones, 0);
+      assert.equal((await informes.resumen(coord, periodo)).secciones[0].operaciones, 1);
     });
     await t.test("devolución posterior se atribuye al origen sin alterar aprobación ni peso medido", async () => {
       ahora = new Date("2026-11-28T16:00:00Z");
