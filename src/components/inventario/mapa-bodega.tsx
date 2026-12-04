@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { LoteMapa, ZonaMapa } from "@/lib/inventario/mapa";
+import { BodegaIsometrica } from "./bodega-isometrica";
 
 const peor = (ls: LoteMapa[]) => ls.some(l => l.nivel === "vencido") ? "vencido" : ls.some(l => l.nivel === "pronto") ? "pronto" : ls.length ? "ok" : "libre";
 const dias = (l: LoteMapa) => l.dias === null ? "" : l.dias < 0 ? " · vencido" : ` · ${l.dias} d`;
@@ -12,6 +13,7 @@ export function MapaBodega({ zonas }: { zonas: ZonaMapa[] }) {
   return <section className="panel-card mapa-bodega" aria-labelledby="mapa-bodega-titulo">
     <div className="section-head"><div><h2 id="mapa-bodega-titulo">Mapa de la bodega</h2>
       <p className="section-sub">Cuatro zonas con cuatro estantes. Cada estante toma el color de su lote más urgente; toca un lote para abrir su ficha.</p></div></div>
+    <BodegaIsometrica zonas={zonas} />
     <div className="mapa-zonas">{zonas.map(z => <div className="mapa-zona" key={z.zona}>
       <div className="mapa-zona-cabecera"><strong>Zona {z.zona.slice(1)}</strong><span>{z.nombre}</span><em>{z.total} {z.total === 1 ? "lote" : "lotes"}</em></div>
       <div className="mapa-estantes">{z.estantes.map(e => <div key={e.estante} className={`mapa-estante estado-${peor(e.lotes)}`}>

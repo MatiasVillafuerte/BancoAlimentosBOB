@@ -160,3 +160,82 @@ dialog.ventana-accion form { padding: 18px 22px 22px; }
 @media (prefers-reduced-motion: reduce) {
   .seguimiento li, dialog.ventana-accion[open], .titulo-partido .palabra, .cinta-pista { animation: none !important; }
 }
+
+/* ===== Informes: kilos y personas atendidas por mes ===== */
+h2 mark.resalte.maiz { background: var(--maiz); color: var(--vino-profundo); }
+.impacto { display: grid; gap: 22px; margin-top: 14px; }
+.impacto-cifras { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0; }
+.impacto-cifras > div { --tono: var(--bab-verde); padding: 14px 16px; border: 1px solid var(--linea); border-left: 4px solid var(--tono); border-radius: 12px; background: var(--superficie); min-width: 0; }
+.impacto-rojo { --tono: var(--bab-rojo) !important; } .impacto-verde { --tono: var(--bab-verde) !important; }
+.impacto-maiz { --tono: var(--maiz) !important; } .impacto-lago { --tono: var(--lago) !important; }
+.impacto-cifras dt { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--texto-2); }
+.impacto-cifras dd { margin: 8px 0 0; font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 34px; font-weight: 500; letter-spacing: -.04em; line-height: 1; color: var(--tinta); }
+.impacto-cifras dd small { font-size: 13px; letter-spacing: 0; color: var(--texto-2); }
+.impacto-meses { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; align-items: end; height: 190px; padding: 0 4px; border-bottom: 1px solid var(--linea-fuerte); }
+.impacto-mes { display: grid; grid-template-rows: auto 1fr auto; height: 100%; gap: 6px; text-align: center; min-width: 0; }
+.impacto-valor { font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--tinta); }
+.impacto-barra { display: flex; align-items: flex-end; justify-content: center; }
+.impacto-barra i { display: block; width: min(46px, 70%); min-height: 3px; border-radius: 6px 6px 0 0; background: var(--maiz); transform-origin: bottom; animation: barra-crece .7s var(--curva) both; }
+.impacto-mes:last-child .impacto-barra i { background: var(--bab-rojo); }
+.impacto-etiqueta { font-family: var(--mono); font-size: 11px; text-transform: uppercase; color: var(--texto-2); padding-bottom: 6px; }
+.impacto-nota { font-size: 12.5px; color: var(--texto-2); margin: 0; }
+@keyframes barra-crece { from { transform: scaleY(0); } }
+@media (max-width: 760px) {
+  .impacto-cifras { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .impacto-cifras dd { font-size: 26px; }
+  .impacto-meses { height: 150px; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) { .impacto-barra i { animation: none; } }
+
+/* ===== Buscador por código en la barra superior ===== */
+.topbar-buscar { position: relative; display: flex; align-items: center; }
+.topbar-buscar .icono, .topbar-buscar svg { position: absolute; left: 11px; color: var(--texto-2); pointer-events: none; }
+.topbar-buscar input {
+  width: 210px; height: 36px; padding: 0 12px 0 33px; border: 1px solid var(--linea); border-radius: 10px;
+  background: var(--superficie); color: var(--tinta); font-family: var(--mono); font-size: 13px; letter-spacing: .01em;
+  transition: width .35s var(--curva), border-color .2s;
+}
+.topbar-buscar input::placeholder { color: var(--texto-2); opacity: .8; }
+.topbar-buscar input:focus { width: 250px; outline: none; border-color: var(--bab-rojo); box-shadow: 0 0 0 3px var(--bab-rojo-suave); }
+.ir-ejemplos { list-style: none; padding: 0; margin: 18px 0 10px; display: grid; gap: 8px; color: var(--texto-2); }
+.ir-ejemplos .codigo { color: var(--tinta); background: var(--fondo); border: 1px solid var(--linea); border-radius: 6px; padding: 1px 6px; }
+@media (max-width: 760px) {
+  .topbar-acciones { flex-wrap: wrap; gap: 10px; }
+  .topbar-buscar { flex: 1 1 100%; }
+  .topbar-buscar input, .topbar-buscar input:focus { width: 100%; }
+  .topbar-fecha { display: none; }
+}
+
+/* ===== Inventario: bodega en vista isométrica (colores del BAB por vencimiento) ===== */
+.bodega-iso { margin: 6px 0 18px; padding: 12px 8px 10px; border: 1px solid var(--linea); border-radius: 14px; background: var(--cuadricula), var(--fondo); }
+.bodega-iso svg { display: block; width: 100%; max-width: 760px; height: auto; margin: 0 auto; overflow: visible; }
+.bodega-iso figcaption { text-align: center; font-size: 12.5px; color: var(--texto-2); margin-top: 4px; }
+.iso-piso { fill: var(--superficie); stroke: var(--linea-fuerte); stroke-width: 1; }
+.iso-zona { stroke: var(--linea-fuerte); stroke-width: .8; stroke-dasharray: 4 3; }
+.iso-Z1 { fill: rgba(242, 179, 61, .10); } .iso-Z2 { fill: rgba(192, 33, 38, .06); }
+.iso-Z3 { fill: rgba(30, 95, 168, .08); } .iso-Z4 { fill: rgba(107, 92, 165, .08); }
+.iso-base polygon { fill: #d5d8df; stroke: #b9bec9; stroke-width: .6; }
+.iso-caja polygon { stroke: rgba(22, 27, 38, .28); stroke-width: .6; stroke-linejoin: round; }
+.iso-caja.nivel-ok polygon { fill: var(--bab-verde); }
+.iso-caja.nivel-pronto polygon { fill: var(--maiz); }
+.iso-caja.nivel-vencido polygon { fill: var(--bab-rojo); }
+.iso-caja.nivel-sin_fecha polygon { fill: var(--lago); }
+.iso-caja .cara-sup { filter: brightness(1.18); }
+.iso-caja .cara-der { filter: brightness(.78); }
+.iso-estante { cursor: pointer; outline: none; }
+.iso-estante:hover .iso-caja, .iso-estante:focus-visible .iso-caja { transform: translateY(-5px); }
+.iso-estante:focus-visible .iso-base polygon { stroke: var(--bab-rojo); stroke-width: 2; }
+.iso-caja { transition: transform .35s var(--curva); }
+.iso-rotulo text { font-family: var(--mono); font-size: 12px; fill: var(--texto-2); text-transform: uppercase; letter-spacing: .04em; }
+.iso-rotulo .iso-rotulo-zona { font-weight: 600; fill: var(--bab-rojo); }
+.iso-rotulo .iso-rotulo-total { font-size: 11px; fill: var(--tinta); }
+@media (prefers-reduced-motion: reduce) { .iso-caja { transition: none; } }
+.iso-tarima polygon { fill: #c9a77a; stroke: #a8865a; }
+.iso-leyenda { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin: 0 0 6px; padding: 0; font-size: 12.5px; color: var(--texto-2); }
+.iso-leyenda li::before { content: ""; display: inline-block; width: 11px; height: 11px; margin-right: 6px; vertical-align: -1px; border-radius: 3px; background: var(--tono); }
+.iso-leyenda .nivel-vencido { --tono: var(--bab-rojo); } .iso-leyenda .nivel-pronto { --tono: var(--maiz); }
+.iso-leyenda .nivel-ok { --tono: var(--bab-verde); } .iso-leyenda .nivel-sin_fecha { --tono: var(--lago); }
+@media (max-width: 760px) {
+  .iso-rotulo text { font-size: 22px; } .iso-rotulo .iso-rotulo-total { font-size: 19px; } .iso-rotulo-nombre { display: none; }
+  .bodega-iso { padding: 10px 2px; }
+}
