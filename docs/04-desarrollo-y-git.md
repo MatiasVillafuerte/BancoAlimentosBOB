@@ -1,6 +1,10 @@
 # Desarrollo acceso y Git
 
-Actualizado el 27 de noviembre de 2026.
+Actualizado el 27 de noviembre de 2026; ramas revisadas el 4 de diciembre.
+
+> **Ramas (4 de diciembre de 2026).** `feat/backend-auth` se fusionó en `main` con el PR #11 y quedó atrás.
+> El trabajo nuevo va en `feat/interfaz-saas` y entra a `main` por Pull Request. Mientras ese PR no se
+> fusione, la versión más reciente está en `feat/interfaz-saas`.
 
 ## Lo que cambió
 
@@ -22,7 +26,7 @@ git branch --show-current
 npm run dev
 ```
 
-La rama debe ser `feat/backend-auth`. Abre http://localhost:3000. También se admite
+La rama debe ser `main` (o `feat/interfaz-saas` mientras su PR esté abierto). Abre http://localhost:3000. También se admite
 http://127.0.0.1:3000, la dirección que muestra Next.js en la terminal. Cuando `APP_URL` apunta al
 equipo local, ambas direcciones son válidas con el mismo protocolo y puerto configurados.
 En un despliegue público se exige exactamente el origen de `APP_URL`. Detén el servidor con Ctrl+C.
@@ -37,7 +41,7 @@ En otro equipo, descarga la rama e instala las versiones fijadas:
 ```powershell
 git clone https://github.com/MatiasVillafuerte/BancoAlimentosBOB.git
 Set-Location BancoAlimentosBOB
-git switch feat/backend-auth
+git switch main
 npm ci
 if (!(Test-Path -LiteralPath '.env.local')) { Copy-Item -LiteralPath '.env.example' -Destination '.env.local' }
 ```
@@ -160,7 +164,7 @@ el alcance y los resultados de estas pruebas.
 Estos pasos son para cambios posteriores. El proyecto base y el primer avance tienen commits separados.
 
 ```powershell
-git switch feat/backend-auth
+git switch feat/interfaz-saas
 git pull --ff-only
 git status
 git diff
@@ -173,7 +177,7 @@ git add src scripts tests db/esquema-autenticacion.cjs docs README.md backend/RE
 git diff --cached --stat
 git diff --cached
 git commit -m "feat: describir el cambio realizado"
-git push origin feat/backend-auth
+git push origin feat/interfaz-saas
 ```
 
 No añadas `.env.local`, `backend/.env`, `.runtime`, `db/respaldos`, `node_modules` ni `.next`.
@@ -184,7 +188,7 @@ git check-ignore .env.local .runtime/admin-inicial.json backend/.env
 ```
 
 `commit` guarda una versión local; `push` la sube a GitHub. `main` conserva el punto de partida.
-Cuando quieran integrar el avance, revisen un Pull Request de `feat/backend-auth` hacia `main`.
+Cuando quieran integrar el avance, revisen un Pull Request de `feat/interfaz-saas` hacia `main`.
 No hace falta fusionarlo para compartir o seguir trabajando en esta rama.
 
 El Word principal de diseño está un nivel por encima del repositorio: `3_Diseno_BD_corregido.docx`.

@@ -7,6 +7,7 @@ import sharp from "sharp";
 import type { UsuarioPublico } from "../../src/lib/auth/types";
 import { ServicioRegistros } from "../../src/lib/registros/servicio";
 import { ServicioInventario } from "../../src/lib/inventario/servicio";
+import { FIRMA } from "../firma-prueba";
 import { ServicioDocumentos } from "../../src/lib/documentos/servicio";
 import { ConsultasInformes } from "../../src/lib/informes/consultas";
 
@@ -63,7 +64,8 @@ test("recorrido final real desde recepción hasta informe, sin escribir en bab_d
       await assert.rejects(inventario.programar(coord, { ...plan, claveOperacion: randomUUID(), items: [{ loteId: String(lote._id), cantidad: 120 }] }), { status: 409 });
       ahora = new Date("2026-11-27T17:00:00Z");
       const confirmar = { ...await envio("entregas", e.id), fechaEntrega: "2026-11-27T12:30", recibidoPor: "Responsable ficticio", lugar: plan.lugar,
-        beneficiariosAtendidos: 20, items: [{ loteId: String(lote._id), cantidad: 80, pesoKg: 40 }] };
+        beneficiariosAtendidos: 20, items: [{ loteId: String(lote._id), cantidad: 80, pesoKg: 40 }],
+        transporte: { tipo: "camioneta", placa: "2345ABC", conductor: "Conductor ficticio" }, firma: { imagen: FIRMA, firmante: "Responsable ficticio" } };
       await inventario.confirmar(autor, e.id, confirmar); assert.equal((await inventario.confirmar(autor, e.id, confirmar)).repetida, true);
       const saldo = await bd.collection("lotes").findOne({ _id: lote._id }); assert.equal(saldo?.cantidadEnBodega, 120); assert.equal(saldo?.cantidadReservada, 0);
       const informe = (await informes.resumen(admin, periodo)).secciones[1];

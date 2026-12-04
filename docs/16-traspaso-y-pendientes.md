@@ -123,6 +123,8 @@ Pruebas sin Atlas: `npm test` (las de `tests/integration` necesitan Mongo).
     una caja por lote con saldo, del color de su vencimiento.
 20. **Copia de seguridad** `npm run copia` con prueba de lectura por huella SHA-256 (ver manual técnico).
 21. Índices creados, auditoría 32/32, `npm test` sin fallas, `eslint` limpio y `npm run build` correcto.
+22. Revisión final: corregido un error de permisos (coordinación podía aprobar, reabrir y ajustar por la API) y
+    actualizadas las pruebas de integración (47/47). Detalle en `docs/13-verificacion-final.md`.
 
 ---
 

@@ -45,8 +45,8 @@ productos. Una entrega parcial, devolución, merma o corrección de cantidades u
 | Regla | Comportamiento |
 | --- | --- |
 | Evidencia mínima | Una fotografía válida de la propia recepción o entrega. Un PDF o una foto ajena no cumplen esta condición. |
-| Tipos | JPEG, PNG, WebP y PDF. El servidor verifica contenido y determina extensión/MIME; no confía en el nombre ni en el tipo declarado por el navegador. |
-| Tamaño | Hasta 10 MiB por archivo (la interfaz lo expresa como 10 MB), 20 archivos activos por operación. Una carga por solicitud, repetible para incorporar varias evidencias. |
+| Tipos | JPEG, PNG, WebP, PDF y video MP4, WebM o MOV. El servidor verifica contenido y determina extensión/MIME; no confía en el nombre ni en el tipo declarado por el navegador. |
+| Tamaño | Hasta 10 MiB por foto o PDF y 25 MiB por video (la interfaz lo expresa en MB), 20 archivos activos por operación. Una carga por solicitud, repetible para incorporar varias evidencias. |
 | Fotografías | Decodificación completa, hasta 25 megapíxeles y 10000 píxeles por lado; sin animación. Se conserva el original, sin generar una copia comprimida. |
 | PDF | 1–200 páginas, completo y sin contraseña. Se rechazan acciones ejecutables detectadas, adjuntos y contenido activo reconocido. |
 | Identificación | Descripción opcional; fecha de carga y usuario autenticado automáticos. Solo una foto de recepción puede llevar el identificador de uno de sus lotes. |

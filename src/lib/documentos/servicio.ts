@@ -199,7 +199,7 @@ export class ServicioDocumentos {
   async revisar(u: UsuarioPublico, entidad: TipoOperacion, id: string, entrada: unknown) {
     const datos = validar(revisionSchema, entrada), hash = huella(datos);
     const accion = datos.decision === "aprobar" ? "revision_aprobada" : "revision_observada";
-    return this.transaccion(u, "usuarios", async s => {
+    return this.transaccion(u, "administracion", async s => {
       const d = await this.contexto(u, entidad, id, s);
       const repetida = this.anterior(d, u, datos.claveOperacion, accion, hash); if (repetida) return repetida;
       if (versionDe(d) !== datos.versionDatos || d.estado !== (entidad === "donaciones" ? "recibida" : "entregada")) throw new ErrorRegistro("El expediente ya no está pendiente de revisar en esa versión. Recarga su información.", 409);
@@ -215,7 +215,7 @@ export class ServicioDocumentos {
   }
   async reabrir(u: UsuarioPublico, entidad: TipoOperacion, id: string, entrada: unknown) {
     const datos = validar(reaperturaSchema, entrada), hash = huella(datos);
-    return this.transaccion(u, "usuarios", async s => {
+    return this.transaccion(u, "administracion", async s => {
       const d = await this.contexto(u, entidad, id, s);
       const repetida = this.anterior(d, u, datos.claveOperacion, "expediente_reabierto", hash); if (repetida) return repetida;
       if (versionDe(d) !== datos.versionDatos || d.estado !== "completada") throw new ErrorRegistro("Solo se reabre un expediente completado en la versión que consultaste.", 409);

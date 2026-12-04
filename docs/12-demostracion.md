@@ -44,20 +44,20 @@ diseño y en los manuales. La frecuencia de donación depende del convenio y no 
 
 ## Entrega y Git
 
-La rama `feat/backend-auth` contiene todos los avances; `main` conserva la base original. Antes de un
+Los avances entran a `main` por Pull Request desde `feat/interfaz-saas` (`feat/backend-auth` ya se fusionó con el PR #11). Antes de un
 commit revisa `git status`, archivos nuevos y `git diff`. Incluye únicamente código y documentación públicos.
 No agregues `.env.local`, `.runtime`, `node_modules`, `.next` ni `db/respaldos`.
 
 ```powershell
-git switch feat/backend-auth
+git switch feat/interfaz-saas
 git status
 git diff
 git add src tests docs README.md
 git diff --cached --stat
 git commit -m "docs: ajustar entrega del prototipo BAB"
-git push origin feat/backend-auth
+git push origin feat/interfaz-saas
 ```
 
 El commit de ejemplo se ejecuta solo si existen cambios propios pendientes. Para integrar en `main`,
-abre un Pull Request de `feat/backend-auth` hacia `main`, revisa el resultado y decide la fusión.
+abre un Pull Request de `feat/interfaz-saas` hacia `main`, revisa el resultado y decide la fusión.
 No se fusiona ni se despliega automáticamente.

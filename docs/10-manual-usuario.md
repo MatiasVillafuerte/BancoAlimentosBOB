@@ -83,7 +83,7 @@ la entrega. Una devolución se vincula a la salida original; una devolución al 
 Una merma que afecta reservas exige reducirlas y luego reasignar las entregas afectadas. Los ajustes
 son exclusivos de administración. Véanse ejemplos en [inventario y entregas](07-inventario-y-entregas.md).
 
-Se admiten JPEG, PNG, WebP y PDF estáticos hasta 10 MiB por archivo, un video corto de la entrega (MP4, WebM o MOV) hasta 25 MiB,
+Se admiten JPEG, PNG, WebP y PDF estáticos hasta 10 MiB por archivo, un video corto (MP4, WebM o MOV) hasta 25 MiB,
 y 20 evidencias activas por operación.
 Una foto válida técnicamente todavía necesita revisión humana. Los archivos se descargan desde la
 ficha con sesión; no se comparten mediante enlaces públicos. No es necesario fotografiar personas.

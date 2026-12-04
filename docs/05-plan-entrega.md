@@ -130,8 +130,8 @@ son decisiones posteriores; el código de la entrega permanece en la rama de des
 6. Actualizar el contrato, el estado de este plan y las instrucciones de uso.
 7. Guardar un commit descriptivo y publicar el avance en la rama de desarrollo.
 
-`main` conserva el proyecto base. Los avances actuales están en `feat/backend-auth`; pese al nombre,
-esta rama contiene la integración de la aplicación en curso. Los commits separan cada avance.
+Hasta el 1 de diciembre los avances estuvieron en `feat/backend-auth`, que se fusionó en `main` con el PR #11.
+Desde entonces se trabaja en `feat/interfaz-saas`. Los commits separan cada avance.
 La integración final hacia `main` se revisará mediante un Pull Request. No se fusiona automáticamente
 al terminar una etapa.
 

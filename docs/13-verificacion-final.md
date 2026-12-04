@@ -1,7 +1,7 @@
 # Verificación final del prototipo BAB
 
 Cierre de la etapa 6, 27 de noviembre de 2026 (hora de Bolivia).
-La aplicación y los materiales de entrega están en la rama `feat/backend-auth`.
+En esa fecha la aplicación estaba en `feat/backend-auth` (ya fusionada en `main`); ver la actualización del 4 de diciembre.
 
 ## Resultado
 
@@ -35,9 +35,15 @@ Después de la presentación preliminar se repitieron las comprobaciones sobre l
 | `scripts/auditar-bd.ts` | Las 32 reglas del diseño se cumplen sobre `bab_donaciones`. |
 | `npm run copia` | 11 colecciones copiadas (incluye GridFS) y prueba de lectura superada en todas. |
 | Interfaz | Capturas con Chrome a 1440 × 900 y 390 × 844: informes, inventario con bodega isométrica y buscador. |
+| `npm run test:integration` | 47 pruebas aprobadas en una base temporal aislada (no escribe en `bab_donaciones`). |
 
-`npm run test:integration` no se repitió en esta actualización porque crea bases temporales en Atlas;
-los cambios de diciembre son de interfaz y lectura y no tocan las transacciones que esas pruebas cubren.
+Al repetir la integración aparecieron 15 fallas. Doce eran pruebas desactualizadas: desde el 1 de diciembre
+confirmar una entrega exige transporte y firma, y las pruebas no los enviaban. Las otras tres revelaron un
+**error real de permisos**: al permitir que coordinación administre cuentas de voluntariado (commit `9938797`),
+el mismo permiso dejó a coordinación aprobar u observar expedientes, reabrirlos y registrar ajustes por la API,
+aunque la interfaz no mostraba esos botones. Se separó un permiso «administracion» solo para administración
+(`src/lib/transacciones.ts`) y se usa en esas tres acciones. Se revisaron los datos: todas las revisiones y
+ajustes existentes los hizo una cuenta de administración.
 
 Las pruebas de integración utilizan transacciones, validadores e índices reales y originales en GridFS.
 Crean bases `bab_test_<identificador>` independientes, y sus colecciones se retiraron al finalizar.

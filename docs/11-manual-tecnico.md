@@ -12,7 +12,7 @@ del archivo de bloqueo, sin actualizar dependencias durante la preparación de l
 ```powershell
 git clone https://github.com/MatiasVillafuerte/BancoAlimentosBOB.git
 Set-Location BancoAlimentosBOB
-git switch feat/backend-auth
+git switch main   # o feat/interfaz-saas mientras su PR no se fusione
 npm ci
 if (!(Test-Path -LiteralPath '.env.local')) { Copy-Item -LiteralPath '.env.example' -Destination '.env.local' }
 ```
