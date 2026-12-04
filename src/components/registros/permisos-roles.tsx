@@ -2,7 +2,7 @@
 const FILAS: [string, boolean | string, boolean | string, boolean | string][] = [
   ["Registrar donaciones y sus lotes", true, true, true],
   ["Subir fotos y documentos a sus expedientes", true, true, true],
-  ["Confirmar entregas asignadas, con placa, firma y GPS", true, true, true],
+  ["Confirmar entregas asignadas, con placa y firma", true, true, true],
   ["Consultar inventario y movimientos", true, true, true],
   ["Ver trazabilidad e informes", false, true, true],
   ["Ver donaciones y entregas", "Las propias y asignadas", "Entregas de todo el equipo", "Todas"],

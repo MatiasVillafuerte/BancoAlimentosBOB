@@ -11,9 +11,6 @@ import { AccionesDocumentales, PanelArchivos } from "@/components/documentos/exp
 import { Dato, DatosPersona, EstadoOperacion, cantidadVisible, fechaVisible } from "./presentacion";
 import { ProgresoExpediente } from "./progreso";
 import { ETIQUETAS_TRANSPORTE } from "@/lib/inventario/modelo";
-import { ServicioRecorridos } from "@/lib/recorridos/servicio";
-import { obtenerBase } from "@/lib/db";
-import { ViajeGps } from "@/components/recorridos/viaje";
 
 const mensajes: Record<string, string> = {
   programada: "La entrega tiene cantidades reservadas. Los productos todavía no se han descontado físicamente de bodega.",
@@ -39,8 +36,6 @@ export async function FichaDeOperacion({ tipo, id }: { tipo: TipoOperacion; id: 
     <h1>El expediente se actualizó</h1><p>Otra persona modificó esta operación mientras se cargaba. Vuelve a abrirla para revisar la información actual.</p>
     <Link className="button" href={`/${tipo}/${id}`} prefetch={false}>Recargar expediente</Link></AppFrame>;
   const donacion = tipo === "donaciones";
-  const recorrido = donacion ? null : await new ServicioRecorridos(await obtenerBase()).leer(usuario, id);
-  const viajeActivo = !donacion && ["programada", "por_documentar"].includes(f.estado);
   const ahora = new Date(new Date().getTime() - 4 * 3600000).toISOString().slice(0, 16);
   return <AppFrame usuario={usuario} pagina={tipo}>
     <Link className="back-link" href={`/${tipo}`}>← Volver a {tipo}</Link>
@@ -91,9 +86,6 @@ export async function FichaDeOperacion({ tipo, id }: { tipo: TipoOperacion; id: 
           <figcaption>Firmado el {fechaVisible(f.firma.fecha, true)} · huella {f.firma.sha256?.slice(0, 12)}</figcaption>
         </figure>}
       </div></Card>}
-      {recorrido && (viajeActivo || recorrido.estado !== "sin_iniciar") && <Card titulo="Recorrido del viaje" wide>
-        <ViajeGps entregaId={f.id || id} inicial={recorrido} puedeIniciar={viajeActivo} />
-      </Card>}
       {donacion && <Card titulo="Convenio asociado" wide>
         {f.convenio ? <><dl className="record-data record-data-columns">
           <Dato nombre="Convenio">{f.convenio.codigo} · versión {f.convenio.version}</Dato><Dato nombre="Nombre">{f.convenio.nombre}</Dato>

@@ -4,9 +4,6 @@ import { exigirUsuario } from "@/lib/auth/http";
 import { consultasInformes } from "@/lib/informes/http";
 import { AppFrame } from "@/components/app-frame";
 import { ETIQUETAS_TRANSPORTE } from "@/lib/inventario/modelo";
-import { ServicioRecorridos } from "@/lib/recorridos/servicio";
-import { obtenerBase } from "@/lib/db";
-import { MapaRecorrido } from "@/components/recorridos/mapa";
 import { cantidadVisible as n, fechaVisible, EstadoOperacion } from "@/components/operaciones/presentacion";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Trazabilidad" };
@@ -23,7 +20,6 @@ export default async function Trazabilidad({ params }: { params: Promise<{ codig
   if (!r) notFound();
   // Se repite con la versión anterior (varias consultas) solo para comparar los tiempos.
   const { ms: msPasos } = await cronometrar(() => consultas.trazabilidadPorPasos(u, codigo));
-  const recorrido = await new ServicioRecorridos(await obtenerBase()).leer(u, r.id).catch(() => null);
   return <AppFrame usuario={u} pagina="trazabilidad"><Link className="back-link" href={`/entregas/${r.id}`}>← Volver al expediente y sus evidencias</Link>
     <div className="page-heading record-heading"><div><span className="eyebrow text-red">Del origen a la entrega</span><h1>Trazabilidad de <mark className="resalte codigo">{r.codigo}</mark></h1>
       <p>{r.organizacion} · {r.fecha ? fechaVisible(r.fecha, true) : "Sin salida física registrada"}</p></div><EstadoOperacion estado={r.estado} /></div>
@@ -67,9 +63,6 @@ export default async function Trazabilidad({ params }: { params: Promise<{ codig
           {r.llegada.firma ? <p className="ruta-firmada">Firmó {r.llegada.firma.firmante}{r.llegada.firma.fecha ? ` · ${fechaVisible(r.llegada.firma.fecha, true)}` : ""}</p>
             : r.fecha ? <p>Sin firma registrada.</p> : null}</li>
       </ol>
-      {recorrido && recorrido.puntos.length > 0 && <div className="traza-mapa"><h3>Calles por donde pasó</h3>
-        <p className="record-note">{(recorrido.metros / 1000).toFixed(1).replace(".", ",")} km · {recorrido.puntos.length} puntos GPS{recorrido.responsable ? ` · grabado por ${recorrido.responsable}` : ""}{recorrido.estado === "en_curso" ? " · viaje en curso" : ""}</p>
-        <MapaRecorrido puntos={recorrido.puntos} etiquetaInicio="Bodega" etiquetaFin={r.organizacion} /></div>}
       {r.llegada.firma && /* eslint-disable-next-line @next/next/no-img-element */
         <figure className="firma-registrada"><img src={`/api/entregas/${r.id}/firma`} alt={`Firma de ${r.llegada.firma.firmante}`} /></figure>}
     </section>

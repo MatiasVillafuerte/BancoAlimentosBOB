@@ -91,10 +91,9 @@ Pruebas sin Atlas: `npm test` (las de `tests/integration` necesitan Mongo).
 4. **Búsqueda por foto** (`/busqueda`): huella visual dHash de 64 bits al subir cada foto (`metadata.huellaVisual`),
    comparación por distancia de Hamming. Fotos antiguas indexadas con `scripts/indexar-fotos.ts --aplicar` (hecho).
    Encuentra la misma foto o una muy parecida; no reconoce el producto en una foto distinta.
-5. **Trazabilidad**: sección «Salida y llegada» (bodega → transporte → organización con firma) y mapa del recorrido.
-6. **Recorrido GPS** (`src/lib/recorridos/*`, `src/components/recorridos/*`): botón «Iniciar viaje y grabar GPS» en la
-   entrega, puntos cada 10–20 s a la colección `recorridos`, mapa de calles OpenStreetMap sin bibliotecas.
-   Requiere HTTPS en el celular (en 127.0.0.1 funciona). `next.config.ts` permite `geolocation=(self)`.
+5. **Trazabilidad**: sección «Salida y llegada» (bodega → transporte → organización con firma).
+6. ~~Recorrido GPS~~ **quitado el 4 de diciembre** a pedido de Matias: se borraron el botón, el mapa, la API
+   y `src/lib/recorridos`. La colección `recorridos` de Atlas conserva su único documento; no se borró ningún dato.
 7. **Acta de entrega en PDF** (`GET /api/entregas/[id]/comprobante`, `src/lib/inventario/comprobante.ts`).
 8. **Aviso de vencimientos** (lotes que vencen en 7 días) en Resumen y Pendientes, con organización sugerida.
 9. **Exportar a Excel** (.xlsx real generado sin dependencias, `src/lib/xlsx.ts`) en Donaciones, Entregas e Inventario.
@@ -133,7 +132,7 @@ Pruebas sin Atlas: `npm test` (las de `tests/integration` necesitan Mongo).
 ### Solo lo pueden hacer Keyra y Matias
 1. **Medir el objetivo 4** con cronómetro siguiendo `docs/15-evaluacion-objetivo-4.md` y llenar la diapositiva 12
    de la presentación. Las cifras no se inventan.
-2. **Probar en un celular real** la entrega con firma, la ventana inferior y el GPS (requiere HTTPS o la red local).
+2. **Probar en un celular real** la entrega con firma y la ventana inferior.
 3. **Abrir y fusionar el PR** `feat/interfaz-saas` → `main` en GitHub.
 4. Recuperar la contraseña de la cuenta de voluntariado con `scripts/cuentas-reales.ts` (la pide en la terminal).
 5. Ensayar la presentación con el guion (tiempos por persona en las notas del orador) y exportarla a PDF de respaldo.
