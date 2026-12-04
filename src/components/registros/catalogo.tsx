@@ -39,7 +39,7 @@ export function CatalogoInteractivo({ tipo, usuario, resultado, q, activo }: {
       </form>
       <div className="list-summary"><strong>{resultado.total} registros</strong><span>{tipo === "convenios" ? "Versiones conservadas" : "Catálogo compartido"}</span></div>
       {tipo === "organizaciones" && resultado.registros.length > 0 && <div className="organizaciones-tarjetas" role="region" aria-label="Organizaciones">
-        {resultado.registros.map(r => <article className="organizacion-tarjeta" key={r.id}>
+        {resultado.registros.map(r => <article className="organizacion-tarjeta" key={r.id} data-tipo={(r.tipo || "").toLowerCase()}>
           <header><div><h3>{r.nombre}</h3><small>{r.tipo}{r.zona ? ` · ${r.zona}` : ""}</small></div>
             <span className={`badge ${r.activo ? "green" : r.pendiente ? "amber" : ""}`}>{r.pendiente ? "Solicitud pendiente" : r.activo ? "Activa" : "Inactiva"}</span></header>
           <dl className="poblacion">

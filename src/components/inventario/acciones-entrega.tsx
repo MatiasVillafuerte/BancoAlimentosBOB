@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import type { FichaOperacion } from "@/lib/operaciones/modelo";
 import { Area, Campo, dato, opcional, useGuardar } from "../registros/campos";
@@ -106,6 +106,19 @@ export function AccionesEntrega({ ficha, gestionar, ahora }: { ficha: FichaOpera
     {gestionar && <><Link className="button button-secondary" href={`/entregas/${ficha.id}/programacion`}>Modificar programación</Link>
       <button className="button button-secondary" type="button" onClick={() => setAccion("cancelar")}>Cancelar entrega</button></>}
   </div>{ficha.requiereReasignacion && <p className="form-error">Las reservas se redujeron por un movimiento. Coordinación debe reasignar lotes o ajustar las cantidades previstas antes de confirmar.</p>}
-    {accion && <FormularioAccion key={accion} ficha={ficha} accion={accion} ahora={ahora} cerrar={() => setAccion(null)} />}
+    {accion && <VentanaAccion key={accion} ficha={ficha} accion={accion} ahora={ahora} cerrar={() => setAccion(null)} />}
   </section>;
+}
+
+/** Dialog modal (en el celular se muestra como bottom sheet): bloquea el expediente hasta confirmar o cerrar. */
+function VentanaAccion({ ficha, accion, ahora, cerrar }: { ficha: FichaOperacion; accion: "confirmar" | "cancelar"; ahora: string; cerrar: () => void }) {
+  const ventana = useRef<HTMLDialogElement>(null);
+  // Sin limpieza: al desmontarse, el dialog sale del DOM y deja de ser modal (cerrarlo aquí volvería a llamar a onClose).
+  useEffect(() => { const d = ventana.current; if (d && !d.open) d.showModal(); }, []);
+  const titulo = accion === "confirmar" ? "¿Confirmar la entrega?" : "¿Cancelar la entrega?";
+  return <dialog ref={ventana} className="ventana-accion" aria-labelledby="ventana-accion-titulo" onClose={cerrar}>
+    <header className="ventana-cabecera"><div><span className="eyebrow text-red">{ficha.codigo}</span><h2 id="ventana-accion-titulo">{titulo}</h2></div>
+      <button type="button" className="ventana-cerrar" onClick={cerrar} aria-label="Cerrar">×</button></header>
+    <FormularioAccion ficha={ficha} accion={accion} ahora={ahora} cerrar={cerrar} />
+  </dialog>;
 }

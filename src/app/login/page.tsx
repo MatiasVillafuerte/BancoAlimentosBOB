@@ -12,6 +12,8 @@ const recorrido = [
   { icono: "documento", titulo: "Evidencia", texto: "Fotografías y documentos revisados." }
 ] as const;
 
+const CINTA = ["Recepción", "Lotes en bodega", "Primero vence, primero sale", "Entrega con firma", "Evidencia revisada", "Cochabamba"];
+
 export default async function LoginPage() {
   if (await usuarioActual()) redirect("/panel");
   return <main className="login-layout">
@@ -20,13 +22,14 @@ export default async function LoginPage() {
       <span className="story-rombos" aria-hidden="true" />
       <Brand light />
       <div className="story-copy">
-        <h1 id="story-title">Cada donación,<br />con su respaldo.</h1>
+        <h1 id="story-title" className="titulo-partido">{[["Cada", "donación,"], ["con", "su", "respaldo."]].map((linea, l) => <span className="linea" key={l}>{linea.map((p, i) => <span key={p}><span className="palabra" style={{ "--i": l * 2 + i } as React.CSSProperties}>{p}</span>{" "}</span>)}</span>)}</h1>
         <p>La información que acompaña a los alimentos también importa. Aquí queda el recorrido completo de cada donación.</p>
         <ol className="recorrido">
           {recorrido.map((paso, i) => <li key={paso.titulo} style={{ "--i": i } as React.CSSProperties}><span className="recorrido-icono"><Icono nombre={paso.icono} /></span>
             <div><strong>{paso.titulo}</strong><p>{paso.texto}</p></div></li>)}
         </ol>
       </div>
+      <div className="cinta" aria-hidden="true"><div className="cinta-pista">{[0, 1].map(k => <span key={k}>{CINTA.map(t => <span key={t}>{t}<b>◆</b></span>)}</span>)}</div></div>
       <p className="story-footer">Banco de Alimentos de Bolivia · Cochabamba</p>
     </section>
     <section className="login-access" aria-labelledby="login-title">
