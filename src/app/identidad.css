@@ -336,3 +336,39 @@ h2 mark.resalte.maiz { background: var(--maiz); color: var(--vino-profundo); }
   .ad-tiempos { grid-template-columns: 1fr; }
 }
 .codigo-animado { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* ===== Ritmo vertical único (videos 2 y 5: «mide, agrupa, alinea») =====
+   Todas las pantallas separan sus bloques con el mismo espacio; el título conserva un respiro mayor. */
+.page-content { display: flex; flex-direction: column; gap: 20px; }
+.page-content > * { margin-top: 0 !important; margin-bottom: 0 !important; min-width: 0; }
+.page-content > .page-heading { margin-bottom: 8px !important; }
+.page-content > .back-link { align-self: flex-start; margin-bottom: -8px !important; }
+@media (max-width: 760px) {
+  /* En el celular no hay espacio para superponer: las dos formas se muestran una debajo de la otra. */
+  .ad-marco { height: auto; display: grid; } .ad-capa { position: static; }
+  .ad-despues { clip-path: none; justify-items: start; text-align: left; border-top: 2px solid var(--bab-rojo); }
+  .ad-pasos { max-width: none; } .ad-pasos small { display: block; }
+  .ad-divisor, .ad-rango, .ad-pista { display: none; }
+}
+.traza-recientes .codigo { white-space: nowrap; }
+
+/* ===== Objetos 3D propios del inicio de sesión (video 7) ===== */
+.escena-3d { position: absolute !important; right: 28px; bottom: 150px; width: 300px; height: auto; overflow: visible; pointer-events: none; z-index: 0; }
+.escena-3d polygon { stroke: rgba(40, 8, 10, .35); stroke-width: .7; stroke-linejoin: round; }
+.escena-3d .c-sup { filter: brightness(1.12); } .escena-3d .c-der { filter: brightness(.78); }
+.e3-sombra { fill: rgba(0, 0, 0, .22); }
+.e3-tarima polygon { fill: #c9a77a; }
+.e3-caja.e3-maiz polygon { fill: var(--maiz); } .e3-caja.e3-verde polygon { fill: var(--bab-verde); }
+.e3-caja.e3-lago polygon { fill: var(--lago); } .e3-caja.e3-crema polygon { fill: #f6f1e7; }
+.e3-cinta { fill: var(--bab-rojo); stroke: none !important; }
+.e3-saco polygon { fill: #e9d7b0; } .e3-saco-boca { fill: #d8c08f; }
+.e3-rueda polygon { fill: #23252b; }
+.e3-carga polygon { fill: #f6f1e7; } .e3-franja { fill: var(--maiz); stroke: none !important; }
+.e3-cabina polygon { fill: var(--bab-rojo); } .e3-vidrio { fill: #bcd6ee; }
+.e3-flota { animation: e3-flotar 5s ease-in-out infinite alternate; }
+.e3-retraso { animation-delay: -2.5s; }
+.e3-camion { animation: e3-llega 1.4s var(--curva) .3s both; }
+@keyframes e3-flotar { to { transform: translateY(-6px); } }
+@keyframes e3-llega { from { opacity: 0; transform: translate(90px, -52px); } }
+@media (prefers-reduced-motion: reduce) { .e3-flota, .e3-camion { animation: none; } }
+@media (max-width: 1180px) { .escena-3d { display: none; } }

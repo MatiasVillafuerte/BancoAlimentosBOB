@@ -19,7 +19,7 @@ export function AntesDespues({ codigo, tiempos }: { codigo: string; tiempos?: { 
   return <section className="panel-card antes-despues" aria-labelledby="antes-despues-titulo">
     <div className="section-head"><div><span className="eyebrow text-red">Objetivo 4</span>
       <h2 id="antes-despues-titulo">Antes y después: ¿de dónde vino lo entregado en <span className="codigo">{codigo}</span>?</h2>
-      <p className="section-sub">Mueve la barra para comparar la carpeta compartida con la plataforma. Son los mismos datos, generados desde Atlas.</p></div></div>
+      <p className="section-sub"><span className="ad-pista">Mueve la barra para comparar la carpeta compartida con la plataforma. </span>Son los mismos datos, generados desde Atlas.</p></div></div>
     <div className="ad-marco" style={{ "--corte": `${corte}%` } as React.CSSProperties}>
       <div className="ad-capa ad-antes" aria-hidden={corte <= 2}>
         <span className="ad-etiqueta">Antes · carpeta compartida</span>
