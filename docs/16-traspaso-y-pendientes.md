@@ -1,7 +1,7 @@
 # Traspaso del trabajo: qué se hizo y qué falta
 
-Actualizado: 1 de diciembre de 2026, 20:20 (Bolivia).
-**Presentación preliminar: miércoles 2 de diciembre, 13:00.** Entrega final: 18 de diciembre.
+Actualizado: 4 de diciembre de 2026 (Bolivia). La presentación preliminar fue el 2 de diciembre.
+**Entrega y presentación final: 18 de diciembre.**
 
 Este documento es para quien continúe el trabajo (por ejemplo, otra cuenta de Claude o un integrante del equipo).
 Léelo completo antes de tocar el código.
@@ -40,12 +40,13 @@ si hace falta una nueva, se pone con `npx tsx scripts/cuentas-reales.ts` (la pid
 | Qué | Dónde |
 |---|---|
 | Repositorio | github.com/MatiasVillafuerte/BancoAlimentosBOB |
-| Rama de trabajo | `feat/interfaz-saas` → se fusiona por PR en `feat/backend-auth` (PR #1 a #6 ya fusionados). `main` lo maneja Matias. |
+| Rama de trabajo | `feat/interfaz-saas` → PR hacia `main` (el PR #11 ya se fusionó en `main`; `feat/backend-auth` quedó atrás). |
 | Copia local de Keyra | `C:\Users\LENOVO\Desktop\BancoAlimentosBOB` |
 | Base de datos | Atlas, Cluster0, base `bab_donaciones` (+ archivos en GridFS `fs.files` / `fs.chunks`) |
-| Diseño de la BD | `docs/Diseno_BD_Final_BAB_v2.docx` |
+| Diseño de la BD | `docs/Diseno_BD_Final_BAB_v4.docx` (la v2 y la v3 se conservan como historial) |
 | Presentación preliminar | https://claude.ai/artifact/VcAxtSELtepGUZmjG88emB |
-| Presentación final | https://claude.ai/artifact/NEWSgDqxfmk6ddMwixe2A4 |
+| Presentación final | `docs/Presentacion_final_BAB.pptx` (15 diapositivas, notas del orador con quién presenta cada una) |
+| Guion, preguntas probables y mejoras | https://claude.ai/artifact/1DcPHSfgWUqBASJQ7Hvewd |
 | Informe final (borrador) | https://claude.ai/artifact/F2hCEXkg2P7Bu4c2mLigms |
 | Planilla de medición (objetivo 4) | https://claude.ai/artifact/KYVyqj86EFzf3MhNozVYo6 |
 | Diseño inicial de pantallas (referencia) | archivo «Banco de Alimentos · Avance de diseño» (15 pantallas) |
@@ -64,7 +65,8 @@ Verificación en dos pasos (TOTP) disponible en «Mi cuenta»; se activa con el 
 ## 3. Tecnología
 Next.js 16 + React 19 + TypeScript, driver MongoDB 7, Atlas M0, GridFS, Argon2id, zod, sharp, pdf-lib.
 Estilos: `src/app/globals.css` → `tema.css` → `marca.css` (identidad «Aguayo»: rojo #C02126, vino #5c0d12,
-maíz #f2b33d, verde quinua #1f8a5b, lago #1e5fa8, lila #6b5ca5; fuentes Bricolage Grotesque y Plus Jakarta Sans).
+maíz #f2b33d, verde quinua #1f8a5b, lago #1e5fa8, lila #6b5ca5) y `identidad.css`, cargado al final: Bricolage Grotesque
+para textos, IBM Plex Mono para códigos y cifras, fondo con cuadrícula fina y palabra clave resaltada en los títulos.
 
 Comprobar tipos (rápido, no necesita Mongo): `npx tsc --noEmit -p .`
 Pruebas sin Atlas: `npm test` (las de `tests/integration` necesitan Mongo).
@@ -107,38 +109,36 @@ Pruebas sin Atlas: `npm test` (las de `tests/integration` necesitan Mongo).
 
 ---
 
+### Sesiones del 2 al 4 de diciembre
+14. Correcciones de la preliminar (donante en Registrar recepción) y diseño de la BD v4 con diagrama.
+15. **Diseño** pedido por el docente («mejorar diseño e interfaz»), con los mismos colores del BAB: tipografía doble,
+    códigos en monoespaciada, indicadores con el número grande, trazabilidad en pasos 01 → 04, confirmar entrega en
+    ventana (hoja inferior en el celular), organizaciones con color por tipo, inicio de sesión con titular animado.
+16. **Trazabilidad en una sola agregación** `$lookup` (539 ms frente a 1.776 ms paso a paso) y **QR en el acta PDF**.
+17. **Informes**: kilos recibidos y entregados por mes, entregas por organización y el bloque
+    **Kilos y personas atendidas** (atenciones por mes y kilos por atención).
+18. **Buscador por código** en la barra superior (`/ir`, `interpretarCodigo` en `src/lib/codigos.ts`):
+    acepta `DON-2026-0031` o `don 31`, `L-0022` o `L22`, `ENT-2026-0026` o `ent 26`, respetando el alcance de cada rol.
+19. **Bodega isométrica** en Inventario (`src/components/inventario/bodega-isometrica.tsx`, SVG sin librerías):
+    una caja por lote con saldo, del color de su vencimiento.
+20. **Copia de seguridad** `npm run copia` con prueba de lectura por huella SHA-256 (ver manual técnico).
+21. Índices creados, auditoría 32/32, `npm test` sin fallas, `eslint` limpio y `npm run build` correcto.
+
+---
+
 ## 5. Lo que falta hacer
 
-### Antes de la presentación (2 de diciembre, 13:00)
-1. **Subir el código a GitHub** (hay cambios sin commit):
-   ```
-   npx tsx scripts/crear-indices.ts      # crea el índice único de recorridos (una sola vez)
-   git add -A
-   git commit -m "Diseño inicial completo: mapa de bodega, movimientos, archivos, trazabilidad con tiempo, etapas y actividad"
-   git push
-   ```
-   Luego abrir el PR `feat/interfaz-saas` → `feat/backend-auth` y fusionarlo.
-2. **Reiniciar el servidor** (`Ctrl+C`, `npm run dev`) para que tome el cambio de `next.config.ts` (GPS).
-3. Preparar la demo con **ENT-2026-0026** (programada): iniciar viaje desde la laptop, confirmarla con placa y firma,
-   y mostrar su trazabilidad, su mapa y el acta PDF. Mostrar las tres cuentas a la vez (ventana normal, incógnito y otro navegador).
-4. Exportar la presentación preliminar a PDF.
+### Solo lo pueden hacer Keyra y Matias
+1. **Medir el objetivo 4** con cronómetro siguiendo `docs/15-evaluacion-objetivo-4.md` y llenar la diapositiva 12
+   de la presentación. Las cifras no se inventan.
+2. **Probar en un celular real** la entrega con firma, la ventana inferior y el GPS (requiere HTTPS o la red local).
+3. **Abrir y fusionar el PR** `feat/interfaz-saas` → `main` en GitHub.
+4. Recuperar la contraseña de la cuenta de voluntariado con `scripts/cuentas-reales.ts` (la pide en la terminal).
+5. Ensayar la presentación con el guion (tiempos por persona en las notas del orador) y exportarla a PDF de respaldo.
 
-### Pendiente de la lista elegida por el equipo (no se alcanzó)
-5. **Informes**: gráfico de kilos recibidos vs entregados por mes (6 meses) y entregas por organización
-   (página `src/app/informes/page.tsx`, datos en `src/lib/informes/consultas.ts`).
-6. **Organizaciones en tarjetas** con niños / adultos mayores / total (el campo `poblacion` ya existe en
-   `organizaciones`; ver `src/lib/registros/consultas.ts`), con botones «Ver entregas» y «Nueva entrega».
-7. ~~Tabla de permisos por rol~~ **hecha** (`src/components/registros/permisos-roles.tsx`, en Equipo). Si cambian los permisos del servidor, actualizarla.
-
-### Mejoras detectadas
-8. **Tiempo de la trazabilidad ≈ 1 s**: casi todo es latencia de red a Atlas (unas 9 consultas seguidas dentro de una
-   transacción). Para el objetivo de rendimiento conviene una versión con una sola agregación (`$lookup`
-   entrega → lotes → donaciones → convenios → movimientos) y comparar los dos tiempos en el informe.
-9. Código QR en el acta PDF (no hay librería instalada; habría que agregar una o escribir el codificador).
-10. Actualizar `docs/Diseno_BD_Final_BAB_v2.docx` con: `transporte` y `firmaRecepcion` en entregas,
-    `metadata.huellaVisual` en `fs.files`, y la colección nueva `recorridos` (índice único `entregaId`).
-11. Revisar en un celular real las pantallas de entrega, firma y GPS.
-12. `tests/documentos.test.ts` falla solo en Linux porque `sharp` está instalado para Windows; en la PC de Keyra pasa.
+### Mejoras opcionales que no se hicieron
+- Fotos de producto por categoría (no se agregaron imágenes inventadas).
+- PDF de agradecimiento para el donante, modo sin conexión y notificaciones.
 
 ### Después del 18 de diciembre
-13. Cambiar la contraseña de Atlas y las de las tres cuentas; quitar las IP viejas del Network Access.
+- Cambiar la contraseña de Atlas y las de las tres cuentas; quitar las IP viejas del Network Access.

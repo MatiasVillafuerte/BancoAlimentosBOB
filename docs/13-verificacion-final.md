@@ -22,6 +22,23 @@ los movimientos físicos. El [plan de entrega](05-plan-entrega.md) registra las 
 | Word | Documento de 16 páginas revisado visualmente; estructura y portada conservadas. Exportación con Word a PDF y renderizado de páginas con Poppler. |
 | Diagrama | XML validado, identificadores y referencias coherentes, campos legibles y conexiones principales sin atravesar etiquetas. |
 
+## Actualización del 4 de diciembre de 2026
+
+Después de la presentación preliminar se repitieron las comprobaciones sobre la rama `feat/interfaz-saas`.
+
+| Comprobación | Resultado observado |
+| --- | --- |
+| `npm test` | 85 pruebas aprobadas: 66 de aplicación (incluye el buscador por código) y 19 de migración. |
+| `npm run lint` | Sin errores ni advertencias. |
+| `npm run typecheck` | Sin errores. |
+| `npm run build` | Compilación optimizada completa, incluida la ruta nueva `/ir`. |
+| `scripts/auditar-bd.ts` | Las 32 reglas del diseño se cumplen sobre `bab_donaciones`. |
+| `npm run copia` | 11 colecciones copiadas (incluye GridFS) y prueba de lectura superada en todas. |
+| Interfaz | Capturas con Chrome a 1440 × 900 y 390 × 844: informes, inventario con bodega isométrica y buscador. |
+
+`npm run test:integration` no se repitió en esta actualización porque crea bases temporales en Atlas;
+los cambios de diciembre son de interfaz y lectura y no tocan las transacciones que esas pruebas cubren.
+
 Las pruebas de integración utilizan transacciones, validadores e índices reales y originales en GridFS.
 Crean bases `bab_test_<identificador>` independientes, y sus colecciones se retiraron al finalizar.
 No se ejecutó el seed ni una nueva migración sobre `bab_donaciones`; tampoco se reiniciaron contraseñas.

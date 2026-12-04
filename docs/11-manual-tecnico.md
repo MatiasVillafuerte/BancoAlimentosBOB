@@ -85,7 +85,15 @@ las ocho colecciones, **ambas colecciones GridFS**, sus índices y validadores. 
 del código y la configuración fuera del repositorio. El EJSON de la migración inicial no contiene las
 evidencias y operaciones creadas después; no es un respaldo actualizado del sistema completo.
 
-Usa las herramientas o exportación de respaldo autorizadas de tu entorno Atlas. No publiques URI,
+Para una copia rápida del prototipo existe `npm run copia` (`scripts/copia-seguridad.ts`). Solo lee la base:
+escribe cada colección, incluidas `fs.files` y `fs.chunks`, en `.runtime/copias/<fecha>/<colección>.jsonl`
+(Extended JSON canónico, que conserva ObjectId, fechas y decimales) con un `manifiesto.json`. Después hace la
+**prueba de lectura**: vuelve a abrir cada archivo, lo interpreta documento por documento y compara la cantidad y
+la huella SHA-256 con lo leído de Atlas. `.runtime/` está en `.gitignore`. La copia incluye `voluntarios`
+(con hashes Argon2id): trátala como dato privado. No guarda índices ni validadores; esos se recrean con
+`scripts/crear-indices.ts` y las migraciones de `db/migraciones`.
+
+Para producción, usa las herramientas o exportación de respaldo autorizadas de tu entorno Atlas. No publiques URI,
 credenciales, sesiones ni archivos de respaldo. Conserva la copia en almacenamiento privado con acceso
 controlado. El tamaño de los archivos consume espacio del mismo clúster que los documentos.
 

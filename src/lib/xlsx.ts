@@ -50,7 +50,7 @@ const SEMAFORO: Record<Color, number> = { rojo: 0, ambar: 1, verde: 2, gris: 3 }
 const serial = (d: Date) => (d.getTime() - 4 * 3600000) / 86400000 + 25569; // hora de Bolivia (UTC-4)
 const sumar = (filas: Celda[][], c: number) => filas.reduce((n, f) => n + (typeof f[c] === "number" ? (f[c] as number) : 0), 0);
 
-function hojaXml(h: Hoja, nombreHoja: string) {
+function hojaXml(h: Hoja) {
   const ncol = h.columnas.length, ultimaCol = letra(ncol - 1), conTitulo = !!h.titulo, kpis = (h.indicadores || []).slice(0, ncol);
   const filaEnc = conTitulo ? (kpis.length ? 7 : 4) : 1, primera = filaEnc + 1, ultima = filaEnc + h.filas.length;
   const tipos = h.columnas.map(c => c.tipo || "texto");
@@ -135,6 +135,6 @@ export function libroXlsx(hojas: Hoja[]) {
     f("xl/workbook.xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${nombres.map((n, i) => `<sheet name="${n}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join("")}</sheets><definedNames>${definidos}</definedNames></workbook>`),
     f("xl/_rels/workbook.xml.rels", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${hojas.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join("")}<Relationship Id="rId${hojas.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`),
     f("xl/styles.xml", estilos()),
-    ...hojas.map((h, i) => f(`xl/worksheets/sheet${i + 1}.xml`, hojaXml(h, nombres[i])))
+    ...hojas.map((h, i) => f(`xl/worksheets/sheet${i + 1}.xml`, hojaXml(h)))
   ]);
 }

@@ -90,6 +90,7 @@ La guía de conexión, acceso y commits está en [docs/04-desarrollo-y-git.md](d
 | `scripts/crear-indices.ts` | Índices `bab_v3_*` para trazabilidad, vencimientos y fechas |
 | `scripts/restablecer-admin.ts` | Contraseña nueva para la cuenta administradora (15 caracteres o más) |
 | `scripts/renumerar-codigos.ts` | Cambia códigos largos por correlativos (DON-0001, L-0001, ENT-2026-0001) |
+| `scripts/copia-seguridad.ts` | `npm run copia`: copia de solo lectura de todas las colecciones a `.runtime/copias/` con prueba de lectura (SHA-256) |
 | `scripts/indexar-fotos.ts` | Calcula la huella visual de fotos antiguas para la búsqueda por fotografía (`--aplicar`) |
 | `tests/*.test.ts` | Pruebas de autenticación, orígenes, consultas y validación sin Atlas |
 | `tests/integration` | Transacciones con validadores reales en una base temporal aislada |

@@ -236,6 +236,6 @@ h2 mark.resalte.maiz { background: var(--maiz); color: var(--vino-profundo); }
 .iso-leyenda .nivel-vencido { --tono: var(--bab-rojo); } .iso-leyenda .nivel-pronto { --tono: var(--maiz); }
 .iso-leyenda .nivel-ok { --tono: var(--bab-verde); } .iso-leyenda .nivel-sin_fecha { --tono: var(--lago); }
 @media (max-width: 760px) {
-  .iso-rotulo text { font-size: 22px; } .iso-rotulo .iso-rotulo-total { font-size: 19px; } .iso-rotulo-nombre { display: none; }
+  .iso-rotulo text { font-size: 22px; } .iso-rotulo .iso-rotulo-total { font-size: 19px; transform: translateY(12px); } .iso-rotulo-nombre { display: none; }
   .bodega-iso { padding: 10px 2px; }
 }
