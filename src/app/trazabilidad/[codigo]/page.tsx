@@ -10,20 +10,31 @@ import { MapaRecorrido } from "@/components/recorridos/mapa";
 import { cantidadVisible as n, fechaVisible, EstadoOperacion } from "@/components/operaciones/presentacion";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Trazabilidad" };
+/** Mide cuánto tarda una consulta en el servidor (fuera del componente, para que el render siga siendo puro). */
+async function cronometrar<T>(consulta: () => Promise<T>) {
+  const inicio = performance.now(), valor = await consulta();
+  return { valor, ms: performance.now() - inicio };
+}
 export default async function Trazabilidad({ params }: { params: Promise<{ codigo: string }> }) {
   const u = await exigirUsuario();
   if (u.rol === "voluntario") notFound();
   const consultas = await consultasInformes(), codigo = decodeURIComponent((await params).codigo).toUpperCase();
-  const inicio = performance.now(), r = await consultas.trazabilidad(u, codigo), milisegundos = performance.now() - inicio;
+  const { valor: r, ms: milisegundos } = await cronometrar(() => consultas.trazabilidad(u, codigo));
   if (!r) notFound();
   // Se repite con la versión anterior (varias consultas) solo para comparar los tiempos.
-  const inicioPasos = performance.now();
-  await consultas.trazabilidadPorPasos(u, codigo);
-  const msPasos = performance.now() - inicioPasos;
+  const { ms: msPasos } = await cronometrar(() => consultas.trazabilidadPorPasos(u, codigo));
   const recorrido = await new ServicioRecorridos(await obtenerBase()).leer(u, r.id).catch(() => null);
   return <AppFrame usuario={u} pagina="trazabilidad"><Link className="back-link" href={`/entregas/${r.id}`}>← Volver al expediente y sus evidencias</Link>
     <div className="page-heading record-heading"><div><span className="eyebrow text-red">Del origen a la entrega</span><h1>Trazabilidad de <mark className="resalte codigo">{r.codigo}</mark></h1>
       <p>{r.organizacion} · {r.fecha ? fechaVisible(r.fecha, true) : "Sin salida física registrada"}</p></div><EstadoOperacion estado={r.estado} /></div>
+    <ol className="seguimiento" aria-label="Recorrido del alimento">
+      {[
+        { n: "01", t: "Donante", d: r.lineas.find(l => l.donacion)?.donacion?.donante || "Sin origen visible", ok: r.lineas.some(l => l.donacion) },
+        { n: "02", t: "Bodega", d: `${r.lineas.filter(l => l.lote).length} ${r.lineas.filter(l => l.lote).length === 1 ? "lote" : "lotes"}`, ok: r.lineas.some(l => l.lote) },
+        { n: "03", t: "Transporte", d: r.llegada.transporte?.placa || (r.fecha ? "Salió de bodega" : "Pendiente"), ok: Boolean(r.fecha || r.llegada.transporte) },
+        { n: "04", t: "Organización", d: r.llegada.recibidoPor ? `Recibió ${r.llegada.recibidoPor}` : r.organizacion, ok: Boolean(r.llegada.recibidoPor || r.llegada.firma) }
+      ].map(p => <li key={p.n} className={p.ok ? "hecho" : "pendiente"}><span className="seguimiento-n">{p.n}</span><strong>{p.t}</strong><small>{p.d}</small></li>)}
+    </ol>
     <p>Recorre cada lote desde la donación que lo originó. Abre los expedientes para consultar responsables, documentos e historial.</p>
     {r.lineas.map((l, i) => <section className="panel-card record-card documento-seccion" key={l.lote?.id || i}>
       <h2>{l.lote?.producto || "Lote sin registro"}</h2>

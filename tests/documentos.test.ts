@@ -5,7 +5,7 @@ import sharp from "sharp";
 import { PDFDocument, PDFName, PDFString } from "pdf-lib";
 import { validarContenido } from "../src/lib/documentos/validacion";
 import { leerCarga } from "../src/lib/documentos/multipart";
-import { cargaSchema, corregirEntregaSchema, revisionSchema, MAX_ARCHIVO } from "../src/lib/documentos/modelo";
+import { cargaSchema, corregirEntregaSchema, revisionSchema, MAX_ARCHIVO, MAX_VIDEO } from "../src/lib/documentos/modelo";
 
 test("valida fotografías por contenido y conserva el hash del original", async () => {
   for (const formato of ["jpeg", "png", "webp"] as const) {
@@ -55,7 +55,7 @@ test("recibe un multipart acotado y no confía en el tipo MIME que declara el cl
   await assert.rejects(leerCarga(new Request("http://localhost/api/archivos", { method: "POST", body: f })), { status: 400 });
 });
 test("limita el cuerpo real sin Content-Length y rechaza campos adicionales", async () => {
-  const f = new FormData(); f.set("archivo", new File([new Uint8Array(MAX_ARCHIVO + 65537)], "grande.png")); f.set("datos", "{}");
+  const f = new FormData(); f.set("archivo", new File([new Uint8Array(MAX_VIDEO + 65537)], "grande.png")); f.set("datos", "{}");
   await assert.rejects(leerCarga(new Request("http://localhost/api/archivos", { method: "POST", body: f })), { status: 413 });
   f.set("archivo", new File(["foto"], "foto.png")); f.set("subidoPor", "otra-persona");
   await assert.rejects(leerCarga(new Request("http://localhost/api/archivos", { method: "POST", body: f })), { status: 400 });
