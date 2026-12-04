@@ -32,7 +32,8 @@ no altera ninguna de esas cantidades.
 
 ## Permisos y recorrido
 
-Administración consulta todo. Coordinación consulta sus recepciones y todas las entregas.
+Administración y coordinación consultan todas las recepciones y entregas (desde el 4 de diciembre coordinación
+ve también el origen de cada lote en la trazabilidad).
 Voluntariado consulta sus recepciones y las entregas propias, asignadas o realizadas. Cada informe
 indica su alcance; no debe interpretarse el informe de un voluntario como el total del banco.
 

@@ -39,7 +39,13 @@ export function alcanceOperaciones(usuario: UsuarioPublico, tipo: TipoOperacion 
     { registradaPor: new ObjectId(usuario.id) }, { responsablePrevistoId: new ObjectId(usuario.id) },
     { entregadaPor: new ObjectId(usuario.id), fechaEntrega: { $type: "date" } }
   ] };
-  return usuario.rol === "administrador" ? {} : { registradaPor: new ObjectId(usuario.id) };
+  // Donaciones: coordinación y administración consultan todas; voluntariado, las que registró.
+  // Modificar una recepción ajena sigue reservado a administración (ver puedeModificarOperacion).
+  return usuario.rol !== "voluntario" ? {} : { registradaPor: new ObjectId(usuario.id) };
+}
+/** Quién puede cargar evidencias, corregir o presentar una operación visible: en donaciones, quien la registró o administración. */
+export function puedeModificarOperacion(usuario: UsuarioPublico, tipo: TipoOperacion, registradaPor: unknown) {
+  return tipo !== "donaciones" || usuario.rol === "administrador" || String(registradaPor) === usuario.id;
 }
 export function filtroOperacion(usuario: UsuarioPublico, tipo: TipoOperacion, filtros: FiltrosConsulta, alerta = false): Document {
   const filtro: Document = alcanceOperaciones(usuario, tipo);

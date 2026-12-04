@@ -55,7 +55,8 @@ productos. Una entrega parcial, devolución, merma o corrección de cantidades u
 | Donante ocasional | Puede registrarse sin convenio, NIT o PDF contractual. La falta del PDF de un convenio no sustituye la foto ni impone un contrato a un aporte ocasional. |
 
 Todos los usuarios autenticados pueden consultar los convenios del catálogo. Los archivos de una
-operación respetan sus permisos: donaciones propias salvo administración; entregas del equipo para
+operación respetan sus permisos: donaciones de todo el equipo para coordinación y administración (coordinación solo consulta las ajenas;
+las modifica quien las registró o administración), entregas del equipo para
 coordinación/administración y propias, asignadas o realizadas para voluntariado.
 Solo administración revisa y reabre. El autor original se conserva y cada acción identifica a su autor.
 

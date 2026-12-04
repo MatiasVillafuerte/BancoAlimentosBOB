@@ -13,7 +13,7 @@ se conserva. No es necesario conectar Compass para que funcione la web.
 | Acción | Voluntariado | Coordinación | Administración |
 | --- | --- | --- | --- |
 | Registrar donante y recepción | Sí | Sí | Sí |
-| Consultar recepciones | Propias | Propias | Todas |
+| Consultar recepciones | Propias | Todas (las ajenas solo en consulta) | Todas |
 | Programar, modificar y cancelar entregas | No | Sí | Sí |
 | Consultar o confirmar entregas | Propias, asignadas o realizadas | Todas | Todas |
 | Organizaciones y convenios | Consulta permitida | Gestionar | Gestionar |

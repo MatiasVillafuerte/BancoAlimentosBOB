@@ -11,6 +11,7 @@ import { AccionesDocumentales, PanelArchivos } from "@/components/documentos/exp
 import { Dato, DatosPersona, EstadoOperacion, cantidadVisible, fechaVisible } from "./presentacion";
 import { ProgresoExpediente } from "./progreso";
 import { ETIQUETAS_TRANSPORTE } from "@/lib/inventario/modelo";
+import { ImagenProducto } from "@/components/inventario/imagen-producto";
 
 const mensajes: Record<string, string> = {
   programada: "La entrega tiene cantidades reservadas. Los productos todavía no se han descontado físicamente de bodega.",
@@ -100,14 +101,14 @@ export async function FichaDeOperacion({ tipo, id }: { tipo: TipoOperacion; id: 
       <Card titulo={donacion ? "Productos y lotes recibidos" : "Cantidades por lote"} wide>
         {donacion ? f.lotes.length ? <div className="table-scroll" role="region" aria-label="Lotes recibidos" tabIndex={0}>
           <table className="operations-table"><thead><tr><th scope="col">Lote / producto</th><th scope="col">Recibido</th><th scope="col">En bodega</th><th scope="col">Reservado</th><th scope="col">Libre</th><th scope="col">Zona / conservación</th><th scope="col">Vencimiento / estado</th></tr></thead>
-            <tbody>{f.lotes.map(l => <tr key={l.id}><td><strong><Link className="record-link codigo" href={`/inventario/${l.id}`}>{l.codigo}</Link></strong>{l.producto}<small>{l.categoria}</small></td>
+            <tbody>{f.lotes.map(l => <tr key={l.id}><td><span className="producto-con-imagen"><ImagenProducto producto={l.producto} categoria={l.categoria} tamano={36} /><span><strong><Link className="record-link codigo" href={`/inventario/${l.id}`}>{l.codigo}</Link></strong>{l.producto}<small>{l.categoria}</small></span></span></td>
               <td>{cantidadVisible(l.cantidadRecibida, l.unidad || "")}</td><td>{cantidadVisible(l.enBodega, l.unidad || "")}</td>
               <td>{cantidadVisible(l.reservada, l.unidad || "")}</td><td>{cantidadVisible(l.libre, l.unidad || "")}</td>
               <td>{ZONAS[l.zona || ""] || "Sin zona"}<small>{l.conservacion}</small></td>
               <td>{fechaVisible(l.vencimiento)}<small>{l.estado}</small></td></tr>)}</tbody></table></div> : <p className="muted-copy">No hay lotes asociados a esta recepción.</p> :
           <div className="table-scroll" role="region" aria-label="Cantidades de la entrega" tabIndex={0}>
             <table className="operations-table"><thead><tr><th scope="col">Lote / producto</th><th scope="col">Programada</th><th scope="col">Reserva activa</th><th scope="col">Entregada</th><th scope="col">Zona</th><th scope="col">Vencimiento</th></tr></thead>
-              <tbody>{f.lineasEntrega.map((i, n) => <tr key={i.loteId || n}><td><strong>{i.lote ? <Link className="record-link codigo" href={`/inventario/${i.loteId}`}>{i.lote.codigo}</Link> : "Lote no disponible"}</strong>{i.lote?.producto || "Sin registro"}</td>
+              <tbody>{f.lineasEntrega.map((i, n) => <tr key={i.loteId || n}><td><span className="producto-con-imagen">{i.lote && <ImagenProducto producto={i.lote.producto} categoria={i.lote.categoria} tamano={36} />}<span><strong>{i.lote ? <Link className="record-link codigo" href={`/inventario/${i.loteId}`}>{i.lote.codigo}</Link> : "Lote no disponible"}</strong>{i.lote?.producto || "Sin registro"}</span></span></td>
                 <td>{cantidadVisible(i.programada, i.unidad || "")}</td><td>{cantidadVisible(i.reservada, i.unidad || "")}</td>
                 <td>{cantidadVisible(i.entregada, i.unidad || "")}</td><td>{ZONAS[i.lote?.zona || ""] || "Sin zona"}</td><td>{fechaVisible(i.lote?.vencimiento || null)}</td></tr>)}</tbody>
             </table></div>}

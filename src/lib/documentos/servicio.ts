@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { ObjectId, type ClientSession, type Db, type Document, type MongoClient } from "mongodb";
 import type { UsuarioPublico } from "../auth/types";
-import { alcanceOperaciones, type TipoOperacion } from "../operaciones/modelo";
+import { alcanceOperaciones, puedeModificarOperacion, type TipoOperacion } from "../operaciones/modelo";
 import { ErrorRegistro, idSchema, puedeGestionar, validar } from "../registros/modelo";
 import { autorizarEscritura, ejecutarTransaccion, type PermisoEscritura } from "../transacciones";
 import { AlmacenArchivos } from "./almacen";
@@ -34,6 +34,7 @@ export class ServicioDocumentos {
   }
   private editable(u: UsuarioPublico, entidad: EntidadDocumental, d: Document, version: number) {
     if (entidad === "convenios" && !puedeGestionar(u.rol)) throw new ErrorRegistro("Solo coordinación y administración incorporan el PDF de un convenio.", 403);
+    if (entidad !== "convenios" && !puedeModificarOperacion(u, entidad, d.registradaPor)) throw new ErrorRegistro("Puedes consultar esta recepción, pero solo quien la registró o administración la modifican.", 403);
     if (versionDe(d) !== version) throw new ErrorRegistro("El expediente cambió. Recarga la información antes de continuar.", 409);
     if (d.estado === "completada") throw new ErrorRegistro("Administración debe reabrir el expediente antes de modificar sus datos o evidencias.", 409);
     if (d.estado === "cancelada") throw new ErrorRegistro("Una entrega cancelada conserva su expediente sin admitir nuevas evidencias.", 409);
@@ -107,12 +108,13 @@ export class ServicioDocumentos {
         subidoPor: personas.find(p => String(p._id) === String(f.metadata.subidoPor))?.nombre || "Responsable no disponible",
         estado: f.metadata.estado || "legado", verificado: verificado(f) };
     }
-    const cerrada = ["completada", "cancelada"].includes(d.estado), real = entidad !== "convenios" && !["programada", "cancelada"].includes(d.estado);
+    const propia = entidad === "convenios" || puedeModificarOperacion(u, entidad, d.registradaPor);
+    const cerrada = !propia || ["completada", "cancelada"].includes(d.estado), real = entidad !== "convenios" && !["programada", "cancelada"].includes(d.estado);
     return { entidad, id, estado: d.estado || "convenio", versionDatos: versionDe(d), archivos: actuales.map(vista), retirados: retirados.map(vista),
       referenciasNoDisponibles: idsActivos(d, entidad).length - actuales.length, pendientes: await this.pendientes(entidad, d, actuales),
       puedeSubir: !cerrada && (entidad === "convenios" ? puedeGestionar(u.rol) && !d.pdfId : idsActivos(d, entidad).length < MAX_ARCHIVOS),
       puedeRetirar: entidad !== "convenios" && !cerrada, puedeCorregir: real && !cerrada,
-      puedeEnviar: real && ["por_documentar", "observada"].includes(d.estado),
+      puedeEnviar: propia && real && ["por_documentar", "observada"].includes(d.estado),
       puedeRevisar: u.rol === "administrador" && ["recibida", "entregada"].includes(d.estado),
       puedeReabrir: u.rol === "administrador" && d.estado === "completada" };
   }

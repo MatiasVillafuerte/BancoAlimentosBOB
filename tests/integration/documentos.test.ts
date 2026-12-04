@@ -83,7 +83,10 @@ test("documentación y GridFS reales con revisión, permisos y concurrencia en u
       const r = await recepcion(), a = await subir("donaciones", r.id);
       await assert.rejects(documentos.detalle(otro, "donaciones", r.id), { status: 404 });
       await assert.rejects(documentos.obtenerArchivo(otro, a.archivoId!), { status: 404 });
-      await assert.rejects(subir("donaciones", r.id, foto, coord), { status: 404 });
+      // Coordinación consulta la recepción ajena, sin poder modificarla.
+      assert.equal((await documentos.detalle(coord, "donaciones", r.id)).puedeSubir, false);
+      assert.equal((await documentos.obtenerArchivo(coord, a.archivoId!)).filename, "evidencia.png");
+      await assert.rejects(subir("donaciones", r.id, foto, coord), { status: 403 });
       await assert.rejects(subir("donaciones", r.id, foto, { ...autor, rol: "administrador" }), { status: 403 });
       assert.equal((await documentos.obtenerArchivo(admin, a.archivoId!)).filename, "evidencia.png");
       const ajeno = await recepcion();
