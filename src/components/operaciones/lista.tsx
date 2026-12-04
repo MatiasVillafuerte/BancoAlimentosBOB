@@ -73,7 +73,7 @@ export async function ListaOperaciones({ tipo, searchParams }: { tipo: TipoConsu
           <thead><tr><th scope="col">Operación / fecha</th><th scope="col">{tipo === "donaciones" ? "Donante" : tipo === "entregas" ? "Organización" : "Donante / organización"}</th>
             <th scope="col">Estado</th><th scope="col">Registrada por</th><th scope="col"><span className="sr-only">Información</span></th></tr></thead>
           <tbody>{resultado.registros.map(r => <tr key={`${r.tipo}-${r.id}`}>
-            <td data-label="Operación"><strong>{r.codigo}</strong><small>{r.tipo === "donaciones" ? "Recepción" : "Entrega"} · {fechaVisible(r.fecha)}</small></td>
+            <td data-label="Operación"><strong className="codigo">{r.codigo}</strong><small>{r.tipo === "donaciones" ? "Recepción" : "Entrega"} · {fechaVisible(r.fecha)}</small></td>
             <td data-label={tipo === "donaciones" ? "Donante" : tipo === "entregas" ? "Organización" : "Contraparte"}>{r.contraparte}</td><td data-label="Estado"><EstadoOperacion estado={r.estado} />{r.requiereReasignacion && <small className="text-red">Requiere reasignación</small>}{r.atrasada && <small>Fecha prevista superada</small>}</td>
             <td data-label="Registrada por">{r.autor?.nombre || (r.autorReferenciado ? "Cuenta no disponible" : "Autor no confirmado")}</td>
             <td className="celda-accion"><Link className="record-link" href={`/${r.tipo}/${r.id}`} aria-label={`Ver ${r.codigo}`}>Información <span aria-hidden="true">→</span></Link></td>

@@ -46,7 +46,7 @@ export default async function Inventario({ searchParams }: { searchParams: Param
       {resultado && <><div className="list-summary"><strong>{resultado.total} lotes</strong><span>Las cantidades conservan su unidad</span></div>
         {resultado.registros.length ? <div className="table-scroll" role="region" aria-label="Lotes del inventario" tabIndex={0}><table className="operations-table tabla-tarjetas"><thead><tr>
           <th scope="col">Lote / producto</th><th scope="col">En bodega</th><th scope="col">Reservado</th><th scope="col">Libre</th><th scope="col">Ubicación</th><th scope="col">Vencimiento</th><th scope="col">Estado</th><th scope="col">Información</th>
-        </tr></thead><tbody>{resultado.registros.map(l => <tr key={l.id}><td data-label="Lote"><strong>{l.producto}</strong><small>{l.codigo}</small></td>
+        </tr></thead><tbody>{resultado.registros.map(l => <tr key={l.id}><td data-label="Lote"><strong>{l.producto}</strong><small className="codigo">{l.codigo}</small></td>
           <td data-label="En bodega">{cantidadVisible(l.enBodega, l.unidad)}</td><td data-label="Reservado">{cantidadVisible(l.reservada, l.unidad)}</td><td data-label="Libre">{cantidadVisible(l.libre, l.unidad)}</td>
           <td data-label="Ubicación">{ZONAS[l.zona]}<small>{l.conservacion}</small></td><td data-label="Vencimiento">{l.vencimiento ? fechaVisible(l.vencimiento) : "Sin fecha registrada"}{l.proximoAVencer && l.vencimiento && <small className="text-red">{textoVence(l.vencimiento)}</small>}</td>
           <td data-label="Estado"><span className={`operation-badge ${l.estado === "disponible" ? "green" : l.estado === "vencido" ? "rose" : "amber"}`}>{l.estado}</span></td>

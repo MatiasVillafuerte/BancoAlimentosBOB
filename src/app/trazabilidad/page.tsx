@@ -26,7 +26,7 @@ export default async function BuscarTrazabilidad({ searchParams }: { searchParam
     </section>
     <section className="panel-card"><h2>Entregas recientes</h2>
       {recientes.length ? <ul className="traza-recientes">{recientes.map(e => <li key={String(e._id)}><Link href={`/trazabilidad/${encodeURIComponent(e.codigo)}`}>
-        <strong>{e.codigo}</strong><span>{e.organizacion?.nombre}</span><small>{fechaVisible(e.fechaEntrega instanceof Date ? e.fechaEntrega.toISOString() : null)}</small>
+        <strong className="codigo">{e.codigo}</strong><span>{e.organizacion?.nombre}</span><small>{fechaVisible(e.fechaEntrega instanceof Date ? e.fechaEntrega.toISOString() : null)}</small>
         <EstadoOperacion estado={e.estado} /></Link></li>)}</ul> : <p className="muted-copy">Todavía no hay entregas realizadas visibles para tu cuenta.</p>}
     </section>
   </AppFrame>;
