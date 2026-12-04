@@ -5,6 +5,7 @@ import { consultasInformes } from "@/lib/informes/http";
 import { AppFrame } from "@/components/app-frame";
 import { ETIQUETAS_TRANSPORTE } from "@/lib/inventario/modelo";
 import { cantidadVisible as n, fechaVisible, EstadoOperacion } from "@/components/operaciones/presentacion";
+import { CodigoAnimado } from "@/components/efectos/codigo-animado";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Trazabilidad" };
 /** Mide cuánto tarda una consulta en el servidor (fuera del componente, para que el render siga siendo puro). */
@@ -21,7 +22,7 @@ export default async function Trazabilidad({ params }: { params: Promise<{ codig
   // Se repite con la versión anterior (varias consultas) solo para comparar los tiempos.
   const { ms: msPasos } = await cronometrar(() => consultas.trazabilidadPorPasos(u, codigo));
   return <AppFrame usuario={u} pagina="trazabilidad"><Link className="back-link" href={`/entregas/${r.id}`}>← Volver al expediente y sus evidencias</Link>
-    <div className="page-heading record-heading"><div><span className="eyebrow text-red">Del origen a la entrega</span><h1>Trazabilidad de <mark className="resalte codigo">{r.codigo}</mark></h1>
+    <div className="page-heading record-heading"><div><span className="eyebrow text-red">Del origen a la entrega</span><h1>Trazabilidad de <mark className="resalte codigo"><CodigoAnimado texto={r.codigo} /></mark></h1>
       <p>{r.organizacion} · {r.fecha ? fechaVisible(r.fecha, true) : "Sin salida física registrada"}</p></div><EstadoOperacion estado={r.estado} /></div>
     <ol className="seguimiento" aria-label="Recorrido del alimento">
       {[

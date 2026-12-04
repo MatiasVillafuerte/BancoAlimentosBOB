@@ -299,3 +299,40 @@ h2 mark.resalte.maiz { background: var(--maiz); color: var(--vino-profundo); }
 .producto-con-imagen { display: flex; align-items: center; gap: 10px; }
 .producto-con-imagen > span:last-child { display: grid; min-width: 0; }
 .iso-ficha dd small { font-family: var(--font-texto, inherit); font-weight: 400; font-size: 11px; color: var(--texto-2); }
+
+/* ===== Antes y después del objetivo 4 (video 5) ===== */
+.antes-despues h2 .codigo { font-size: .92em; }
+.ad-marco { --corte: 50%; position: relative; height: 330px; margin-top: 12px; border-radius: 14px; overflow: hidden; border: 1px solid var(--linea); user-select: none; }
+.ad-marco:has(.ad-rango:focus-visible) { outline: 3px solid var(--bab-rojo); outline-offset: 2px; }
+.ad-capa { position: absolute; inset: 0; display: grid; align-content: start; gap: 10px; padding: 16px 20px; }
+.ad-antes { background: linear-gradient(rgba(140, 85, 35, .07) 1px, transparent 1px) 0 0 / 100% 22px, #f6f1e7; }
+.ad-despues { background: var(--superficie); clip-path: inset(0 0 0 var(--corte)); justify-items: end; text-align: right; }
+.ad-etiqueta { font-family: var(--mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--texto-2); }
+.ad-antes .ad-etiqueta::before, .ad-despues .ad-etiqueta::before { content: "// "; color: var(--bab-rojo); }
+.ad-pasos { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; max-width: 46%; }
+.ad-pasos li { display: flex; gap: 10px; align-items: center; padding: 6px 10px; background: #fffdf8; border: 1px solid #e3d6bd; border-radius: 8px;
+  transform: rotate(calc((var(--i) - 2) * .5deg)); box-shadow: 0 1px 0 #e3d6bd; }
+.ad-pasos strong { display: block; font-size: 12px; } .ad-pasos small { display: block; font-size: 11.5px; color: var(--texto-2); }
+.ad-hoja { width: 18px; height: 22px; flex: none; border-radius: 3px; background: linear-gradient(#1f7a3a 0 0) 0 0 / 100% 5px no-repeat, repeating-linear-gradient(#fff 0 3px, #cfe3d4 3px 4px); border: 1px solid #9cc4a6; }
+.ad-pasos li:last-child .ad-hoja { background: var(--bab-rojo-suave, #f6dada); border-color: var(--bab-rojo); }
+.ad-pie { margin: 2px 0 0; font-size: 12.5px; color: var(--texto-2); } .ad-pie strong { color: var(--tinta); }
+.ad-busqueda { display: inline-flex; align-items: center; gap: 10px; margin: 8px 0 4px; padding: 10px 14px; border-radius: 12px; border: 1.5px solid var(--bab-rojo); font-size: 16px; min-width: 220px; justify-content: space-between; }
+.ad-lupa { font-size: 18px; color: var(--bab-rojo); } .ad-enter { font-family: var(--mono); font-size: 12px; color: var(--texto-2); border: 1px solid var(--linea); border-radius: 5px; padding: 0 5px; }
+.ad-seguimiento { list-style: none; margin: 6px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, auto); gap: 8px; }
+.ad-seguimiento li { display: grid; gap: 2px; justify-items: start; text-align: left; padding: 8px 12px 8px 10px; border-radius: 10px; background: var(--bab-verde-suave, #e3f1e6); border-top: 3px solid var(--bab-verde); }
+.ad-seguimiento strong { font-size: 13px; }
+.ad-divisor { position: absolute; top: 0; bottom: 0; left: var(--corte); width: 2px; margin-left: -1px; background: var(--bab-rojo); pointer-events: none; }
+.ad-divisor span { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%;
+  background: var(--bab-rojo); color: #fff; font-size: 16px; box-shadow: 0 4px 14px rgba(192, 33, 38, .35); }
+.ad-rango { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; }
+.ad-tiempos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 12px 0 0; }
+.ad-tiempos div { padding: 8px 12px; border-radius: 10px; background: var(--fondo); }
+.ad-tiempos dt { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--texto-2); }
+.ad-tiempos dd { margin: 2px 0 0; font-family: var(--mono); font-size: 18px; font-weight: 600; } .ad-tiempos .ad-nota { font-family: inherit; font-size: 12.5px; font-weight: 400; }
+@media (max-width: 760px) {
+  .ad-marco { height: 420px; } .ad-capa { padding: 12px; }
+  .ad-pasos { max-width: 62%; } .ad-pasos small { display: none; }
+  .ad-seguimiento { grid-template-columns: repeat(2, auto); } .ad-busqueda { min-width: 0; font-size: 14px; }
+  .ad-tiempos { grid-template-columns: 1fr; }
+}
+.codigo-animado { font-variant-numeric: tabular-nums; white-space: nowrap; }
