@@ -28,14 +28,14 @@ Después de la presentación preliminar se repitieron las comprobaciones sobre l
 
 | Comprobación | Resultado observado |
 | --- | --- |
-| `npm test` | 85 pruebas aprobadas: 66 de aplicación (incluye el buscador por código) y 19 de migración. |
+| `npm test` | 82 pruebas aprobadas: 63 de aplicación (incluye el buscador por código) y 19 de migración. Se retiraron las 3 del recorrido GPS. |
 | `npm run lint` | Sin errores ni advertencias. |
 | `npm run typecheck` | Sin errores. |
 | `npm run build` | Compilación optimizada completa, incluida la ruta nueva `/ir`. |
 | `scripts/auditar-bd.ts` | Las 32 reglas del diseño se cumplen sobre `bab_donaciones`. |
 | `npm run copia` | 11 colecciones copiadas (incluye GridFS) y prueba de lectura superada en todas. |
 | Interfaz | Capturas con Chrome a 1440 × 900 y 390 × 844: informes, inventario con bodega isométrica y buscador. |
-| `npm run test:integration` | 47 pruebas aprobadas en una base temporal aislada (no escribe en `bab_donaciones`). |
+| `npm run test:integration` | 48 pruebas aprobadas en una base temporal aislada (no escribe en `bab_donaciones`), incluidas cuatro recepciones simultáneas. |
 
 Al repetir la integración aparecieron 15 fallas. Doce eran pruebas desactualizadas: desde el 1 de diciembre
 confirmar una entrega exige transporte y firma, y las pruebas no los enviaban. Las otras tres revelaron un
@@ -50,6 +50,24 @@ Crean bases `bab_test_<identificador>` independientes, y sus colecciones se reti
 No se ejecutó el seed ni una nueva migración sobre `bab_donaciones`; tampoco se reiniciaron contraseñas.
 Las pantallas se inspeccionaron con la sesión existente; las escrituras completas se probaron mediante
 servicios de integración, no mediante un recorrido automatizado de clics en el navegador.
+
+### Ubicación retirada y revisión de donaciones
+
+A pedido de Matias se quitó el recorrido GPS de la entrega (botón «Iniciar viaje», permiso de ubicación,
+mapa en la trazabilidad y en el acta). La colección `recorridos` de Atlas conserva su único documento.
+
+Después se revisó el módulo de donaciones de punta a punta. Una lectura sobre `bab_donaciones` comprobó en
+las 8 recepciones el formato y el año del código, la fecha, los lotes, un movimiento de recepción por lote con
+la misma cantidad, unidad y fecha, las zonas obligatorias, el saldo por movimientos, el peso total, los
+archivos vinculados y el donante: no hubo inconsistencias. Se corrigió lo siguiente:
+
+- Dos recepciones simultáneas podían calcular el mismo correlativo y la segunda recibía un mensaje equivocado
+  («El correo o la versión ya existen»). Ahora se reintenta con el número siguiente.
+- Una recepción con más de un año de antigüedad se rechaza: casi siempre es un error al escribir el año, que
+  además crearía un código `DON-` de otro año.
+- En el formulario, la zona se ajusta sola al elegir «limpieza» (Z4) o «refrigerado» (Z3), en lugar de que el
+  servidor rechace el envío al final.
+- El resumen lateral ya no muestra un lote después de quitarlo.
 
 ## Recorrido probado
 

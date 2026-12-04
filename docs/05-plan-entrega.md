@@ -106,7 +106,7 @@ Uso, API, campos y límites: [guía de evidencias y revisión](08-evidencias-y-r
 - Recorrido completo con servicios reales, validadores, transacciones y GridFS: recepción de 200 bolsas,
   reserva de 100, rechazo de 120 adicionales, salida parcial de 80 y devolución posterior de 10.
 - 71 pruebas locales y 43 escenarios de integración aprobados. Compilación, TypeScript y ESLint correctos.
-  La suite de integración informa 47 pruebas al incluir sus cuatro contenedores de escenarios.
+  La suite de integración informa 48 pruebas al incluir sus cuatro contenedores de escenarios.
 - 14 consultas de informes/trazabilidad según cuenta y dos rutas sin sesión verificadas. Huella de datos
   de negocio conservada antes/después; sin migraciones, reinicio de contraseñas ni aprobaciones ficticias.
 - Revisión visual en escritorio y móvil de informes, trazabilidad y acceso a evidencia. Las escrituras

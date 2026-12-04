@@ -49,12 +49,14 @@ export function FormularioRecepcion({ ahora, autor }: { ahora: string; autor: st
   const { guardar, pendiente, error, incierto } = useGuardar();
   const [guardada, setGuardada] = useState(false);
   const [paso, setPaso] = useState(0), [aviso, setAviso] = useState(""), [nombreDonante, setNombreDonante] = useState("");
-  const [resumen, setResumen] = useState<{ producto: string; cantidad: string; unidad: string; vence: string }[]>([]);
+  const [resumenLeido, setResumen] = useState<{ id: number; producto: string; cantidad: string; unidad: string; vence: string }[]>([]);
+  // Al quitar un lote, su fila desaparece del resumen sin esperar a que se escriba otra cosa.
+  const resumen = resumenLeido.filter(r => lotes.includes(r.id));
   const secciones = useRef<(HTMLElement | null)[]>([]);
   const PASOS = ["Origen", "Productos", "Confirmar"], ultimo = paso === PASOS.length - 1;
   function leerResumen(form: HTMLFormElement) {
     const f = new FormData(form);
-    setResumen(lotes.map(id => ({ producto: String(f.get(`producto-${id}`) || ""), cantidad: String(f.get(`cantidad-${id}`) || ""),
+    setResumen(lotes.map(id => ({ id, producto: String(f.get(`producto-${id}`) || ""), cantidad: String(f.get(`cantidad-${id}`) || ""),
       unidad: String(f.get(`unidad-${id}`) || ""), vence: String(f.get(`fechaVencimiento-${id}`) || "") })));
   }
   function avanzar() {
@@ -76,8 +78,20 @@ export function FormularioRecepcion({ ahora, autor }: { ahora: string; autor: st
     const res = await guardar("/api/donaciones", datos);
     if (res) { setGuardada(true); router.push(`/donaciones/${res.id}`); router.refresh(); }
   }
+  /** Ubica el lote en la zona que exige la regla del servidor al cambiar su categoría o conservación. */
+  function ajustarZona(campo: HTMLElement) {
+    const nombre = (campo as HTMLSelectElement).name || "", [tipo, id] = nombre.split("-");
+    if (tipo !== "categoria" && tipo !== "conservacion") return;
+    const form = campo.closest("form"), zona = form?.querySelector<HTMLSelectElement>(`select[name="zona-${id}"]`);
+    const categoria = form?.querySelector<HTMLSelectElement>(`select[name="categoria-${id}"]`)?.value;
+    const conservacion = form?.querySelector<HTMLSelectElement>(`select[name="conservacion-${id}"]`)?.value;
+    if (!zona) return;
+    if (conservacion === "refrigerado") zona.value = "Z3";
+    else if (categoria === "limpieza") zona.value = "Z4";
+    else if (zona.value === "Z4" && categoria !== "otro") zona.value = "Z1";
+  }
   const conVence = resumen.filter(r => r.vence).length;
-  return <form onSubmit={enviar} onInput={e => { if ((e.target as HTMLElement).tagName !== "SELECT") leerResumen(e.currentTarget); }} aria-busy={pendiente || guardada} noValidate={!ultimo} className="form-pasos">
+  return <form onSubmit={enviar} onChange={e => ajustarZona(e.target as HTMLElement)} onInput={e => { if ((e.target as HTMLElement).tagName !== "SELECT") leerResumen(e.currentTarget); }} aria-busy={pendiente || guardada} noValidate={!ultimo} className="form-pasos">
     <Pasos pasos={PASOS} actual={paso} irA={i => setPaso(i)} />
     <div className="form-pasos-cuerpo"><fieldset className="registro-fieldset" disabled={pendiente || incierto || guardada}>
       <section className="panel-card recepcion-seccion paso-cuerpo" hidden={paso !== 0} ref={el => { secciones.current[0] = el; }}><div className="registro-paso"><span>1</span><div><h2>Origen de la donación</h2><p>Identifica quién dona y cuándo llegaron los productos.</p></div></div>
@@ -120,8 +134,8 @@ export function FormularioRecepcion({ ahora, autor }: { ahora: string; autor: st
         <div><dt>Fecha</dt><dd>{fecha ? fecha.replace("T", " · ") : "Pendiente"}</dd></div>
         <div><dt>Convenio</dt><dd>{convenioId ? "Asociado" : "Donación ocasional"}</dd></div>
         <div><dt>Lotes</dt><dd>{lotes.length}</dd></div></dl>
-      {resumen.some(r => r.producto) && <ul className="resumen-lotes">{resumen.filter(r => r.producto).map((r, i) =>
-        <li key={i}><strong>{r.producto}</strong><span>{r.cantidad || "—"} {r.unidad}</span></li>)}</ul>}
+      {resumen.some(r => r.producto) && <ul className="resumen-lotes">{resumen.filter(r => r.producto).map(r =>
+        <li key={r.id}><strong>{r.producto}</strong><span>{r.cantidad || "—"} {r.unidad}</span></li>)}</ul>}
       {conVence > 0 && <p className="resumen-nota">{conVence} {conVence === 1 ? "lote tiene" : "lotes tienen"} fecha de vencimiento: se ordenarán por FEFO.</p>}
     </aside></div>
     {(aviso || error) && <p className="form-error" role="alert">{aviso || error}</p>}

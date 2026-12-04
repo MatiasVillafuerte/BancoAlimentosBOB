@@ -95,8 +95,16 @@ test("registro con transacciones reales y validadores v2, en una base temporal a
       await bd.collection("movimientos").deleteOne({ _id: conflictoId });
       assert.equal((await servicio.recibir(voluntario, d)).repetida, false);
     });
+    await t.test("recepciones simultáneas reciben códigos DON y L distintos, sin errores", async () => {
+      const r = await Promise.all([1, 2, 3, 4].map(() => servicio.recibir(voluntario, recepcion())));
+      assert.equal(new Set(r.map(x => x.codigo)).size, 4);
+      const lotes = await bd.collection("lotes").find({ donacionId: { $in: r.map(x => new ObjectId(x.id)) } }).toArray();
+      assert.equal(lotes.length, 4); assert.equal(new Set(lotes.map(l => l.codigo)).size, 4);
+      assert.equal(await bd.collection("movimientos").countDocuments({ loteId: { $in: lotes.map(l => l._id) }, tipo: "recepcion" }), 4);
+    });
     await t.test("rechaza fechas futuras y donantes inactivos, conserva lotes vencidos sin repartirlos", async () => {
       await assert.rejects(servicio.recibir(voluntario, { ...recepcion(), fechaRecepcion: "2026-11-28T10:00" }), { status: 400 });
+      await assert.rejects(servicio.recibir(voluntario, { ...recepcion(), fechaRecepcion: "2025-11-20T10:00" }), /más de un año/);
       const inactivo = await servicio.crearDonante(admin, { ...datosDonante(), activo: false });
       await assert.rejects(servicio.recibir(voluntario, { ...recepcion(), donanteId: inactivo.id }), { status: 400 });
       const r = await servicio.recibir(voluntario, { ...recepcion(), lotes: [{ ...lote, fechaVencimiento: "2026-11-25", pesoKg: 20 }] });
